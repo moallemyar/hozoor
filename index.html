@@ -323,6 +323,15 @@
         </div>
 
         <div class="flex items-center gap-2 sm:gap-3">
+          <div id="topLeftTicketAlertWrap" class="hidden items-center gap-1 bg-brand-50 border border-brand-300 rounded-xl px-2.5 py-1.5 text-xs font-extrabold text-brand-700 shadow-xs">
+            <button type="button" onclick="openTicketsFromTopBar()" id="topLeftTicketBtn" class="flex items-center gap-1.5 hover:underline">
+              <span>📩</span>
+              <span id="topLeftTicketLabel">تیکت جدید</span>
+            </button>
+            <button type="button" onclick="closeUnreadTicketsNotice()" id="topLeftCloseTicketBtn" title="بستن اعلان تیکت نخوانده" class="mr-1 px-1.5 py-0.5 rounded-md bg-rose-100 hover:bg-rose-200 text-rose-700 text-[11px] font-black transition">
+              ✕ بستن
+            </button>
+          </div>
           <div class="hidden sm:flex items-center gap-2 bg-leaf-50 border border-leaf-200/70 px-3.5 py-1.5 rounded-xl text-xs font-bold text-leaf-700">
             <span id="liveJalaliDate">...</span>
           </div>
@@ -1310,6 +1319,7 @@
         }
 
         setSyncBadge('ok', '☁️ همگام‌سازی آنلاین فعال (Supabase)');
+        updateTopLeftTicketAlert();
         applyProfileUI();
         renderDashboard();
 
@@ -2591,6 +2601,44 @@
       showToast(`وضعیت تیکت به «${newStatus}» تغییر کرد.`, 'success');
     }
 
+    async function pushTicketReplyToUserState(ticket) {
+      if (!isCloudEnabled || !db || !ticket?.senderPhone) return;
+      const targetPhone = normalizePhone(ticket.senderPhone);
+      if (!targetPhone || targetPhone === ADMIN_PHONE) return;
+      try {
+        const { data: row } = await db
+          .from('mojeze_state')
+          .select('payload')
+          .eq('id', targetPhone)
+          .maybeSingle();
+
+        let userState = createEmptyState({ phone: targetPhone });
+        if (row?.payload) {
+          try { userState = { ...userState, ...JSON.parse(row.payload) }; } catch (e) {}
+        }
+        userState.tickets = userState.tickets || [];
+        const uIdx = userState.tickets.findIndex(x => x.id === ticket.id);
+        if (uIdx !== -1) {
+          userState.tickets[uIdx].adminReply = ticket.adminReply;
+          userState.tickets[uIdx].replyDate = ticket.replyDate;
+          userState.tickets[uIdx].status = ticket.status;
+          userState.tickets[uIdx].unreadByUser = !!ticket.adminReply;
+        } else {
+          userState.tickets.unshift({
+            ...ticket,
+            unreadByUser: !!ticket.adminReply,
+          });
+        }
+        await db.from('mojeze_state').upsert({
+          id: targetPhone,
+          payload: JSON.stringify(userState),
+          updated_at: Date.now(),
+        });
+      } catch (e) {
+        console.warn('pushTicketReplyToUserState:', e);
+      }
+    }
+
     async function saveAdminTicketReply(ticketId) {
       if (!isAdminUser()) return;
       const inputEl = document.getElementById(`adminReplyInput_${ticketId}`);
@@ -2600,12 +2648,92 @@
       if (idx === -1) return;
       appState.tickets[idx].adminReply = replyText;
       appState.tickets[idx].replyDate = getTodayJalali();
+      appState.tickets[idx].adminRead = true;
       if (replyText) {
         appState.tickets[idx].status = 'پاسخ‌داده‌شده';
+        appState.tickets[idx].unreadByUser = true;
       }
       await saveState();
+      await pushTicketReplyToUserState(appState.tickets[idx]);
       renderAdminTicketsInbox();
-      showToast(replyText ? 'پاسخ مدیر ذخیره شد و وضعیت تیکت بروزرسانی گردید.' : 'پاسخ تیکت پاک شد.', 'success');
+      updateTopLeftTicketAlert();
+      showToast(replyText ? 'پاسخ مدیر برای کاربر ارسال و ذخیره شد.' : 'پاسخ تیکت پاک شد.', 'success');
+    }
+
+    function getUnreadTicketCountForCurrentUser() {
+      if (!currentUser) return 0;
+      if (isAdminUser()) {
+        return (appState.tickets || []).filter(t => t.adminRead === false).length;
+      }
+      return (appState.tickets || []).filter(t => t.unreadByUser === true && t.adminReply).length;
+    }
+
+    function updateTopLeftTicketAlert() {
+      const wrap = document.getElementById('topLeftTicketAlertWrap');
+      const label = document.getElementById('topLeftTicketLabel');
+      if (!wrap || !label) return;
+      const unreadCount = getUnreadTicketCountForCurrentUser();
+      if (unreadCount > 0) {
+        label.textContent = isAdminUser()
+          ? `تیکت جدید (${toFa(unreadCount)})`
+          : `پیام مدیر (${toFa(unreadCount)})`;
+        wrap.classList.remove('hidden');
+        wrap.classList.add('flex');
+      } else {
+        wrap.classList.add('hidden');
+        wrap.classList.remove('flex');
+      }
+    }
+
+    async function openTicketsFromTopBar() {
+      switchView('support');
+      switchSupportTab('ticket');
+      if (isAdminUser()) {
+        (appState.tickets || []).forEach(t => { t.adminRead = true; });
+        await saveState();
+        renderAdminTicketsInbox();
+      } else {
+        (appState.tickets || []).forEach(t => { t.unreadByUser = false; });
+        await saveState();
+        renderTickets();
+      }
+      updateTopLeftTicketAlert();
+    }
+
+    async function closeUnreadTicketsNotice() {
+      if (!currentUser) return;
+      if (isAdminUser()) {
+        (appState.tickets || []).forEach(t => {
+          if (t.adminRead === false) {
+            t.adminRead = true;
+            t.status = 'بسته';
+          }
+        });
+        await saveState();
+        renderAdminTicketsInbox();
+      } else {
+        (appState.tickets || []).forEach(t => {
+          if (t.unreadByUser) {
+            t.unreadByUser = false;
+            t.status = 'بسته';
+          }
+        });
+        await saveState();
+        renderTickets();
+      }
+      updateTopLeftTicketAlert();
+      showToast('تیکت‌های نخوانده بسته شدند.', 'info');
+    }
+
+    async function closeUserTicket(ticketId) {
+      const idx = (appState.tickets || []).findIndex(t => t.id === ticketId);
+      if (idx === -1) return;
+      appState.tickets[idx].unreadByUser = false;
+      appState.tickets[idx].status = 'بسته';
+      await saveState();
+      renderTickets();
+      updateTopLeftTicketAlert();
+      showToast('تیکت بسته شد.', 'info');
     }
 
     async function deleteAdminTicket(ticketId) {
@@ -2691,6 +2819,9 @@
         senderPhone: currentUser?.phone || appState.settings.phone || '',
         date: getTodayJalali(),
         status: 'ارسال‌شده به مدیر',
+        adminRead: false,
+        unreadByUser: false,
+        adminReply: '',
       };
       appState.tickets.unshift(item);
       await saveState();
@@ -2706,14 +2837,23 @@
     function renderTickets() {
       const c = document.getElementById('ticketsListContainer');
       if (!c) return;
-      c.innerHTML = appState.tickets.map(t => `
-        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
-          <div class="flex items-center justify-between"><span class="text-sm font-bold text-slate-800">${t.subject}</span><span class="px-2 py-0.5 rounded-full bg-brand-100 text-brand-700 text-[11px] font-bold">${t.priority}</span></div>
+      c.innerHTML = (appState.tickets || []).map(t => `
+        <div class="p-3.5 rounded-xl ${t.unreadByUser ? 'bg-leaf-50/60 border-2 border-leaf-300' : 'bg-slate-50 border border-slate-200'} space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-sm font-bold text-slate-800">${t.subject}</span>
+            <div class="flex items-center gap-1.5">
+              ${t.unreadByUser ? `<span class="px-2 py-0.5 rounded-full bg-leaf-600 text-white text-[10px] font-extrabold">پاسخ جدید</span>` : ''}
+              <span class="px-2 py-0.5 rounded-full bg-brand-100 text-brand-700 text-[11px] font-bold">${t.priority}</span>
+              ${t.status !== 'بسته' ? `<button type="button" onclick="closeUserTicket('${t.id}')" class="px-2 py-0.5 rounded-lg bg-white border border-slate-200 hover:bg-rose-50 hover:text-rose-600 text-[11px] font-bold text-slate-600 transition">بستن</button>` : ''}
+            </div>
+          </div>
           <p class="text-xs text-slate-600">${t.message}</p>
+          ${t.adminReply ? `<div class="p-2.5 rounded-lg bg-white border border-leaf-200 text-xs text-leaf-900 space-y-0.5"><p class="font-extrabold text-leaf-700">✉️ پیام مدیر ${t.replyDate ? `(${toFa(t.replyDate)})` : ''}:</p><p class="leading-relaxed">${t.adminReply}</p></div>` : ''}
           <p class="text-[11px] text-leaf-600 font-bold">تاریخ: ${toFa(t.date)} • وضعیت: ${t.status}</p>
         </div>
       `).join('') || `<p class="text-center text-xs text-slate-400 py-6">هنوز تیکتی ثبت نشده است.</p>`;
       renderAdminTicketsInbox();
+      updateTopLeftTicketAlert();
     }
 
     async function handleAddFeedback(e) {
@@ -2876,7 +3016,7 @@
       updateDraftName: (i, val) => { draftStudents[i].name = val.trim(); },
       removeDraftName: (i) => { draftStudents.splice(i, 1); renderDraftStudents(); },
       applyDiscountCode, activateAnnualSubscription, openGuideDetailModal, copyStudentGuideText, printGuide,
-      handleAddTicket, handleAddFeedback, refreshAdminInbox, updateAdminTicketStatus, saveAdminTicketReply, deleteAdminTicket, handleSaveProfile, handleChangePassword,
+      handleAddTicket, handleAddFeedback, refreshAdminInbox, updateAdminTicketStatus, saveAdminTicketReply, deleteAdminTicket, openTicketsFromTopBar, closeUnreadTicketsNotice, closeUserTicket, handleSaveProfile, handleChangePassword,
       exportBackupJSON, importBackupJSON, confirmClearAllData, handleLogoutDemo, loadSampleData,
       closeConfirmModal,
     });
