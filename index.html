@@ -1722,14 +1722,20 @@
       document.getElementById('statStudents').textContent = toFa(totalStudents);
       document.getElementById('statSessions').textContent = toFa(totalSessions);
       document.getElementById('sessionsCountBadge').textContent = toFa(totalSessions);
-      document.getElementById('statSubText').textContent = appState.accessPlanLabel
-        ? `اعتبار ${appState.accessPlanLabel}`
-        : appState.subscription.label;
-      const expEl = document.getElementById('statSubExpiryText');
-      if (expEl) {
-        expEl.textContent = appState.accessExpiresAt
-          ? `پایان اعتبار: ${formatJalaliFromTimestamp(appState.accessExpiresAt)}`
-          : '';
+      if (isAdminUser()) {
+        document.getElementById('statSubText').textContent = 'نامحدود';
+        const expEl = document.getElementById('statSubExpiryText');
+        if (expEl) expEl.textContent = 'دسترسی مدیر کل سامانه';
+      } else {
+        document.getElementById('statSubText').textContent = appState.accessPlanLabel
+          ? `اعتبار ${appState.accessPlanLabel}`
+          : appState.subscription.label;
+        const expEl = document.getElementById('statSubExpiryText');
+        if (expEl) {
+          expEl.textContent = appState.accessExpiresAt
+            ? `پایان اعتبار: ${formatJalaliFromTimestamp(appState.accessExpiresAt)}`
+            : '';
+        }
       }
 
       const noClass = document.getElementById('noClassAlert');
@@ -2547,6 +2553,10 @@
     // ==================== ۳. اشتراک، ۴. پشتیبانی، ۵. دیدگاه، ۶. تنظیمات ====================
     function renderSubscription() {
       const banner = document.getElementById('subBannerText');
+      if (isAdminUser()) {
+        banner.textContent = '✓ حساب مدیر اصلی سایت با اعتبار «نامحدود» فعال است.';
+        return;
+      }
       const expStr = appState.accessExpiresAt ? ` — تاریخ پایان اعتبار: ${formatJalaliFromTimestamp(appState.accessExpiresAt)}` : '';
       if (appState.accessPlanLabel) {
         banner.textContent = `✓ حساب شما با مدت «${appState.accessPlanLabel}» فعال است${expStr}.`;
@@ -2597,11 +2607,16 @@
       copyText(txt, 'متن راهنمای دانش‌آموزان کپی شد!');
     }
 
+    const STUDENT_GUIDE_PDF_URL = 'https://raw.githubusercontent.com/naserazimii/hozoor/main/student-guide.pdf';
+
     function printGuide(type) {
+      if (type === 'student') {
+        window.open(STUDENT_GUIDE_PDF_URL, '_blank', 'noopener,noreferrer');
+        showToast('فایل PDF راهنمای دانش‌آموزان باز شد.', 'success');
+        return;
+      }
       const area = document.getElementById('printArea');
-      area.innerHTML = type === 'teacher'
-        ? `<div dir="rtl" style="font-family: Vazirmatn, Tahoma; padding: 20px;"><h1 style="color:#ea580c; font-size:22px; margin-bottom:12px;">راهنمای جامع دبیران — سامانه معجزه کاربرگ</h1><p>۱. از مدیریت کلاس‌ها لیست سیدا یا اکسل را وارد کنید.</p><p>۲. جلسه جدید بسازید و متن + لینک را در شاد یا ایتا بفرستید.</p><p>۳. از بخش جزئیات، حضور را زنده مدیریت کرده و اکسل تفکیکی بگیرید.</p></div>`
-        : `<div dir="rtl" style="font-family: Vazirmatn, Tahoma; padding: 20px;"><h1 style="color:#059669; font-size:22px; margin-bottom:12px;">راهنمای دانش‌آموزان — معجزه کاربرگ</h1><ul><li>ورود به لینک در ساعت مقرر</li><li>جستجوی نام و زدن ثبت حضور من</li><li>استفاده از کروم هنگام کندی شاد</li></ul></div>`;
+      area.innerHTML = `<div dir="rtl" style="font-family: Vazirmatn, Tahoma; padding: 20px;"><h1 style="color:#ea580c; font-size:22px; margin-bottom:12px;">راهنمای جامع دبیران — سامانه معجزه کاربرگ</h1><p>۱. از مدیریت کلاس‌ها لیست سیدا یا اکسل را وارد کنید.</p><p>۲. جلسه جدید بسازید و متن + لینک را در شاد یا ایتا بفرستید.</p><p>۳. از بخش جزئیات، حضور را زنده مدیریت کرده و اکسل تفکیکی بگیرید.</p></div>`;
       window.print();
     }
 
