@@ -1,0 +1,2145 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>سامانه حضور و غیاب آنلاین معجزه کاربرگ</title>
+
+  <!-- فونت فارسی Vazirmatn -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Vazirmatn', 'Tahoma', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#fff7ed',
+              100: '#ffedd5',
+              200: '#fed7aa',
+              300: '#fdba74',
+              500: '#f97316',
+              600: '#ea580c',
+              700: '#c2410c',
+            },
+            leaf: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              200: '#a7f3d0',
+              300: '#6ee7b7',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+            },
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- SheetJS برای اکسل و CSV -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <!-- PDF.js برای استخراج اسامی از PDF لیست بی‌نمره سیدا -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+
+  <style>
+    body {
+      font-family: 'Vazirmatn', Tahoma, sans-serif;
+      background-color: #f8fafc;
+      color: #1e293b;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+    .nav-active {
+      background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
+      color: #ffffff !important;
+      box-shadow: 0 8px 18px -6px rgba(234, 88, 12, 0.45);
+    }
+    .nav-active svg { color: #ffffff !important; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade { animation: fadeIn 0.22s ease-out forwards; }
+
+    @media print {
+      body * { visibility: hidden !important; }
+      #printArea, #printArea * { visibility: visible !important; }
+      #printArea {
+        position: fixed !important;
+        inset: 0 !important;
+        background: #fff !important;
+        padding: 24px !important;
+        display: block !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-50 overflow-x-hidden">
+
+  <!-- ==================== ۱. صفحه اختصاصی ثبت حضور دانش‌آموز (?t=TOKEN) ==================== -->
+  <div id="studentCheckinPage" class="hidden min-h-screen flex flex-col items-center justify-start py-6 px-4 bg-gradient-to-b from-brand-50/70 via-slate-50 to-leaf-50/50">
+    <div class="w-full max-w-md space-y-4 animate-fade">
+      <!-- نوار بازگشت (فقط در حالت تست دبیر نمایش داده می‌شود) -->
+      <div id="studentPreviewBar" class="hidden bg-slate-800 text-white rounded-2xl px-4 py-2.5 flex items-center justify-between gap-2 text-xs font-bold shadow-md">
+        <span>👁️ حالت پیش‌نمایش لینک دانش‌آموز</span>
+        <button onclick="exitStudentPreview()" class="px-3 py-1 rounded-xl bg-brand-500 hover:bg-brand-600 text-white transition">بازگشت به پنل دبیر</button>
+      </div>
+
+      <!-- هدر برند معجزه کاربرگ -->
+      <div class="text-center space-y-1.5 pt-2">
+        <div class="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-br from-brand-500 via-brand-600 to-leaf-500 flex items-center justify-center text-white shadow-lg shadow-brand-500/25">
+          <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+          </svg>
+        </div>
+        <h1 class="text-lg font-black text-brand-600">معجزه کاربرگ</h1>
+        <p class="text-xs font-bold text-leaf-700">سامانه ثبت حضور آنلاین دانش‌آموزان</p>
+      </div>
+
+      <!-- محتوای اصلی صفحه دانش‌آموز -->
+      <div id="studentPageBody" class="bg-white rounded-3xl shadow-lg shadow-slate-200/70 border border-slate-100 p-5 space-y-4">
+        <!-- با جاوااسکریپت پر می‌شود -->
+      </div>
+
+      <p class="text-center text-[11px] text-slate-400 font-medium">
+        ✨ سامانه حضور و غیاب آنلاین معجزه کاربرگ
+      </p>
+    </div>
+  </div>
+
+  <!-- ==================== ۲. پنل کامل دبیر ==================== -->
+  <div id="teacherAppShell" class="min-h-screen flex w-full">
+    <!-- پس‌زمینه تیره موبایل -->
+    <div id="mobileOverlay" onclick="toggleSidebar(false)" class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-40 hidden lg:hidden"></div>
+
+    <!-- سایدبار ثابت راست -->
+    <aside id="sidebar" class="fixed lg:sticky top-0 right-0 z-50 h-screen w-72 bg-white border-l border-slate-200/80 shadow-sm flex flex-col justify-between transition-transform duration-300 translate-x-full lg:translate-x-0">
+      <div class="p-5 overflow-y-auto flex-1">
+        <!-- برند معجزه کاربرگ -->
+        <div class="flex items-center justify-between mb-6">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-brand-500 via-brand-600 to-leaf-500 flex items-center justify-center text-white shadow-md shadow-brand-500/30">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+              </svg>
+            </div>
+            <div>
+              <h1 class="text-base font-black text-brand-600 leading-tight">معجزه کاربرگ</h1>
+              <p class="text-[11px] text-leaf-600 font-bold">حضور و غیاب هوشمند</p>
+            </div>
+          </div>
+          <button onclick="toggleSidebar(false)" class="lg:hidden p-2 rounded-xl text-slate-400 hover:bg-slate-100">✕</button>
+        </div>
+
+        <!-- کارت نام دبیر -->
+        <div onclick="switchView('settings')" class="cursor-pointer bg-brand-50/70 hover:bg-brand-50 border border-brand-200/70 rounded-2xl p-3 mb-6 flex items-center gap-3 transition">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-500 to-brand-600 text-white flex items-center justify-center font-bold text-sm shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <p id="sidebarTeacherName" class="text-sm font-extrabold text-slate-800 truncate">ساسان امینی</p>
+            <p id="sidebarSchoolName" class="text-[11px] text-slate-500 truncate">ویرایش مشخصات کاربری</p>
+          </div>
+        </div>
+
+        <!-- منوی ۶ بخشی -->
+        <nav class="space-y-1.5">
+          <button onclick="switchView('dashboard')" data-nav="dashboard" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold text-slate-600 hover:bg-brand-50/60 hover:text-brand-700 transition">
+            <svg class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/>
+            </svg>
+            <span>پنل دبیر (جلسات)</span>
+          </button>
+
+          <button onclick="switchView('classes')" data-nav="classes" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold text-slate-600 hover:bg-brand-50/60 hover:text-brand-700 transition">
+            <svg class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
+            </svg>
+            <span>مدیریت کلاس‌ها</span>
+          </button>
+
+          <button onclick="switchView('subscription')" data-nav="subscription" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold text-slate-600 hover:bg-brand-50/60 hover:text-brand-700 transition">
+            <svg class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 3l3.5 7L12 5l3.5 5L19 3l-1.5 14h-11L5 3z"/>
+            </svg>
+            <span>خرید اشتراک و تمدید</span>
+          </button>
+
+          <button onclick="switchView('support')" data-nav="support" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold text-slate-600 hover:bg-brand-50/60 hover:text-brand-700 transition">
+            <svg class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z"/>
+            </svg>
+            <span>راهنما و پشتیبانی</span>
+          </button>
+
+          <button onclick="switchView('feedback')" data-nav="feedback" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold text-slate-600 hover:bg-brand-50/60 hover:text-brand-700 transition">
+            <svg class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/>
+            </svg>
+            <span>دیدگاه‌ها و پیشنهادها</span>
+          </button>
+
+          <button onclick="switchView('settings')" data-nav="settings" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold text-slate-600 hover:bg-brand-50/60 hover:text-brand-700 transition">
+            <svg class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+            </svg>
+            <span>تنظیمات حساب</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- فوتر سایدبار -->
+      <div class="p-4 border-t border-slate-100 space-y-2 bg-slate-50/70">
+        <div id="syncStatusBadge" class="text-[11px] font-bold text-center py-1 px-2 rounded-lg bg-slate-100 text-slate-500">
+          ذخیره‌سازی محلی فعال
+        </div>
+        <button onclick="switchView('dashboard')" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-brand-50 text-brand-700 hover:bg-brand-100 font-bold text-xs transition">
+          <span>صفحه اصلی سایت</span>
+        </button>
+        <button onclick="handleLogoutDemo()" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-rose-50 text-rose-600 hover:bg-rose-100 font-bold text-xs transition">
+          <span>خروج از حساب</span>
+        </button>
+        <p class="text-[11px] text-center text-slate-400 pt-1 font-medium">
+          طراحی و توسعه: معجزه کاربرگ
+        </p>
+      </div>
+    </aside>
+
+    <!-- بخش اصلی -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- هدر بالا -->
+      <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200/80 px-4 sm:px-6 lg:px-8 py-3.5 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <button onclick="toggleSidebar(true)" class="lg:hidden p-2 rounded-xl bg-brand-50 text-brand-600 hover:bg-brand-100">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+          </button>
+          <h2 class="text-base sm:text-lg font-black text-brand-600">سامانه حضور و غیاب آنلاین معجزه کاربرگ</h2>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-3">
+          <div class="hidden sm:flex items-center gap-2 bg-leaf-50 border border-leaf-200/70 px-3.5 py-1.5 rounded-xl text-xs font-bold text-leaf-700">
+            <span id="liveJalaliDate">...</span>
+          </div>
+          <div class="flex items-center gap-1.5 bg-brand-50 text-brand-700 border border-brand-200/70 px-3 py-1.5 rounded-xl text-xs font-extrabold tabular-nums">
+            <span id="liveClock">00:00:00</span>
+          </div>
+        </div>
+      </header>
+
+      <main class="p-4 sm:p-6 lg:p-8 max-w-6xl w-full mx-auto space-y-6">
+
+        <!-- ==================== بخش ۱: پنل دبیر (جلسات) ==================== -->
+        <section id="view-dashboard" class="space-y-5 animate-fade">
+          <!-- ۴ کارت آمار -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-100 border-t-4 border-t-brand-500 flex items-center justify-between">
+              <div>
+                <p class="text-xs font-bold text-slate-400 mb-1">کلاس‌ها</p>
+                <p id="statClasses" class="text-2xl font-black text-slate-800">۰</p>
+              </div>
+              <div class="w-12 h-12 rounded-2xl bg-brand-50 text-brand-600 flex items-center justify-center">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5"/></svg>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-100 border-t-4 border-t-leaf-500 flex items-center justify-between">
+              <div>
+                <p class="text-xs font-bold text-slate-400 mb-1">اعضا</p>
+                <p class="text-2xl font-black text-slate-800"><span id="statStudents">۰</span> <span class="text-xs font-bold text-slate-500">نفر</span></p>
+              </div>
+              <div class="w-12 h-12 rounded-2xl bg-leaf-50 text-leaf-600 flex items-center justify-center">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-100 border-t-4 border-t-brand-500 flex items-center justify-between">
+              <div>
+                <p class="text-xs font-bold text-slate-400 mb-1">جلسات</p>
+                <p id="statSessions" class="text-2xl font-black text-slate-800">۰</p>
+              </div>
+              <div class="w-12 h-12 rounded-2xl bg-brand-50 text-brand-600 flex items-center justify-center">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-100 border-t-4 border-t-leaf-500 flex items-center justify-between">
+              <div>
+                <p class="text-xs font-bold text-slate-400 mb-1">اشتراک</p>
+                <p id="statSubText" class="text-sm font-black text-leaf-600">۷ روز تست رایگان</p>
+              </div>
+              <div class="w-12 h-12 rounded-2xl bg-leaf-50 text-leaf-600 flex items-center justify-center">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 3l3.5 7L12 5l3.5 5L19 3l-1.5 14h-11L5 3z"/></svg>
+              </div>
+            </div>
+          </div>
+
+          <!-- باکس شروع سریع (قابل جمع شدن) -->
+          <div class="bg-white rounded-2xl shadow-sm border border-brand-200/70 overflow-hidden">
+            <div class="px-5 py-3.5 bg-gradient-to-l from-brand-50 to-leaf-50/40 flex items-center justify-between gap-3">
+              <h3 class="text-sm font-extrabold text-brand-700 flex items-center gap-2">
+                <span class="w-7 h-7 rounded-lg bg-brand-500 text-white flex items-center justify-center text-xs">⚡</span>
+                راهنمای سریع و PDF آموزش دبیران معجزه کاربرگ
+              </h3>
+              <button onclick="toggleQuickGuide()" id="quickGuideToggleBtn" class="px-3 py-1.5 rounded-lg bg-white border border-brand-200 text-brand-700 text-xs font-bold hover:bg-brand-50 transition">مشاهده</button>
+            </div>
+            <div id="quickGuideBody" class="hidden p-5 space-y-3 border-t border-slate-100">
+              <ol class="space-y-2 text-xs sm:text-sm text-slate-600 leading-relaxed">
+                <li><strong class="text-slate-800">۱. تعریف کلاس و اسامی سیدا:</strong> از «مدیریت کلاس‌ها»، مدرسه و کلاس را ثبت کنید و لیست اسامی را دستی یا با آپلود <strong>PDF لیست بی‌نمره سیدا / اکسل</strong> وارد نمایید.</li>
+                <li><strong class="text-slate-800">۲. ساخت جلسه و لینک اختصاصی:</strong> در تب «تعریف جلسه جدید»، کلاس، تاریخ، ساعت شروع و مهلت حضور به‌موقع و تأخیر را مشخص کنید تا لینک اختصاصی جلسه ساخته شود.</li>
+                <li><strong class="text-slate-800">۳. مدیریت زنده و اکسل تفکیکی:</strong> در بخش «جزئیات» هر جلسه وضعیت دانش‌آموزان را زنده ببینید، دستی ویرایش کنید و خروجی اکسل تفکیکی بگیرید.</li>
+              </ol>
+              <div class="pt-2 flex flex-wrap items-center justify-between gap-3">
+                <button onclick="printGuide('teacher')" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-l from-brand-500 to-brand-600 text-white text-xs font-bold shadow-md shadow-brand-500/20 hover:opacity-95 transition">
+                  <span>دریافت PDF راهنمای دبیران</span>
+                </button>
+                <button onclick="toggleQuickGuide()" class="px-3.5 py-2 rounded-xl bg-slate-100 text-slate-600 hover:bg-slate-200 text-xs font-bold transition">✕ بستن</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- بنر سبز موفقیت پس از ساخت جلسه -->
+          <div id="postCreateBanner" class="hidden bg-leaf-50 border-2 border-leaf-300 rounded-2xl px-4 py-3.5 flex flex-wrap items-center justify-between gap-3 shadow-sm animate-fade">
+            <div class="flex items-center gap-2 text-leaf-800 font-extrabold text-sm">
+              <span id="postCreateBannerText">✅ جلسه کلاس با موفقیت ساخته شد!</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="bannerBtnDetails" class="px-3.5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold transition">👁️ جزئیات</button>
+              <button id="bannerBtnTextLink" class="px-3.5 py-2 rounded-xl bg-leaf-600 hover:bg-leaf-700 text-white text-xs font-bold transition">💬 متن + لینک</button>
+              <button id="bannerBtnLinkOnly" class="px-3.5 py-2 rounded-xl bg-white border border-leaf-300 text-leaf-700 hover:bg-leaf-100 text-xs font-bold transition">🔗 لینک</button>
+              <button onclick="document.getElementById('postCreateBanner').classList.add('hidden')" class="w-8 h-8 rounded-xl bg-white/80 hover:bg-rose-50 text-slate-500 hover:text-rose-600 font-bold text-sm flex items-center justify-center transition">×</button>
+            </div>
+          </div>
+
+          <!-- تب‌های پنل دبیر -->
+          <div class="bg-brand-50/80 p-1.5 rounded-2xl border border-brand-200/70 grid grid-cols-2 gap-2">
+            <button onclick="switchDashboardTab('new')" id="tabBtnNew" class="py-3 px-4 rounded-xl text-sm font-extrabold flex items-center justify-center gap-2 transition bg-white text-brand-600 shadow-sm">
+              <span>+ تعریف جلسه جدید</span>
+            </button>
+            <button onclick="switchDashboardTab('list')" id="tabBtnList" class="py-3 px-4 rounded-xl text-sm font-extrabold flex items-center justify-center gap-2 transition text-slate-600 hover:text-brand-600">
+              <span>گزارش جلسات قبلی</span>
+              <span id="sessionsCountBadge" class="px-2 py-0.5 rounded-full text-xs bg-brand-100 text-brand-700">۰</span>
+            </button>
+          </div>
+
+          <!-- تب ۱: تعریف جلسه جدید -->
+          <div id="dashTabNew" class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100">
+            <h3 class="text-base font-extrabold text-slate-800 mb-5 flex items-center gap-2">
+              <span class="w-2 h-6 rounded-full bg-brand-500"></span>
+              تعریف جلسه جدید حضور و غیاب
+            </h3>
+
+            <div id="noClassAlert" class="hidden bg-brand-50 border border-brand-200 text-brand-800 rounded-2xl p-5 text-sm text-center">
+              هنوز کلاسی در معجزه کاربرگ ثبت نکرده‌اید. ابتدا از بخش
+              <button onclick="switchView('classes')" class="font-black underline text-brand-600 hover:text-brand-700 mx-1">مدیریت کلاس‌ها</button>
+              اولین کلاس خود را ایجاد کنید.
+            </div>
+
+            <form id="createSessionForm" onsubmit="handleCreateSession(event)" class="space-y-4">
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-bold text-slate-600 mb-1.5">انتخاب کلاس *</label>
+                  <select id="sessionClassSelect" required class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm focus:bg-white focus:border-brand-500 outline-none"></select>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-600 mb-1.5">عنوان درس / جلسه *</label>
+                  <input type="text" id="sessionTitleInput" required placeholder="مثلاً: فصل دوم - مرور کاربرگ کلاسی" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm focus:bg-white focus:border-brand-500 outline-none" />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div>
+                  <label class="block text-xs font-bold text-slate-600 mb-1.5">تاریخ شمسی *</label>
+                  <input type="text" id="sessionDateInput" required dir="ltr" class="w-full text-right rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm focus:bg-white focus:border-brand-500 outline-none" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-600 mb-1.5">ساعت شروع *</label>
+                  <input type="time" id="sessionTimeInput" required oninput="updateSessionTimePreview()" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm focus:bg-white focus:border-brand-500 outline-none" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-600 mb-1.5">مدت حضور به‌موقع (دقیقه)</label>
+                  <input type="number" id="sessionOnTimeInput" min="1" max="180" value="10" required oninput="updateSessionTimePreview()" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm focus:bg-white focus:border-brand-500 outline-none" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-600 mb-1.5">مهلت با تأخیر (دقیقه پس از آن)</label>
+                  <input type="number" id="sessionLateInput" min="0" max="180" value="10" required oninput="updateSessionTimePreview()" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm focus:bg-white focus:border-brand-500 outline-none" />
+                </div>
+              </div>
+
+              <!-- پیش‌نمایش محاسبه بازه زمانی -->
+              <div id="timeWindowPreview" class="bg-leaf-50/70 border border-leaf-200 rounded-xl px-4 py-2.5 text-xs font-bold text-leaf-800 flex flex-wrap gap-4">
+                <span>⏱️ حضور به‌موقع: از <strong id="prevOnTimeRange">--:-- تا --:--</strong></span>
+                <span>⏳ مهلت با تأخیر: تا ساعت <strong id="prevLateEnd">--:--</strong></span>
+              </div>
+
+              <div class="pt-2">
+                <button type="submit" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-gradient-to-l from-brand-500 to-brand-600 text-white font-bold text-sm shadow-md shadow-brand-500/25 hover:opacity-95 transition">
+                  ثبت جلسه و ساخت لینک اختصاصی
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- تب ۲: گزارش جلسات قبلی -->
+          <div id="dashTabList" class="hidden bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-100 space-y-4">
+            <!-- هدر بخش -->
+            <div class="flex flex-wrap items-center justify-between gap-3 pb-2 border-b border-slate-100">
+              <h3 class="text-base font-extrabold text-slate-800 flex items-center gap-2">
+                <span class="w-2 h-6 rounded-full bg-brand-500"></span>
+                گزارش جلسات قبلی
+              </h3>
+              <button onclick="switchDashboardTab('new')" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold shadow-sm transition">
+                + جلسه جدید
+              </button>
+            </div>
+
+            <!-- نوار فیلترها -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
+              <select id="filterSessionClass" onchange="renderSessionsList()" class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-bold outline-none focus:border-brand-500">
+                <option value="all">همه کلاس‌ها</option>
+              </select>
+              <select id="filterSessionStatus" onchange="renderSessionsList()" class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-bold outline-none focus:border-brand-500">
+                <option value="all">همه جلسات</option>
+                <option value="active">در حال ثبت</option>
+                <option value="scheduled">زمان‌بندی شده</option>
+                <option value="ended">پایان یافته</option>
+              </select>
+              <input type="text" id="filterDateFrom" oninput="renderSessionsList()" placeholder="از تاریخ... (1405/09/01)" dir="ltr" class="text-right rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs outline-none focus:border-brand-500" />
+              <input type="text" id="filterDateTo" oninput="renderSessionsList()" placeholder="تا تاریخ... (1405/09/30)" dir="ltr" class="text-right rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs outline-none focus:border-brand-500" />
+              <button onclick="resetSessionFilters()" class="px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 text-xs font-bold transition">
+                ↻ همه
+              </button>
+            </div>
+
+            <!-- ردیف خلاصه آمار و خروجی -->
+            <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-50/80 border border-slate-200/70 rounded-2xl px-4 py-3">
+              <div class="flex items-center gap-2.5 text-xs font-extrabold">
+                <span class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-700">جلسات: <span id="summarySessionCount">۰</span></span>
+                <span class="px-3 py-1.5 rounded-xl bg-leaf-50 border border-leaf-200 text-leaf-700">حضور: <span id="summaryAttendancePct">۰٪</span></span>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <button onclick="openRangeReportModal()" class="px-3.5 py-2 rounded-xl border-2 border-brand-500 text-brand-700 hover:bg-brand-50 text-xs font-extrabold transition">
+                  📋 گزارش غایبین
+                </button>
+                <button onclick="exportFilteredCSV()" class="px-3.5 py-2 rounded-xl bg-leaf-600 hover:bg-leaf-700 text-white text-xs font-extrabold shadow-sm transition">
+                  📊 اکسل تفکیکی
+                </button>
+              </div>
+            </div>
+
+            <!-- لیست کارت‌های جلسات -->
+            <div id="sessionsListContainer" class="space-y-3"></div>
+          </div>
+        </section>
+
+        <!-- ==================== بخش ۲: مدیریت کلاس‌ها ==================== -->
+        <section id="view-classes" class="hidden space-y-6 animate-fade">
+          <div class="bg-gradient-to-l from-leaf-50 to-brand-50 border border-leaf-200/80 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5 text-sm font-bold text-slate-700">
+              <span class="w-8 h-8 rounded-xl bg-leaf-500 text-white flex items-center justify-center text-xs">📢</span>
+              <span>راهنمای ثبت حضور آنلاین برای دانش‌آموزان (شاد / ایتا)</span>
+            </div>
+            <button onclick="switchView('support')" class="px-4 py-2 rounded-xl bg-white border border-leaf-300 text-leaf-700 hover:bg-leaf-50 text-xs font-bold transition">مشاهده</button>
+          </div>
+
+          <div class="bg-brand-50/80 p-1.5 rounded-2xl border border-brand-200/70 grid grid-cols-2 gap-2">
+            <button onclick="switchClassTab('list')" id="clsTabBtnList" class="py-3 px-4 rounded-xl text-sm font-extrabold transition bg-white text-brand-600 shadow-sm">
+              لیست کلاس‌های شما (<span id="clsCountBadge">۰</span>)
+            </button>
+            <button onclick="switchClassTab('add')" id="clsTabBtnAdd" class="py-3 px-4 rounded-xl text-sm font-extrabold transition text-slate-600 hover:text-brand-600">
+              + افزودن کلاس جدید
+            </button>
+          </div>
+
+          <div id="clsTabList" class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100">
+            <div id="classesListContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+          </div>
+
+          <div id="clsTabAdd" class="hidden bg-white rounded-2xl p-6 shadow-sm border border-slate-100">
+            <h3 class="text-base font-extrabold text-slate-800 mb-4">ثبت مدرسه و کلاس جدید</h3>
+            <form onsubmit="handleAddClass(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1.5">نام مدرسه *</label>
+                <input type="text" id="newSchoolName" required placeholder="مثلاً: دبیرستان شهید بهشتی" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm outline-none focus:bg-white focus:border-brand-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1.5">نام کلاس / پایه *</label>
+                <input type="text" id="newClassName" required placeholder="مثلاً: نهم الف" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm outline-none focus:bg-white focus:border-brand-500" />
+              </div>
+              <button type="submit" class="px-5 py-2.5 rounded-xl bg-gradient-to-l from-brand-500 to-brand-600 text-white font-bold text-sm shadow-md shadow-brand-500/20 hover:opacity-95 transition">
+                ثبت کلاس جدید
+              </button>
+            </form>
+          </div>
+        </section>
+
+        <!-- ==================== بخش ۳: خرید اشتراک و تمدید ==================== -->
+        <section id="view-subscription" class="hidden space-y-6 animate-fade">
+          <div class="bg-leaf-50 border border-leaf-200 border-r-4 border-r-leaf-500 rounded-2xl p-4 flex items-center justify-between flex-wrap gap-2">
+            <p id="subBannerText" class="text-sm font-extrabold text-leaf-800">✓ اشتراک آزمایشی شما فعال است — ۷ روز تست رایگان برای بررسی کامل امکانات معجزه کاربرگ.</p>
+            <span class="px-3 py-1 rounded-full bg-leaf-600 text-white text-xs font-bold">فعال</span>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100 border-t-4 border-t-brand-500 space-y-4">
+              <span class="inline-block px-3 py-1 rounded-full bg-brand-50 text-brand-700 text-xs font-bold">معرفی و مزیت‌ها</span>
+              <h3 class="text-lg font-black text-slate-800">چرا معجزه کاربرگ از فرم‌سازهای معمولی بهتر است؟</h3>
+              <p class="text-xs sm:text-sm text-slate-600 leading-relaxed bg-slate-50 p-4 rounded-2xl border border-dashed border-slate-200">
+                در فرم‌سازهای ساده فقط لیست حاضرین ثبت می‌شود و دبیر باید تک‌تک اسامی را با دفتر کلاس چک کند تا غایبین را بیابد؛ اما در <strong>معجزه کاربرگ</strong> فقط یک‌بار لیست کلاس را از سیدا یا اکسل وارد می‌کنید و سیستم در هر جلسه به‌صورت خودکار <strong>حاضرین، غایبین و تأخیری‌ها</strong> را تفکیک می‌کند.
+              </p>
+              <ul class="space-y-2.5 text-sm text-slate-700 font-medium">
+                <li class="flex items-center gap-2"><span class="text-leaf-600 font-black">✓</span> تعریف نامحدود مدرسه، کلاس، گروه و لیست اعضا</li>
+                <li class="flex items-center gap-2"><span class="text-leaf-600 font-black">✓</span> ساخت لینک اختصاصی برای هر جلسه با بازه زمانی دقیق</li>
+                <li class="flex items-center gap-2"><span class="text-leaf-600 font-black">✓</span> خروجی اکسل تفکیکی با تاریخ شمسی و ساعت دقیق ورود</li>
+                <li class="flex items-center gap-2"><span class="text-leaf-600 font-black">✓</span> متن آماده و مرتب‌شده برای ارسال سریع در شاد و ایتا</li>
+                <li class="flex items-center gap-2"><span class="text-leaf-600 font-black">✓</span> قفل ضد تقلب اختصاصی برای جلوگیری از ثبت تکراری</li>
+              </ul>
+            </div>
+
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100 border-t-4 border-t-leaf-500 flex flex-col justify-between space-y-5">
+              <div class="space-y-4">
+                <div class="flex items-center justify-between">
+                  <h3 class="text-lg font-black text-slate-800">اشتراک یک‌ساله سامانه</h3>
+                  <span class="px-3 py-1 rounded-full bg-brand-100 text-brand-700 text-xs font-extrabold">جشنواره ویژه همکاران</span>
+                </div>
+
+                <div class="bg-brand-50/60 border border-brand-200/70 rounded-2xl p-5 text-center space-y-1">
+                  <p class="text-xs text-slate-400 line-through">۲۹۰,۰۰۰ تومان</p>
+                  <p class="text-3xl font-black text-brand-600"><span id="subFinalPrice">۱۵۰,۰۰۰</span> <span class="text-sm font-bold text-slate-600">تومان</span></p>
+                  <p class="text-xs font-bold text-leaf-700">اعتبار دقیقاً ۱ سال از زمان فعال‌سازی</p>
+                </div>
+
+                <div>
+                  <label class="block text-xs font-bold text-slate-600 mb-1.5">کد تخفیف دارید؟ (کد نمونه: <code class="bg-slate-100 px-1.5 py-0.5 rounded text-brand-600">MOJEZE</code>)</label>
+                  <div class="flex gap-2">
+                    <input type="text" id="discountCodeInput" placeholder="کد را وارد کنید..." class="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm outline-none focus:bg-white focus:border-brand-500" />
+                    <button onclick="applyDiscountCode()" class="px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold transition">اعمال</button>
+                  </div>
+                  <p id="discountMessage" class="text-xs font-bold mt-1.5 hidden"></p>
+                </div>
+              </div>
+
+              <button onclick="activateAnnualSubscription()" class="w-full py-3.5 rounded-xl bg-gradient-to-l from-leaf-500 to-leaf-600 hover:opacity-95 text-white font-extrabold text-sm shadow-md shadow-leaf-500/25 transition">
+                پرداخت آنلاین و فعال‌سازی آنی
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== بخش ۴: راهنما و پشتیبانی ==================== -->
+        <section id="view-support" class="hidden space-y-6 animate-fade">
+          <div class="bg-brand-50/80 p-1.5 rounded-2xl border border-brand-200/70 grid grid-cols-3 gap-2">
+            <button onclick="switchSupportTab('guide')" id="supTabBtnGuide" class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold transition bg-white text-brand-600 shadow-sm">راهنمای سامانه</button>
+            <button onclick="switchSupportTab('ticket')" id="supTabBtnTicket" class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold transition text-slate-600 hover:text-brand-600">پشتیبانی و تیکت</button>
+            <button onclick="switchView('feedback')" class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold transition text-slate-600 hover:text-brand-600">دیدگاه‌ها</button>
+          </div>
+
+          <div id="supTabGuide" class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden flex flex-col justify-between">
+              <div>
+                <div class="p-5 bg-gradient-to-l from-brand-500 to-brand-600 text-white">
+                  <h3 class="text-base font-black">راهنمای ویژه دبیران و اساتید</h3>
+                  <p class="text-xs text-brand-100 mt-0.5">آموزش گام‌به‌گام سیدا و کار با بخش‌های معجزه کاربرگ</p>
+                </div>
+                <div class="p-5 space-y-3">
+                  <div onclick="openGuideDetailModal(1)" class="cursor-pointer p-3.5 rounded-xl border border-slate-200 hover:border-brand-300 hover:bg-brand-50/40 flex items-center justify-between transition">
+                    <span class="text-xs sm:text-sm font-bold text-slate-700">۱. ورود اسامی دانش‌آموزان از سیدا</span>
+                    <span class="px-2.5 py-1 rounded-lg bg-brand-50 text-brand-700 text-xs font-bold shrink-0">مشاهده</span>
+                  </div>
+                  <div onclick="openGuideDetailModal(2)" class="cursor-pointer p-3.5 rounded-xl border border-slate-200 hover:border-brand-300 hover:bg-brand-50/40 flex items-center justify-between transition">
+                    <span class="text-xs sm:text-sm font-bold text-slate-700">۲. راهنمای جامع کار با بخش‌های سامانه</span>
+                    <span class="px-2.5 py-1 rounded-lg bg-brand-50 text-brand-700 text-xs font-bold shrink-0">مشاهده</span>
+                  </div>
+                  <div onclick="openGuideDetailModal(3)" class="cursor-pointer p-3.5 rounded-xl border border-slate-200 hover:border-brand-300 hover:bg-brand-50/40 flex items-center justify-between transition">
+                    <span class="text-xs sm:text-sm font-bold text-slate-700">۳. سوالات متداول و رفع مشکلات سریع</span>
+                    <span class="px-2.5 py-1 rounded-lg bg-brand-50 text-brand-700 text-xs font-bold shrink-0">مشاهده</span>
+                  </div>
+                </div>
+              </div>
+              <div class="p-5 pt-0">
+                <button onclick="printGuide('teacher')" class="w-full py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-extrabold transition">
+                  دریافت PDF راهنمای دبیران
+                </button>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden flex flex-col justify-between">
+              <div>
+                <div class="p-5 bg-gradient-to-l from-leaf-500 to-leaf-600 text-white">
+                  <h3 class="text-base font-black">راهنمای ویژه دانش‌آموزان</h3>
+                  <p class="text-xs text-leaf-100 mt-0.5">آماده ارسال در گروه‌های شاد و ایتا</p>
+                </div>
+                <div class="p-5 space-y-3">
+                  <p class="text-xs text-slate-500">متن زیر را در گروه کلاس بفرستید تا دانش‌آموزان از جلسه اول بدون سردرگمی حضور خود را ثبت کنند:</p>
+                  <ul class="bg-leaf-50/70 border border-leaf-200/70 rounded-2xl p-4 space-y-2 text-xs sm:text-sm text-slate-700 list-disc list-inside">
+                    <li>ورود به لینک جلسه در زمان مقرر</li>
+                    <li>جستجوی نام خانوادگی و زدن «ثبت حضور من»</li>
+                    <li>باز کردن لینک در کروم (Chrome) هنگام کندی شاد</li>
+                    <li>توضیح قفل ضدتقلب (یک ثبت با هر گوشی)</li>
+                  </ul>
+                </div>
+              </div>
+              <div class="p-5 pt-0 grid grid-cols-2 gap-2.5">
+                <button onclick="copyStudentGuideText()" class="py-3 rounded-xl bg-leaf-600 hover:bg-leaf-700 text-white text-xs font-extrabold transition">کپی متن شاد/ایتا</button>
+                <button onclick="printGuide('student')" class="py-3 rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-700 text-xs font-extrabold transition">PDF دانش‌آموزان</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="supTabTicket" class="hidden grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100 border-t-4 border-t-brand-500">
+              <h3 class="text-base font-extrabold text-slate-800 mb-4">ارسال تیکت پشتیبانی</h3>
+              <form onsubmit="handleAddTicket(event)" class="space-y-3.5">
+                <div>
+                  <label class="block text-xs font-bold text-slate-600 mb-1">موضوع تیکت *</label>
+                  <input type="text" id="ticketSubject" required placeholder="مثلاً: سوال درباره آپلود فایل سیدا" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm outline-none focus:bg-white focus:border-brand-500" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-600 mb-1">اولویت</label>
+                  <select id="ticketPriority" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm outline-none focus:border-brand-500">
+                    <option value="عادی">عادی</option>
+                    <option value="متوسط">متوسط</option>
+                    <option value="فوری">فوری</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-600 mb-1">متن پیام *</label>
+                  <textarea id="ticketMessage" rows="4" required placeholder="توضیحات خود را بنویسید..." class="w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm outline-none focus:bg-white focus:border-brand-500"></textarea>
+                </div>
+                <button type="submit" class="px-6 py-2.5 rounded-xl bg-leaf-600 hover:bg-leaf-700 text-white text-sm font-bold transition">ارسال تیکت</button>
+              </form>
+            </div>
+
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100 border-t-4 border-t-leaf-500">
+              <h3 class="text-base font-extrabold text-slate-800 mb-4">تیکت‌های ارسال‌شده شما</h3>
+              <div id="ticketsListContainer" class="space-y-3"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== بخش ۵: دیدگاه‌ها و پیشنهادها ==================== -->
+        <section id="view-feedback" class="hidden space-y-6 animate-fade">
+          <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100 border-t-4 border-t-brand-500 space-y-4">
+            <h3 class="text-base font-extrabold text-slate-800">★ ثبت دیدگاه و پیشنهاد درباره سامانه معجزه کاربرگ</h3>
+            <form onsubmit="handleAddFeedback(event)" class="space-y-4">
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-2">میزان رضایت شما از سامانه:</label>
+                <div class="flex flex-wrap gap-2.5">
+                  <label class="cursor-pointer"><input type="radio" name="rating" value="5" checked class="peer hidden" /><span class="inline-block px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-bold peer-checked:border-brand-500 peer-checked:bg-brand-50 peer-checked:text-brand-700">⭐⭐⭐⭐⭐ عالی</span></label>
+                  <label class="cursor-pointer"><input type="radio" name="rating" value="4" class="peer hidden" /><span class="inline-block px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-bold peer-checked:border-brand-500 peer-checked:bg-brand-50 peer-checked:text-brand-700">⭐⭐⭐⭐ خوب</span></label>
+                  <label class="cursor-pointer"><input type="radio" name="rating" value="3" class="peer hidden" /><span class="inline-block px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-bold peer-checked:border-brand-500 peer-checked:bg-brand-50 peer-checked:text-brand-700">⭐⭐⭐ متوسط</span></label>
+                  <label class="cursor-pointer"><input type="radio" name="rating" value="2" class="peer hidden" /><span class="inline-block px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-bold peer-checked:border-brand-500 peer-checked:bg-brand-50 peer-checked:text-brand-700">⭐⭐ نیاز به بهبود</span></label>
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1.5">دیدگاه، تجربه یا پیشنهاد شما برای بهتر شدن سامانه:</label>
+                <textarea id="feedbackText" rows="4" required placeholder="نظر ارزشمند خود را بنویسید..." class="w-full rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-sm outline-none focus:bg-white focus:border-brand-500"></textarea>
+              </div>
+              <button type="submit" class="px-6 py-2.5 rounded-xl bg-leaf-600 hover:bg-leaf-700 text-white text-sm font-bold shadow-sm transition">✓ ثبت دیدگاه</button>
+            </form>
+          </div>
+
+          <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100">
+            <h3 class="text-base font-extrabold text-slate-800 mb-4">دیدگاه‌های ثبت‌شده شما</h3>
+            <div id="feedbackListContainer" class="space-y-3"></div>
+          </div>
+        </section>
+
+        <!-- ==================== بخش ۶: تنظیمات حساب ==================== -->
+        <section id="view-settings" class="hidden space-y-6 animate-fade">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100 border-t-4 border-t-brand-500">
+              <h3 class="text-base font-extrabold text-slate-800 mb-4">مشخصات کاربری و دامنه لینک</h3>
+              <form onsubmit="handleSaveProfile(event)" class="space-y-3.5">
+                <div>
+                  <label class="block text-xs font-bold text-slate-600 mb-1">نام و نام خانوادگی</label>
+                  <input type="text" id="settingTeacherName" required class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm outline-none focus:bg-white focus:border-brand-500" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-600 mb-1">شماره موبایل / نام کاربری</label>
+                  <input type="text" id="settingPhone" dir="ltr" class="w-full text-right rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm outline-none focus:bg-white focus:border-brand-500" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-600 mb-1">آدرس دامنه اختصاصی برای لینک جلسات (اختیاری)</label>
+                  <input type="url" id="settingBaseUrl" dir="ltr" placeholder="مثلاً: https://mojezekarbarg.ir/hozoor" class="w-full text-left rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs outline-none focus:bg-white focus:border-brand-500" />
+                  <p class="text-[11px] text-slate-400 mt-1">اگر خالی باشد، آدرس فعلی صفحه به صورت خودکار برای ساخت لینک ?t=TOKEN استفاده می‌شود.</p>
+                </div>
+                <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-l from-brand-500 to-brand-600 text-white text-sm font-bold shadow-sm hover:opacity-95 transition">ذخیره مشخصات</button>
+              </form>
+            </div>
+
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100 border-t-4 border-t-leaf-500">
+              <h3 class="text-base font-extrabold text-slate-800 mb-4">تغییر رمز عبور ثابت</h3>
+              <form onsubmit="handleChangePassword(event)" class="space-y-3.5">
+                <div>
+                  <label class="block text-xs font-bold text-slate-600 mb-1">رمز عبور جدید (حداقل ۶ کاراکتر)</label>
+                  <input type="password" id="newPasswordInput" minlength="6" required class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm outline-none focus:bg-white focus:border-leaf-500" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-600 mb-1">تکرار رمز عبور جدید</label>
+                  <input type="password" id="confirmPasswordInput" minlength="6" required class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm outline-none focus:bg-white focus:border-leaf-500" />
+                </div>
+                <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-l from-leaf-500 to-leaf-600 text-white text-sm font-bold shadow-sm hover:opacity-95 transition">بروزرسانی رمز عبور</button>
+              </form>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100 space-y-4">
+            <h3 class="text-base font-extrabold text-slate-800">پشتیبان‌گیری، بازیابی و داده نمونه</h3>
+            <div class="flex flex-wrap gap-3">
+              <button onclick="loadSampleData()" class="px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold transition">⚡ بارگذاری داده نمونه (تست سریع)</button>
+              <button onclick="exportBackupJSON()" class="px-4 py-2.5 rounded-xl bg-leaf-600 hover:bg-leaf-700 text-white text-xs font-bold transition">دانلود فایل پشتیبان (JSON)</button>
+              <label class="cursor-pointer px-4 py-2.5 rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-700 text-xs font-bold transition">
+                <span>بازیابی از فایل پشتیبان (JSON)</span>
+                <input type="file" accept=".json" onchange="importBackupJSON(event)" class="hidden" />
+              </label>
+              <button onclick="confirmClearAllData()" class="px-4 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold transition">پاک‌سازی کامل داده‌ها</button>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- ==================== مودال جزئیات / مشاهده زنده جلسه ==================== -->
+  <div id="liveSessionModal" class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs hidden flex items-center justify-center p-3 sm:p-5">
+    <div class="bg-white w-full max-w-4xl max-h-[92vh] rounded-2xl shadow-2xl flex flex-col overflow-hidden animate-fade">
+      <div class="p-4 sm:p-5 bg-gradient-to-l from-brand-600 to-brand-500 text-white flex items-center justify-between gap-3">
+        <div>
+          <h3 id="liveModalTitle" class="text-base sm:text-lg font-black">جزئیات و مشاهده زنده جلسه</h3>
+          <p id="liveModalSubtitle" class="text-xs text-brand-100 mt-0.5"></p>
+        </div>
+        <button onclick="closeLiveModal()" class="p-2 rounded-xl bg-white/15 hover:bg-white/25">✕</button>
+      </div>
+
+      <div class="px-5 py-3 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <span class="inline-flex items-center gap-1.5 text-xs font-bold text-leaf-700 bg-leaf-100 px-3 py-1 rounded-full">
+            <span class="w-2 h-2 rounded-full bg-leaf-500 animate-ping"></span>
+            بروزرسانی زنده (<span id="liveCountdown">۱۵</span> ثانیه)
+          </span>
+        </div>
+        <!-- فیلتر وضعیت دانش‌آموزان -->
+        <div class="flex flex-wrap items-center gap-1.5 text-xs font-bold">
+          <button onclick="setLiveFilter('all')" id="liveFilterAll" class="px-2.5 py-1 rounded-lg bg-slate-800 text-white">همه</button>
+          <button onclick="setLiveFilter('present')" id="liveFilterPresent" class="px-2.5 py-1 rounded-lg bg-leaf-50 text-leaf-700 border border-leaf-200">حاضر: <span id="liveCountPresent">۰</span></button>
+          <button onclick="setLiveFilter('late')" id="liveFilterLate" class="px-2.5 py-1 rounded-lg bg-brand-50 text-brand-700 border border-brand-200">تأخیر: <span id="liveCountLate">۰</span></button>
+          <button onclick="setLiveFilter('absent')" id="liveFilterAbsent" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200">غایب: <span id="liveCountAbsent">۰</span></button>
+        </div>
+      </div>
+
+      <div class="px-5 py-3 bg-white border-b border-slate-100 flex flex-wrap gap-2">
+        <button onclick="markAllPresent()" class="px-3.5 py-2 rounded-xl bg-leaf-600 hover:bg-leaf-700 text-white text-xs font-bold transition">✓ حاضر کردن همه</button>
+        <button onclick="copyAbsentTextForOffice()" class="px-3.5 py-2 rounded-xl bg-brand-500 hover:bg-brand-600 text-white text-xs font-bold transition">کپی لیست غایبین و تأخیری‌ها برای دفتر مدرسه</button>
+        <button onclick="openStudentPreview(currentLiveSessionId)" class="px-3.5 py-2 rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-700 text-xs font-bold transition">📱 تست لینک دانش‌آموز</button>
+      </div>
+
+      <div id="liveStudentsList" class="p-4 sm:p-5 overflow-y-auto flex-1 space-y-2.5 bg-slate-50/50"></div>
+    </div>
+  </div>
+
+  <!-- ==================== مودال مدیریت اسامی دانش‌آموزان ==================== -->
+  <div id="studentsModal" class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs hidden flex items-center justify-center p-3 sm:p-5">
+    <div class="bg-white w-full max-w-3xl max-h-[92vh] rounded-2xl shadow-2xl flex flex-col overflow-hidden animate-fade">
+      <div class="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between">
+        <div>
+          <h3 id="studentsModalTitle" class="text-base font-extrabold text-slate-800">مدیریت اسامی دانش‌آموزان</h3>
+          <p class="text-xs text-slate-500 mt-0.5">حذف خودکار تکراری‌ها و مرتب‌سازی الفبایی فارسی</p>
+        </div>
+        <button onclick="closeStudentsModal()" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100">✕</button>
+      </div>
+
+      <div class="p-5 overflow-y-auto flex-1 space-y-4">
+        <div class="bg-brand-50/70 border border-dashed border-brand-300 rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+          <div class="text-xs text-slate-700">
+            <p class="font-bold text-brand-700 mb-1">آپلود فایل اکسل (XLSX/CSV) یا PDF لیست بی‌نمره سیدا</p>
+            <p>اسامی به‌صورت خودکار استخراج و مرتب‌سازی می‌شوند.</p>
+          </div>
+          <label class="cursor-pointer shrink-0 px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold transition">
+            <span>انتخاب فایل اکسل / PDF / متنی</span>
+            <input type="file" accept=".xlsx,.xls,.csv,.txt,.pdf" onchange="handleStudentFileUpload(event)" class="hidden" />
+          </label>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1.5">تایپ یا کپی-پیست گروهی (هر خط یک نفر):</label>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <textarea id="bulkStudentsInput" rows="3" placeholder="علی محمدی&#10;رضا کریمی&#10;امیرحسین رضایی" class="flex-1 rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm outline-none focus:bg-white focus:border-brand-500"></textarea>
+            <button type="button" onclick="addBulkStudentsToDraft()" class="sm:self-end px-4 py-2.5 rounded-xl bg-leaf-600 hover:bg-leaf-700 text-white text-xs font-bold transition">+ افزودن به لیست</button>
+          </div>
+        </div>
+
+        <div class="border-t border-slate-100 pt-4">
+          <div class="flex items-center justify-between mb-3">
+            <h4 class="text-sm font-bold text-slate-800">لیست نهایی (<span id="draftStudentsCount" class="text-brand-600">۰</span> نفر)</h4>
+            <button onclick="sortAndDedupeDraft()" class="text-xs font-bold text-brand-600 hover:underline">مرتب‌سازی الفبایی و حذف تکراری</button>
+          </div>
+          <div id="draftStudentsList" class="space-y-2 max-h-60 overflow-y-auto pr-1"></div>
+        </div>
+      </div>
+
+      <div class="p-4 border-t border-slate-100 bg-slate-50 flex items-center justify-end gap-2.5">
+        <button onclick="closeStudentsModal()" class="px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-600 text-xs font-bold">انصراف</button>
+        <button onclick="saveDraftStudents()" class="px-6 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold">ثبت نهایی اسامی</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== مودال گزارش جامع غایبین بازه انتخابی ==================== -->
+  <div id="rangeReportModal" class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs hidden flex items-center justify-center p-3 sm:p-5">
+    <div class="bg-white w-full max-w-3xl max-h-[88vh] rounded-2xl shadow-2xl flex flex-col overflow-hidden animate-fade">
+      <div class="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-brand-700">گزارش جامع غایبین و تأخیری‌ها (بازه انتخابی)</h3>
+        <button onclick="document.getElementById('rangeReportModal').classList.add('hidden')" class="text-slate-400 hover:text-slate-600">✕</button>
+      </div>
+      <div class="p-5 overflow-y-auto flex-1">
+        <table class="w-full text-right text-sm border border-slate-200 rounded-xl overflow-hidden">
+          <thead class="bg-brand-50 text-brand-800 text-xs font-bold">
+            <tr>
+              <th class="py-2.5 px-3">#</th>
+              <th class="py-2.5 px-3">نام دانش‌آموز</th>
+              <th class="py-2.5 px-3 text-center">غیبت</th>
+              <th class="py-2.5 px-3 text-center">تأخیر</th>
+              <th class="py-2.5 px-3">تاریخ‌های غیبت</th>
+            </tr>
+          </thead>
+          <tbody id="rangeReportBody" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== مودال جزئیات راهنما ==================== -->
+  <div id="guideDetailModal" class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs hidden flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-lg rounded-2xl shadow-2xl p-6 space-y-4 animate-fade">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 id="guideDetailTitle" class="text-base font-extrabold text-brand-700"></h3>
+        <button onclick="document.getElementById('guideDetailModal').classList.add('hidden')" class="text-slate-400">✕</button>
+      </div>
+      <div id="guideDetailBody" class="text-sm text-slate-600 leading-relaxed space-y-2"></div>
+      <div class="flex justify-end pt-2">
+        <button onclick="document.getElementById('guideDetailModal').classList.add('hidden')" class="px-5 py-2 rounded-xl bg-brand-600 text-white text-xs font-bold">متوجه شدم</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== مودال تایید اختصاصی ==================== -->
+  <div id="confirmModal" class="fixed inset-0 z-[60] bg-slate-900/50 backdrop-blur-xs hidden flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-2xl shadow-2xl p-6 space-y-4 animate-fade">
+      <h3 id="confirmTitle" class="text-base font-extrabold text-slate-800">تأیید عملیات</h3>
+      <p id="confirmMessage" class="text-sm text-slate-600 leading-relaxed"></p>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">انصراف</button>
+        <button id="confirmOkBtn" class="px-5 py-2 rounded-xl bg-rose-600 text-white text-xs font-bold">تأیید</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ناحیه مخفی چاپ PDF -->
+  <div id="printArea" class="hidden"></div>
+
+  <!-- کانتینر Toast -->
+  <div id="toastContainer" class="fixed bottom-5 left-5 z-[70] flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
+
+  <!-- ==================== اسکریپت اصلی + همگام‌سازی زنده Supabase ==================== -->
+  <script type="module">
+    import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+
+    // ============== تنظیمات Supabase (این دو خط را از بخش Project Settings -> API پر کنید) ==============
+    const SUPABASE_URL = 'https://ojvalmutiaervhpenhpg.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_LksvTWSqS4WiIzSOPvqwlw_yNVXsFyo';
+    // ===================================================================================================
+
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+
+    const STORAGE_KEY = 'mojeze_karbarg_attendance_v2';
+
+    let db = null;
+    let isCloudEnabled = false;
+
+    let appState = {
+      settings: {
+        teacherName: 'ساسان امینی',
+        phone: '09123456789',
+        baseUrl: '',
+        passwordHash: '',
+      },
+      subscription: {
+        type: 'trial',
+        label: '۷ روز تست رایگان',
+      },
+      classes: [],
+      sessions: [],
+      tickets: [],
+      feedbacks: [],
+    };
+
+    let currentLiveSessionId = null;
+    let liveFilter = 'all';
+    let liveTimerInterval = null;
+    let liveCountdownVal = 15;
+    let editingClassId = null;
+    let draftStudents = [];
+    let isStudentPreviewMode = false;
+
+    // ==================== اتصال به Supabase و همگام‌سازی زنده ====================
+    async function initCloudSync() {
+      try {
+        if (!SUPABASE_URL || SUPABASE_URL.includes('YOUR_PROJECT_ID') || !SUPABASE_KEY || SUPABASE_KEY.includes('YOUR_ANON')) {
+          return;
+        }
+
+        db = createClient(SUPABASE_URL, SUPABASE_KEY);
+        isCloudEnabled = true;
+
+        const badge = document.getElementById('syncStatusBadge');
+        if (badge) {
+          badge.textContent = '☁️ همگام‌سازی آنلاین فعال (Supabase)';
+          badge.className = 'text-[11px] font-bold text-center py-1 px-2 rounded-lg bg-leaf-50 text-leaf-700 border border-leaf-200';
+        }
+
+        // ۱. دریافت آخرین وضعیت کلی از دیتابیس
+        const { data: stateRow } = await db
+          .from('mojeze_state')
+          .select('payload')
+          .eq('id', 'main')
+          .maybeSingle();
+
+        if (stateRow?.payload) {
+          try {
+            appState = { ...appState, ...JSON.parse(stateRow.payload) };
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+          } catch (e) {}
+        }
+
+        // ۲. دریافت آخرین وضعیت ثبت حضور جلسات
+        const { data: sessionRows } = await db
+          .from('mojeze_sessions')
+          .select('token, records_json');
+
+        if (sessionRows && sessionRows.length) {
+          sessionRows.forEach(row => {
+            const idx = appState.sessions.findIndex(s => s.token === row.token);
+            if (idx !== -1 && row.records_json) {
+              try { appState.sessions[idx].records = JSON.parse(row.records_json); } catch (e) {}
+            }
+          });
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+        }
+
+        applyProfileUI();
+        renderDashboard();
+
+        // ۳. شنود زنده (Realtime) برای ثبت حضور آنی دانش‌آموزان روی گوشی دبیر
+        db.channel('mojeze-live-sync')
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'mojeze_sessions' }, (payload) => {
+            const row = payload.new;
+            if (!row || !row.token) return;
+            const idx = appState.sessions.findIndex(s => s.token === row.token);
+            if (idx !== -1 && row.records_json) {
+              try {
+                appState.sessions[idx].records = JSON.parse(row.records_json);
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+                renderDashboard();
+                if (currentLiveSessionId) renderLiveSession();
+              } catch (e) {}
+            }
+          })
+          .subscribe();
+
+      } catch (e) {
+        console.warn('Supabase sync error, using localStorage:', e);
+      }
+    }
+
+    async function syncSessionToCloud(session) {
+      if (!isCloudEnabled || !db || !session?.token) return;
+      try {
+        const cls = appState.classes.find(c => c.id === session.classId);
+        await db.from('mojeze_sessions').upsert({
+          token: session.token,
+          id: session.id,
+          class_id: session.classId,
+          school_name: cls ? cls.school : '',
+          class_name: cls ? cls.name : '',
+          students_json: JSON.stringify(cls ? cls.students : []),
+          title: session.title,
+          date: session.date,
+          time: session.time,
+          on_time_minutes: session.onTimeMinutes || 10,
+          late_minutes: session.lateMinutes || 10,
+          records_json: JSON.stringify(session.records || {}),
+          updated_at: Date.now(),
+        });
+      } catch (e) {
+        console.warn('Session cloud sync error:', e);
+      }
+    }
+
+    async function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      if (!isCloudEnabled || !db) return;
+      try {
+        await db.from('mojeze_state').upsert({
+          id: 'main',
+          payload: JSON.stringify(appState),
+          updated_at: Date.now(),
+        });
+      } catch (e) {
+        console.warn('State cloud save error:', e);
+      }
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) appState = { ...appState, ...JSON.parse(raw) };
+      } catch (e) {}
+    }
+
+    // ==================== ابزارهای تاریخ شمسی، زمان و توکن ====================
+    function toJalali(gy, gm, gd) {
+      const g_d_m = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334];
+      let jy = gy <= 1600 ? 0 : 979;
+      gy -= gy <= 1600 ? 621 : 1600;
+      const gy2 = gm > 2 ? gy + 1 : gy;
+      let days = 365 * gy + Math.floor((gy2 + 3) / 4) - Math.floor((gy2 + 99) / 100) + Math.floor((gy2 + 399) / 400) - 80 + gd + g_d_m[gm - 1];
+      jy += 33 * Math.floor(days / 12053);
+      days %= 12053;
+      jy += 4 * Math.floor(days / 1461);
+      days %= 1461;
+      if (days > 365) { jy += Math.floor((days - 1) / 365); days = (days - 1) % 365; }
+      const jm = days < 186 ? 1 + Math.floor(days / 31) : 7 + Math.floor((days - 186) / 30);
+      const jd = 1 + (days < 186 ? days % 31 : (days - 186) % 30);
+      return [jy, jm, jd];
+    }
+
+    function getTodayJalali() {
+      const now = new Date();
+      const [jy, jm, jd] = toJalali(now.getFullYear(), now.getMonth() + 1, now.getDate());
+      return `${jy}/${String(jm).padStart(2, '0')}/${String(jd).padStart(2, '0')}`;
+    }
+
+    function getCurrentTimeHHMM() {
+      const now = new Date();
+      return `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+    }
+
+    function addMinutesToTime(hhmm, mins) {
+      if (!hhmm || !hhmm.includes(':')) return '--:--';
+      const [h, m] = hhmm.split(':').map(Number);
+      const total = (h * 60 + m + Number(mins || 0)) % 1440;
+      return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`;
+    }
+
+    function timeToMinutes(hhmm) {
+      if (!hhmm || !hhmm.includes(':')) return 0;
+      const [h, m] = hhmm.split(':').map(Number);
+      return h * 60 + m;
+    }
+
+    function generateToken6() {
+      const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
+      let out = '';
+      for (let i = 0; i < 6; i++) out += chars[Math.floor(Math.random() * chars.length)];
+      return out;
+    }
+
+    function getSessionUrl(token) {
+      const custom = (appState.settings.baseUrl || '').trim().replace(/\/+$/, '');
+      if (custom) return `${custom}?t=${token}`;
+      const base = `${window.location.origin}${window.location.pathname}`;
+      return `${base}?t=${token}`;
+    }
+
+    function getSessionLiveStatus(s) {
+      const today = getTodayJalali();
+      if (s.date > today) return { code: 'scheduled', label: 'زمان‌بندی شده', cls: 'bg-brand-50 text-brand-700 border border-brand-200' };
+      if (s.date < today) return { code: 'ended', label: 'پایان یافته', cls: 'bg-slate-100 text-slate-500 border border-slate-200' };
+      const nowMin = timeToMinutes(getCurrentTimeHHMM());
+      const startMin = timeToMinutes(s.time);
+      const endMin = startMin + Number(s.onTimeMinutes || 10) + Number(s.lateMinutes || 10);
+      if (nowMin < startMin) return { code: 'scheduled', label: 'زمان‌بندی شده', cls: 'bg-brand-50 text-brand-700 border border-brand-200' };
+      if (nowMin <= endMin) return { code: 'active', label: 'در حال ثبت', cls: 'bg-leaf-50 text-leaf-700 border border-leaf-200' };
+      return { code: 'ended', label: 'پایان یافته', cls: 'bg-slate-100 text-slate-500 border border-slate-200' };
+    }
+
+    function toFa(str) { return String(str).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]); }
+    function toEn(str) { return String(str).replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)); }
+    function generateId(p = 'id') { return `${p}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`; }
+
+    function updateClock() {
+      const now = new Date();
+      const daysFa = ['یکشنبه', 'دوشنبه', 'سه‌شنبه', 'چهارشنبه', 'پنج‌شنبه', 'جمعه', 'شنبه'];
+      const monthsFa = ['فروردین', 'اردیبهشت', 'خرداد', 'تیر', 'مرداد', 'شهریور', 'مهر', 'آبان', 'آذر', 'دی', 'بهمن', 'اسفند'];
+      const [jy, jm, jd] = toJalali(now.getFullYear(), now.getMonth() + 1, now.getDate());
+      const elD = document.getElementById('liveJalaliDate');
+      const elC = document.getElementById('liveClock');
+      if (elD) elD.textContent = `${daysFa[now.getDay()]}، ${toFa(jd)} ${monthsFa[jm - 1]} ${toFa(jy)}`;
+      if (elC) elC.textContent = toFa(now.toLocaleTimeString('en-GB'));
+    }
+
+    function showToast(msg, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const cls = {
+        success: 'bg-leaf-600 text-white',
+        error: 'bg-rose-600 text-white',
+        info: 'bg-brand-600 text-white',
+        warning: 'bg-brand-500 text-white',
+      }[type] || 'bg-brand-600 text-white';
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg text-xs font-bold animate-fade ${cls}`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.3s'; setTimeout(() => el.remove(), 300); }, 3200);
+    }
+
+    function copyText(text, msg = 'کپی شد!') {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast(msg, 'success');
+    }
+
+    function openConfirmModal(title, msg, onConfirm) {
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmMessage').textContent = msg;
+      document.getElementById('confirmOkBtn').onclick = () => { closeConfirmModal(); onConfirm(); };
+      document.getElementById('confirmModal').classList.remove('hidden');
+    }
+    function closeConfirmModal() { document.getElementById('confirmModal').classList.add('hidden'); }
+    function toggleSidebar(open) {
+      document.getElementById('sidebar').classList.toggle('translate-x-full', !open);
+      document.getElementById('mobileOverlay').classList.toggle('hidden', !open);
+    }
+    function toggleQuickGuide() {
+      const hidden = document.getElementById('quickGuideBody').classList.toggle('hidden');
+      document.getElementById('quickGuideToggleBtn').textContent = hidden ? 'مشاهده' : 'بستن';
+    }
+
+    // ==================== ناوبری پنل دبیر ====================
+    function switchView(view) {
+      ['dashboard', 'classes', 'subscription', 'support', 'feedback', 'settings'].forEach(v => {
+        document.getElementById(`view-${v}`).classList.toggle('hidden', v !== view);
+      });
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('nav-active', b.dataset.nav === view));
+      toggleSidebar(false);
+
+      if (view === 'dashboard') renderDashboard();
+      if (view === 'classes') renderClasses();
+      if (view === 'subscription') renderSubscription();
+      if (view === 'support') renderTickets();
+      if (view === 'feedback') renderFeedbacks();
+      if (view === 'settings') renderSettings();
+    }
+
+    function switchDashboardTab(tab) {
+      const isNew = tab === 'new';
+      document.getElementById('dashTabNew').classList.toggle('hidden', !isNew);
+      document.getElementById('dashTabList').classList.toggle('hidden', isNew);
+      document.getElementById('tabBtnNew').className = isNew
+        ? 'py-3 px-4 rounded-xl text-sm font-extrabold flex items-center justify-center gap-2 transition bg-white text-brand-600 shadow-sm'
+        : 'py-3 px-4 rounded-xl text-sm font-extrabold flex items-center justify-center gap-2 transition text-slate-600 hover:text-brand-600';
+      document.getElementById('tabBtnList').className = !isNew
+        ? 'py-3 px-4 rounded-xl text-sm font-extrabold flex items-center justify-center gap-2 transition bg-white text-brand-600 shadow-sm'
+        : 'py-3 px-4 rounded-xl text-sm font-extrabold flex items-center justify-center gap-2 transition text-slate-600 hover:text-brand-600';
+      if (!isNew) renderSessionsList();
+    }
+
+    function switchClassTab(tab) {
+      const isList = tab === 'list';
+      document.getElementById('clsTabList').classList.toggle('hidden', !isList);
+      document.getElementById('clsTabAdd').classList.toggle('hidden', isList);
+      document.getElementById('clsTabBtnList').className = isList
+        ? 'py-3 px-4 rounded-xl text-sm font-extrabold transition bg-white text-brand-600 shadow-sm'
+        : 'py-3 px-4 rounded-xl text-sm font-extrabold transition text-slate-600 hover:text-brand-600';
+      document.getElementById('clsTabBtnAdd').className = !isList
+        ? 'py-3 px-4 rounded-xl text-sm font-extrabold transition bg-white text-brand-600 shadow-sm'
+        : 'py-3 px-4 rounded-xl text-sm font-extrabold transition text-slate-600 hover:text-brand-600';
+    }
+
+    function switchSupportTab(tab) {
+      const isGuide = tab === 'guide';
+      document.getElementById('supTabGuide').classList.toggle('hidden', !isGuide);
+      document.getElementById('supTabTicket').classList.toggle('hidden', isGuide);
+      document.getElementById('supTabTicket').classList.toggle('grid', !isGuide);
+      document.getElementById('supTabBtnGuide').className = isGuide
+        ? 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold transition bg-white text-brand-600 shadow-sm'
+        : 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold transition text-slate-600 hover:text-brand-600';
+      document.getElementById('supTabBtnTicket').className = !isGuide
+        ? 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold transition bg-white text-brand-600 shadow-sm'
+        : 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold transition text-slate-600 hover:text-brand-600';
+      if (!isGuide) renderTickets();
+    }
+
+    // ==================== ۱. پنل دبیر و ساخت جلسه ====================
+    function updateSessionTimePreview() {
+      const start = document.getElementById('sessionTimeInput').value || getCurrentTimeHHMM();
+      const onTime = parseInt(document.getElementById('sessionOnTimeInput').value, 10) || 10;
+      const late = parseInt(document.getElementById('sessionLateInput').value, 10) || 10;
+      const onTimeEnd = addMinutesToTime(start, onTime);
+      const lateEnd = addMinutesToTime(onTimeEnd, late);
+      document.getElementById('prevOnTimeRange').textContent = `${toFa(start)} تا ${toFa(onTimeEnd)}`;
+      document.getElementById('prevLateEnd').textContent = toFa(lateEnd);
+    }
+
+    function renderDashboard() {
+      const totalClasses = appState.classes.length;
+      const totalStudents = appState.classes.reduce((s, c) => s + c.students.length, 0);
+      const totalSessions = appState.sessions.length;
+
+      document.getElementById('statClasses').textContent = toFa(totalClasses);
+      document.getElementById('statStudents').textContent = toFa(totalStudents);
+      document.getElementById('statSessions').textContent = toFa(totalSessions);
+      document.getElementById('sessionsCountBadge').textContent = toFa(totalSessions);
+      document.getElementById('statSubText').textContent = appState.subscription.label;
+
+      const noClass = document.getElementById('noClassAlert');
+      const form = document.getElementById('createSessionForm');
+      const sel = document.getElementById('sessionClassSelect');
+
+      if (totalClasses === 0) {
+        noClass.classList.remove('hidden');
+        form.classList.add('hidden');
+      } else {
+        noClass.classList.add('hidden');
+        form.classList.remove('hidden');
+        sel.innerHTML = appState.classes.map(c => `<option value="${c.id}">${c.school} — ${c.name} (${toFa(c.students.length)} نفر)</option>`).join('');
+      }
+
+      if (!document.getElementById('sessionDateInput').value) document.getElementById('sessionDateInput').value = getTodayJalali();
+      if (!document.getElementById('sessionTimeInput').value) document.getElementById('sessionTimeInput').value = getCurrentTimeHHMM();
+      updateSessionTimePreview();
+
+      const fSel = document.getElementById('filterSessionClass');
+      const prev = fSel.value;
+      fSel.innerHTML = `<option value="all">همه کلاس‌ها</option>` + appState.classes.map(c => `<option value="${c.id}">${c.school} — ${c.name}</option>`).join('');
+      if ([...fSel.options].some(o => o.value === prev)) fSel.value = prev;
+
+      renderSessionsList();
+    }
+
+    async function handleCreateSession(e) {
+      e.preventDefault();
+      const classId = document.getElementById('sessionClassSelect').value;
+      const title = document.getElementById('sessionTitleInput').value.trim();
+      const date = toEn(document.getElementById('sessionDateInput').value.trim());
+      const time = document.getElementById('sessionTimeInput').value;
+      const onTimeMinutes = parseInt(document.getElementById('sessionOnTimeInput').value, 10) || 10;
+      const lateMinutes = parseInt(document.getElementById('sessionLateInput').value, 10) || 10;
+      const cls = appState.classes.find(c => c.id === classId);
+      if (!cls) return;
+
+      const records = {};
+      cls.students.forEach(s => records[s.id] = { status: 'absent', time: '', byTeacher: false });
+
+      const token = generateToken6();
+      const ses = { id: generateId('ses'), token, classId, title, date, time, onTimeMinutes, lateMinutes, records };
+      appState.sessions.unshift(ses);
+      await saveState();
+      await syncSessionToCloud(ses);
+
+      document.getElementById('sessionTitleInput').value = '';
+      renderDashboard();
+      switchDashboardTab('list');
+
+      const banner = document.getElementById('postCreateBanner');
+      document.getElementById('postCreateBannerText').textContent = `✅ جلسه کلاس «${cls.name}» با موفقیت ساخته شد!`;
+      document.getElementById('bannerBtnDetails').onclick = () => openLiveModal(ses.id);
+      document.getElementById('bannerBtnTextLink').onclick = () => copySessionShareText(ses.id);
+      document.getElementById('bannerBtnLinkOnly').onclick = () => copySessionLinkOnly(ses.id);
+      banner.classList.remove('hidden');
+
+      showToast(`جلسه کلاس «${cls.name}» ساخته شد!`, 'success');
+    }
+
+    function buildSessionShareMessage(s) {
+      const cls = appState.classes.find(c => c.id === s.classId);
+      const onTimeEnd = addMinutesToTime(s.time, s.onTimeMinutes || 10);
+      const lateEnd = addMinutesToTime(onTimeEnd, s.lateMinutes || 10);
+      const url = getSessionUrl(s.token);
+
+      return `📢 اطلاع‌رسانی ثبت حضور در کلاس\n` +
+        `مدرسه: ${cls ? cls.school : '-'}\n` +
+        `کلاس: ${cls ? cls.name : '-'}\n` +
+        `تاریخ: ${toFa(s.date)}\n` +
+        `ساعت حضور به‌موقع: از ${toFa(s.time)} تا ${toFa(onTimeEnd)}\n` +
+        `مهلت با تأخیر: تا ساعت ${toFa(lateEnd)}\n` +
+        `🔗 لینک ثبت حضور:\n${url}\n` +
+        `💡 در صورت کندی یا اختلال در شاد، لینک بالا را کپی کرده و در مرورگر کروم (Chrome) باز کنید.\n` +
+        `✨ سامانه حضور و غیاب آنلاین معجزه کاربرگ`;
+    }
+
+    function copySessionShareText(id) {
+      const s = appState.sessions.find(x => x.id === id);
+      if (!s) return;
+      copyText(buildSessionShareMessage(s), 'متن و لینک ثبت حضور کپی شد!');
+    }
+
+    function copySessionLinkOnly(id) {
+      const s = appState.sessions.find(x => x.id === id);
+      if (!s) return;
+      copyText(getSessionUrl(s.token), 'لینک اختصاصی جلسه کپی شد!');
+    }
+
+    function resetSessionFilters() {
+      document.getElementById('filterSessionClass').value = 'all';
+      document.getElementById('filterSessionStatus').value = 'all';
+      document.getElementById('filterDateFrom').value = '';
+      document.getElementById('filterDateTo').value = '';
+      renderSessionsList();
+    }
+
+    function getFilteredSessions() {
+      const clsId = document.getElementById('filterSessionClass').value;
+      const statusFilter = document.getElementById('filterSessionStatus').value;
+      const from = toEn(document.getElementById('filterDateFrom').value.trim());
+      const to = toEn(document.getElementById('filterDateTo').value.trim());
+      return appState.sessions.filter(s => {
+        if (clsId !== 'all' && s.classId !== clsId) return false;
+        if (statusFilter !== 'all' && getSessionLiveStatus(s).code !== statusFilter) return false;
+        if (from && s.date < from) return false;
+        if (to && s.date > to) return false;
+        return true;
+      });
+    }
+
+    function getSessionStats(ses) {
+      const cls = appState.classes.find(c => c.id === ses.classId);
+      let present = 0, late = 0, absent = 0;
+      if (cls) {
+        cls.students.forEach(st => {
+          const r = ses.records[st.id] || { status: 'absent' };
+          if (r.status === 'present') present++;
+          else if (r.status === 'late') late++;
+          else absent++;
+        });
+      }
+      return { present, late, absent, total: present + late + absent };
+    }
+
+    function renderSessionsList() {
+      const list = getFilteredSessions();
+      document.getElementById('summarySessionCount').textContent = toFa(list.length);
+
+      let totalPossible = 0, totalAttended = 0;
+      list.forEach(s => {
+        const st = getSessionStats(s);
+        totalPossible += st.total;
+        totalAttended += (st.present + st.late);
+      });
+      const pct = totalPossible > 0 ? Math.round((totalAttended / totalPossible) * 100) : 0;
+      document.getElementById('summaryAttendancePct').textContent = `${toFa(pct)}٪`;
+
+      const container = document.getElementById('sessionsListContainer');
+      if (list.length === 0) {
+        container.innerHTML = `<div class="text-center py-10 text-slate-400 text-sm">هیچ جلسه‌ای در این بازه یافت نشد.</div>`;
+        return;
+      }
+
+      container.innerHTML = list.map(s => {
+        const cls = appState.classes.find(c => c.id === s.classId);
+        const st = getSessionStats(s);
+        const statusInfo = getSessionLiveStatus(s);
+        return `
+          <div class="border border-slate-200 rounded-2xl p-4 bg-white hover:border-brand-200 transition flex flex-col gap-3.5 shadow-xs">
+            <div class="flex flex-wrap items-start justify-between gap-2">
+              <div class="space-y-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="px-2.5 py-0.5 rounded-lg bg-brand-50 text-brand-700 text-xs font-extrabold">${cls ? cls.name : 'کلاس حذف‌شده'}</span>
+                  <h4 class="text-sm font-extrabold text-slate-800">${s.title}</h4>
+                </div>
+                <p class="text-xs text-slate-500">🕒 ${toFa(s.date)} | ${toFa(s.time)} <span class="text-slate-300 mx-1">•</span> کد لینک: <code class="text-brand-600 font-bold">${s.token}</code></p>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-1 rounded-full bg-rose-50 text-rose-600 border border-rose-200 text-xs font-extrabold">${toFa(st.absent)} غایب</span>
+                <span class="px-2.5 py-1 rounded-full text-xs font-extrabold ${statusInfo.cls}">${statusInfo.label}</span>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button onclick="openLiveModal('${s.id}')" class="px-3.5 py-1.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold transition">👁️ جزئیات</button>
+                <button onclick="copySessionShareText('${s.id}')" class="px-3.5 py-1.5 rounded-xl bg-leaf-600 hover:bg-leaf-700 text-white text-xs font-bold transition">💬 متن + لینک</button>
+                <button onclick="copySessionLinkOnly('${s.id}')" class="px-3.5 py-1.5 rounded-xl bg-slate-50 border border-slate-200 hover:bg-slate-100 text-slate-700 text-xs font-bold transition">🔗 لینک</button>
+                <button onclick="openStudentPreview('${s.id}')" class="px-3.5 py-1.5 rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-700 text-xs font-bold transition">📱 تست لینک دانش‌آموز</button>
+              </div>
+              <button onclick="deleteSession('${s.id}')" class="px-3 py-1.5 rounded-xl border border-rose-200 text-rose-600 hover:bg-rose-50 text-xs font-bold transition">🗑️ حذف</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openRangeReportModal() {
+      const sessions = getFilteredSessions();
+      if (sessions.length === 0) return showToast('هیچ جلسه‌ای در بازه انتخابی وجود ندارد.', 'warning');
+      const map = new Map();
+      sessions.forEach(s => {
+        const cls = appState.classes.find(c => c.id === s.classId);
+        if (!cls) return;
+        cls.students.forEach(st => {
+          if (!map.has(st.id)) map.set(st.id, { name: `${st.name} (${cls.name})`, abs: [], late: 0 });
+          const r = s.records[st.id] || { status: 'absent' };
+          if (r.status === 'absent') map.get(st.id).abs.push(toFa(s.date));
+          if (r.status === 'late') map.get(st.id).late++;
+        });
+      });
+      const rows = [...map.values()];
+      document.getElementById('rangeReportBody').innerHTML = rows.map((r, i) => `
+        <tr>
+          <td class="py-2.5 px-3 text-xs text-slate-400 font-bold">${toFa(i + 1)}</td>
+          <td class="py-2.5 px-3 font-bold text-slate-800">${r.name}</td>
+          <td class="py-2.5 px-3 text-center"><span class="px-2 py-0.5 rounded-lg text-xs font-bold ${r.abs.length ? 'bg-rose-50 text-rose-600' : 'bg-leaf-50 text-leaf-600'}">${toFa(r.abs.length)}</span></td>
+          <td class="py-2.5 px-3 text-center"><span class="px-2 py-0.5 rounded-lg text-xs font-bold bg-brand-50 text-brand-700">${toFa(r.late)}</span></td>
+          <td class="py-2.5 px-3 text-xs text-slate-600">${r.abs.length ? r.abs.join(' ، ') : '—'}</td>
+        </tr>
+      `).join('');
+      document.getElementById('rangeReportModal').classList.remove('hidden');
+    }
+
+    function exportFilteredCSV() {
+      const sessions = getFilteredSessions();
+      if (sessions.length === 0) return showToast('جلسه‌ای برای خروجی اکسل وجود ندارد.', 'warning');
+      const statusFa = { present: 'حاضر', late: 'تأخیر', absent: 'غایب' };
+      const rows = [['مدرسه', 'کلاس', 'عنوان جلسه', 'تاریخ شمسی', 'نام دانش‌آموز', 'وضعیت', 'ساعت ثبت', 'ثبت توسط']];
+      sessions.forEach(s => {
+        const cls = appState.classes.find(c => c.id === s.classId);
+        if (!cls) return;
+        cls.students.forEach(st => {
+          const r = s.records[st.id] || { status: 'absent', time: '', byTeacher: false };
+          rows.push([cls.school, cls.name, s.title, s.date, st.name, statusFa[r.status], r.time || '-', r.byTeacher ? 'دبیر' : 'دانش‌آموز']);
+        });
+      });
+      const csv = '\uFEFF' + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `اکسل-تفکیکی-معجزه-کاربرگ-${getTodayJalali().replace(/\//g, '-')}.csv`;
+      a.click();
+      showToast('فایل اکسل تفکیکی (CSV فارسی) دانلود شد.', 'success');
+    }
+
+    function deleteSession(id) {
+      openConfirmModal('حذف جلسه', 'آیا از حذف این جلسه اطمینان دارید؟', async () => {
+        const target = appState.sessions.find(x => x.id === id);
+        appState.sessions = appState.sessions.filter(x => x.id !== id);
+        await saveState();
+        if (isCloudEnabled && db && target?.token) {
+          await db.from('mojeze_sessions').delete().eq('token', target.token);
+        }
+        renderDashboard();
+        showToast('جلسه حذف شد.', 'info');
+      });
+    }
+
+    // ==================== جزئیات / مشاهده زنده جلسه ====================
+    function openLiveModal(id) {
+      currentLiveSessionId = id;
+      liveFilter = 'all';
+      document.getElementById('liveSessionModal').classList.remove('hidden');
+      renderLiveSession();
+      startLiveTimer();
+    }
+    function closeLiveModal() {
+      document.getElementById('liveSessionModal').classList.add('hidden');
+      stopLiveTimer();
+      currentLiveSessionId = null;
+      renderDashboard();
+    }
+    function setLiveFilter(f) {
+      liveFilter = f;
+      renderLiveSession();
+    }
+    function startLiveTimer() {
+      stopLiveTimer();
+      liveCountdownVal = 15;
+      document.getElementById('liveCountdown').textContent = toFa(liveCountdownVal);
+      liveTimerInterval = setInterval(() => {
+        liveCountdownVal--;
+        if (liveCountdownVal <= 0) { liveCountdownVal = 15; renderLiveSession(); }
+        document.getElementById('liveCountdown').textContent = toFa(liveCountdownVal);
+      }, 1000);
+    }
+    function stopLiveTimer() { if (liveTimerInterval) { clearInterval(liveTimerInterval); liveTimerInterval = null; } }
+
+    function renderLiveSession() {
+      const s = appState.sessions.find(x => x.id === currentLiveSessionId);
+      const cls = appState.classes.find(c => c.id === s?.classId);
+      if (!s || !cls) return;
+
+      document.getElementById('liveModalTitle').textContent = `${s.title} — ${cls.name}`;
+      document.getElementById('liveModalSubtitle').textContent = `${cls.school} | تاریخ: ${toFa(s.date)} | شروع: ${toFa(s.time)}`;
+
+      const st = getSessionStats(s);
+      document.getElementById('liveCountPresent').textContent = toFa(st.present);
+      document.getElementById('liveCountLate').textContent = toFa(st.late);
+      document.getElementById('liveCountAbsent').textContent = toFa(st.absent);
+
+      document.getElementById('liveFilterAll').className = liveFilter === 'all' ? 'px-2.5 py-1 rounded-lg bg-slate-800 text-white' : 'px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-600';
+      document.getElementById('liveFilterPresent').className = liveFilter === 'present' ? 'px-2.5 py-1 rounded-lg bg-leaf-600 text-white' : 'px-2.5 py-1 rounded-lg bg-leaf-50 text-leaf-700 border border-leaf-200';
+      document.getElementById('liveFilterLate').className = liveFilter === 'late' ? 'px-2.5 py-1 rounded-lg bg-brand-600 text-white' : 'px-2.5 py-1 rounded-lg bg-brand-50 text-brand-700 border border-brand-200';
+      document.getElementById('liveFilterAbsent').className = liveFilter === 'absent' ? 'px-2.5 py-1 rounded-lg bg-rose-600 text-white' : 'px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200';
+
+      const filtered = cls.students.filter(stu => {
+        const r = s.records[stu.id] || { status: 'absent' };
+        return liveFilter === 'all' || r.status === liveFilter;
+      });
+
+      document.getElementById('liveStudentsList').innerHTML = filtered.map((stu, i) => {
+        const r = s.records[stu.id] || { status: 'absent', time: '', byTeacher: false };
+        return `
+          <div class="bg-white rounded-xl p-3.5 border border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <span class="w-7 h-7 rounded-lg bg-slate-100 text-slate-500 text-xs font-bold flex items-center justify-center">${toFa(i + 1)}</span>
+              <div>
+                <p class="text-sm font-bold text-slate-800">${stu.name}</p>
+                <div class="flex gap-2 mt-0.5">
+                  ${r.time ? `<span class="text-[11px] text-slate-400">ساعت ثبت: ${toFa(r.time)}</span>` : ''}
+                  ${r.byTeacher ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-brand-50 text-brand-700 font-bold">ثبت توسط دبیر</span>` : ''}
+                </div>
+              </div>
+            </div>
+            <div class="flex gap-1.5">
+              <button onclick="setStudentStatus('${stu.id}','present')" class="px-3 py-1.5 rounded-xl text-xs font-bold ${r.status==='present' ? 'bg-leaf-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-leaf-50'}">حاضر</button>
+              <button onclick="setStudentStatus('${stu.id}','late')" class="px-3 py-1.5 rounded-xl text-xs font-bold ${r.status==='late' ? 'bg-brand-500 text-white' : 'bg-slate-100 text-slate-600 hover:bg-brand-50'}">تأخیر</button>
+              <button onclick="setStudentStatus('${stu.id}','absent')" class="px-3 py-1.5 rounded-xl text-xs font-bold ${r.status==='absent' ? 'bg-rose-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-rose-50'}">غایب</button>
+            </div>
+          </div>
+        `;
+      }).join('') || `<p class="text-center text-sm text-slate-400 py-8">موردی برای نمایش وجود ندارد.</p>`;
+    }
+
+    async function setStudentStatus(stuId, status) {
+      const s = appState.sessions.find(x => x.id === currentLiveSessionId);
+      if (!s) return;
+      s.records[stuId] = { status, time: getCurrentTimeHHMM(), byTeacher: true };
+      await saveState();
+      await syncSessionToCloud(s);
+      renderLiveSession();
+    }
+
+    async function markAllPresent() {
+      const s = appState.sessions.find(x => x.id === currentLiveSessionId);
+      const cls = appState.classes.find(c => c.id === s?.classId);
+      if (!s || !cls) return;
+      const t = getCurrentTimeHHMM();
+      cls.students.forEach(st => s.records[st.id] = { status: 'present', time: t, byTeacher: true });
+      await saveState();
+      await syncSessionToCloud(s);
+      renderLiveSession();
+      showToast('همه دانش‌آموزان حاضر ثبت شدند.', 'success');
+    }
+
+    function copyAbsentTextForOffice() {
+      const s = appState.sessions.find(x => x.id === currentLiveSessionId);
+      const cls = appState.classes.find(c => c.id === s?.classId);
+      if (!s || !cls) return;
+      const abs = [], lat = [];
+      cls.students.forEach(st => {
+        const r = s.records[st.id] || { status: 'absent' };
+        if (r.status === 'absent') abs.push(st.name);
+        if (r.status === 'late') lat.push(`${st.name} (${toFa(r.time || '-')})`);
+      });
+      let txt = `📋 گزارش حضور و غیاب معجزه کاربرگ\n🏫 ${cls.school} — کلاس ${cls.name}\n📅 تاریخ: ${toFa(s.date)} | 📚 ${s.title}\n\n`;
+      txt += `❌ غایبین (${toFa(abs.length)} نفر):\n${abs.length ? abs.map((n, i) => `${toFa(i + 1)}. ${n}`).join('\n') : 'بدون غایب ✅'}\n`;
+      if (lat.length) txt += `\n⏳ تأخیری‌ها (${toFa(lat.length)} نفر):\n${lat.map((n, i) => `${toFa(i + 1)}. ${n}`).join('\n')}`;
+      copyText(txt, 'لیست غایبین و تأخیری‌ها برای دفتر مدرسه کپی شد!');
+    }
+
+    // ==================== صفحه اختصاصی ثبت حضور دانش‌آموز (?t=TOKEN) ====================
+    function openStudentPreview(sessionId) {
+      const s = appState.sessions.find(x => x.id === sessionId);
+      if (!s) return;
+      if (currentLiveSessionId) closeLiveModal();
+      isStudentPreviewMode = true;
+      showStudentCheckinView(s.token);
+    }
+
+    function exitStudentPreview() {
+      isStudentPreviewMode = false;
+      document.getElementById('studentCheckinPage').classList.add('hidden');
+      document.getElementById('teacherAppShell').classList.remove('hidden');
+      renderDashboard();
+    }
+
+    async function showStudentCheckinView(token) {
+      document.getElementById('teacherAppShell').classList.add('hidden');
+      document.getElementById('studentCheckinPage').classList.remove('hidden');
+      document.getElementById('studentPreviewBar').classList.toggle('hidden', !isStudentPreviewMode);
+
+      const body = document.getElementById('studentPageBody');
+      body.innerHTML = `<p class="text-center text-sm text-slate-400 py-8">در حال بارگذاری اطلاعات جلسه...</p>`;
+
+      let sessionObj = null;
+
+      // اولویت با دریافت از Supabase (برای گوشی دانش‌آموزان)
+      if (isCloudEnabled && db) {
+        try {
+          const { data: d } = await db
+            .from('mojeze_sessions')
+            .select('*')
+            .eq('token', token)
+            .maybeSingle();
+
+          if (d) {
+            sessionObj = {
+              id: d.id,
+              token: d.token,
+              classId: d.class_id,
+              schoolName: d.school_name,
+              className: d.class_name,
+              students: JSON.parse(d.students_json || '[]'),
+              title: d.title,
+              date: d.date,
+              time: d.time,
+              onTimeMinutes: d.on_time_minutes || 10,
+              lateMinutes: d.late_minutes || 10,
+              records: JSON.parse(d.records_json || '{}'),
+            };
+          }
+        } catch (e) {}
+      }
+
+      // در صورت آفلاین بودن یا تست محلی
+      if (!sessionObj) {
+        const localSes = appState.sessions.find(s => s.token === token);
+        if (localSes) {
+          const cls = appState.classes.find(c => c.id === localSes.classId);
+          sessionObj = {
+            ...localSes,
+            schoolName: cls ? cls.school : '',
+            className: cls ? cls.name : '',
+            students: cls ? cls.students : [],
+          };
+        }
+      }
+
+      if (!sessionObj) {
+        body.innerHTML = `
+          <div class="text-center py-6 space-y-3">
+            <p class="text-3xl">🔍</p>
+            <h2 class="text-base font-extrabold text-slate-800">جلسه‌ای با این لینک یافت نشد!</h2>
+            <p class="text-xs text-slate-500">لطفاً از صحت لینک ارسالی دبیر خود اطمینان حاصل کنید.</p>
+          </div>`;
+        return;
+      }
+
+      renderStudentPageContent(sessionObj);
+    }
+
+    function renderStudentPageContent(sessionObj) {
+      const body = document.getElementById('studentPageBody');
+      const onTimeEnd = addMinutesToTime(sessionObj.time, sessionObj.onTimeMinutes || 10);
+      const lateEnd = addMinutesToTime(onTimeEnd, sessionObj.lateMinutes || 10);
+      const statusInfo = getSessionLiveStatus(sessionObj);
+      const lockKey = `mojeze_lock_${sessionObj.token}`;
+      const lockedName = localStorage.getItem(lockKey);
+
+      let headerHtml = `
+        <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200/70 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="px-2.5 py-0.5 rounded-lg bg-brand-100 text-brand-700 text-xs font-extrabold">${sessionObj.className}</span>
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold ${statusInfo.cls}">${statusInfo.label}</span>
+          </div>
+          <h2 class="text-base font-black text-slate-800">${sessionObj.title}</h2>
+          <p class="text-xs text-slate-500 font-bold">🏫 مدرسه: ${sessionObj.schoolName} | 📅 تاریخ: ${toFa(sessionObj.date)}</p>
+          <div class="pt-1.5 border-t border-slate-200/70 text-[11px] font-bold text-slate-600 flex flex-wrap justify-between gap-1">
+            <span>✅ به‌موقع: ${toFa(sessionObj.time)} تا ${toFa(onTimeEnd)}</span>
+            <span>⏳ تأخیر تا: ${toFa(lateEnd)}</span>
+          </div>
+        </div>
+      `;
+
+      if (lockedName) {
+        body.innerHTML = headerHtml + `
+          <div class="bg-leaf-50 border-2 border-leaf-300 rounded-2xl p-5 text-center space-y-2.5">
+            <p class="text-3xl">✅</p>
+            <h3 class="text-base font-black text-leaf-800">حضور شما با موفقیت ثبت شد!</h3>
+            <p class="text-xs text-leaf-700 leading-relaxed">نام ثبت‌شده با این گوشی: <strong>${lockedName}</strong></p>
+            <p class="text-[11px] text-slate-500 pt-1">به دلیل قفل ضدتقلب، هر گوشی فقط یک بار امکان ثبت دارد. اگر خواهر یا برادر شما نیز از همین گوشی استفاده می‌کند، به دبیر اطلاع دهید تا به‌صورت دستی ثبت نماید.</p>
+            ${isStudentPreviewMode ? `<button onclick="resetStudentTestLock('${sessionObj.token}')" class="mt-2 px-4 py-2 rounded-xl bg-brand-600 text-white text-xs font-bold">🔓 ریست قفل تست</button>` : ''}
+          </div>
+        `;
+        return;
+      }
+
+      body.innerHTML = headerHtml + `
+        <div class="space-y-3">
+          <input type="text" id="studentSearchInput" placeholder="نام یا نام خانوادگی خود را جستجو کنید..." class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm outline-none focus:bg-white focus:border-brand-500" />
+          <div id="studentCheckinList" class="space-y-2 max-h-72 overflow-y-auto pr-0.5"></div>
+        </div>
+      `;
+
+      const renderList = () => {
+        const q = (document.getElementById('studentSearchInput')?.value || '').trim().toLowerCase();
+        const filtered = sessionObj.students.filter(st => st.name.toLowerCase().includes(q));
+        document.getElementById('studentCheckinList').innerHTML = filtered.map(st => `
+          <div class="bg-white rounded-xl p-3 border border-slate-200 hover:border-leaf-300 flex items-center justify-between gap-2 transition">
+            <span class="text-sm font-bold text-slate-800">${st.name}</span>
+            <button data-stuid="${st.id}" class="btn-checkin px-3.5 py-2 rounded-xl bg-leaf-600 hover:bg-leaf-700 text-white text-xs font-extrabold shrink-0 transition">ثبت حضور من</button>
+          </div>
+        `).join('') || `<p class="text-center text-xs text-slate-400 py-6">نامی یافت نشد.</p>`;
+
+        document.querySelectorAll('.btn-checkin').forEach(btn => {
+          btn.onclick = () => submitStudentCheckin(sessionObj, btn.dataset.stuid);
+        });
+      };
+
+      document.getElementById('studentSearchInput').oninput = renderList;
+      renderList();
+    }
+
+    async function submitStudentCheckin(sessionObj, stuId) {
+      const stu = sessionObj.students.find(x => x.id === stuId);
+      if (!stu) return;
+
+      const nowMin = timeToMinutes(getCurrentTimeHHMM());
+      const startMin = timeToMinutes(sessionObj.time);
+      const onTimeEndMin = startMin + Number(sessionObj.onTimeMinutes || 10);
+      const isLate = nowMin > onTimeEndMin;
+      const status = isLate ? 'late' : 'present';
+      const nowTime = getCurrentTimeHHMM();
+
+      // همگام‌سازی ایمن با Supabase (خواندن آخرین رکوردها برای جلوگیری از تداخل ثبت هم‌زمان)
+      if (isCloudEnabled && db) {
+        try {
+          const { data: latest } = await db
+            .from('mojeze_sessions')
+            .select('records_json')
+            .eq('token', sessionObj.token)
+            .maybeSingle();
+
+          const mergedRecords = latest?.records_json ? JSON.parse(latest.records_json) : (sessionObj.records || {});
+          mergedRecords[stuId] = { status, time: nowTime, byTeacher: false };
+          sessionObj.records = mergedRecords;
+
+          await db
+            .from('mojeze_sessions')
+            .update({ records_json: JSON.stringify(mergedRecords), updated_at: Date.now() })
+            .eq('token', sessionObj.token);
+        } catch (e) {
+          showToast('خطا در اتصال به اینترنت! لطفاً دوباره تلاش کنید.', 'error');
+          return;
+        }
+      } else {
+        sessionObj.records = sessionObj.records || {};
+        sessionObj.records[stuId] = { status, time: nowTime, byTeacher: false };
+      }
+
+      const localSes = appState.sessions.find(s => s.token === sessionObj.token);
+      if (localSes) {
+        localSes.records[stuId] = { status, time: nowTime, byTeacher: false };
+        await saveState();
+      }
+
+      localStorage.setItem(`mojeze_lock_${sessionObj.token}`, stu.name);
+      showToast(`حضور «${stu.name}» ثبت شد (${isLate ? 'با تأخیر' : 'به‌موقع'})`, isLate ? 'warning' : 'success');
+      renderStudentPageContent(sessionObj);
+    }
+
+    function resetStudentTestLock(token) {
+      localStorage.removeItem(`mojeze_lock_${token}`);
+      showStudentCheckinView(token);
+      showToast('قفل تست برای این جلسه ریست شد.', 'info');
+    }
+
+    // ==================== ۲. مدیریت کلاس‌ها ====================
+    function renderClasses() {
+      document.getElementById('clsCountBadge').textContent = toFa(appState.classes.length);
+      const container = document.getElementById('classesListContainer');
+      if (appState.classes.length === 0) {
+        container.innerHTML = `
+          <div class="col-span-full text-center py-10 space-y-3">
+            <p class="text-sm text-slate-400">هنوز کلاسی ثبت نکرده‌اید.</p>
+            <button onclick="switchClassTab('add')" class="px-5 py-2.5 rounded-xl bg-brand-600 text-white text-xs font-bold">+ افزودن اولین کلاس</button>
+          </div>`;
+        return;
+      }
+      container.innerHTML = appState.classes.map(c => `
+        <div class="border border-slate-200 rounded-2xl p-4 bg-slate-50/50 border-t-4 border-t-brand-500 flex flex-col justify-between gap-4">
+          <div>
+            <p class="text-xs text-slate-400 font-bold">${c.school}</p>
+            <h4 class="text-base font-extrabold text-slate-800 mt-0.5">${c.name}</h4>
+            <p class="text-xs text-leaf-700 font-bold mt-1.5">${toFa(c.students.length)} دانش‌آموز</p>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="openStudentsModal('${c.id}')" class="flex-1 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold">مدیریت اسامی دانش‌آموزان</button>
+            <button onclick="deleteClass('${c.id}')" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold">حذف</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function handleAddClass(e) {
+      e.preventDefault();
+      appState.classes.push({
+        id: generateId('cls'),
+        school: document.getElementById('newSchoolName').value.trim(),
+        name: document.getElementById('newClassName').value.trim(),
+        students: [],
+      });
+      await saveState();
+      document.getElementById('newSchoolName').value = '';
+      document.getElementById('newClassName').value = '';
+      switchClassTab('list');
+      renderClasses();
+      showToast('کلاس جدید ثبت شد!', 'success');
+    }
+
+    function deleteClass(id) {
+      openConfirmModal('حذف کلاس', 'آیا از حذف این کلاس و جلسات آن مطمئن هستید؟', async () => {
+        appState.classes = appState.classes.filter(c => c.id !== id);
+        appState.sessions = appState.sessions.filter(s => s.classId !== id);
+        await saveState();
+        renderClasses();
+        showToast('کلاس حذف شد.', 'info');
+      });
+    }
+
+    function openStudentsModal(classId) {
+      editingClassId = classId;
+      const cls = appState.classes.find(c => c.id === classId);
+      if (!cls) return;
+      document.getElementById('studentsModalTitle').textContent = `اسامی کلاس ${cls.name} (${cls.school})`;
+      draftStudents = cls.students.map(s => ({ ...s }));
+      document.getElementById('bulkStudentsInput').value = '';
+      renderDraftStudents();
+      document.getElementById('studentsModal').classList.remove('hidden');
+    }
+    function closeStudentsModal() { document.getElementById('studentsModal').classList.add('hidden'); editingClassId = null; }
+
+    function addNamesToDraft(arr) {
+      const cleaned = arr.map(n => String(n || '').replace(/[\d۰-۹\.\-\)\(]+/g, ' ').replace(/\s+/g, ' ').trim()).filter(n => n.length >= 3);
+      const set = new Set(draftStudents.map(s => s.name));
+      let added = 0;
+      cleaned.forEach(name => { if (!set.has(name)) { set.add(name); draftStudents.push({ id: generateId('stu'), name }); added++; } });
+      sortAndDedupeDraft(false);
+      showToast(`${toFa(added)} نام جدید اضافه شد.`, 'success');
+    }
+    function addBulkStudentsToDraft() {
+      const raw = document.getElementById('bulkStudentsInput').value;
+      if (!raw.trim()) return;
+      addNamesToDraft(raw.split(/\r?\n/));
+      document.getElementById('bulkStudentsInput').value = '';
+    }
+    function sortAndDedupeDraft(notify = true) {
+      const seen = new Set();
+      draftStudents = draftStudents.filter(s => { const n = s.name.trim(); if (!n || seen.has(n)) return false; seen.add(n); s.name = n; return true; });
+      draftStudents.sort((a, b) => a.name.localeCompare(b.name, 'fa'));
+      renderDraftStudents();
+      if (notify) showToast('لیست مرتب شد.', 'info');
+    }
+    function renderDraftStudents() {
+      document.getElementById('draftStudentsCount').textContent = toFa(draftStudents.length);
+      document.getElementById('draftStudentsList').innerHTML = draftStudents.map((st, i) => `
+        <div class="flex items-center gap-2 bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-200">
+          <span class="text-xs font-bold text-slate-400 w-6">${toFa(i + 1)}</span>
+          <input type="text" value="${st.name}" onchange="window.updateDraftName(${i}, this.value)" class="flex-1 bg-transparent text-sm font-semibold outline-none" />
+          <button onclick="window.removeDraftName(${i})" class="text-rose-500 text-xs font-bold">حذف</button>
+        </div>
+      `).join('') || `<p class="text-center text-xs text-slate-400 py-5">نامی اضافه نشده است.</p>`;
+    }
+    async function saveDraftStudents() {
+      const cls = appState.classes.find(c => c.id === editingClassId);
+      if (!cls) return;
+      sortAndDedupeDraft(false);
+      cls.students = draftStudents.map(s => ({ ...s }));
+      await saveState();
+      closeStudentsModal();
+      renderClasses();
+      showToast('اسامی دانش‌آموزان ذخیره شد.', 'success');
+    }
+
+    async function handleStudentFileUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const ext = file.name.split('.').pop().toLowerCase();
+      try {
+        if (ext === 'txt') {
+          addNamesToDraft((await file.text()).split(/\r?\n/));
+        } else if (['xlsx', 'xls', 'csv'].includes(ext)) {
+          const wb = XLSX.read(await file.arrayBuffer(), { type: 'array' });
+          const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1 });
+          const names = [];
+          rows.forEach(r => {
+            const c = r.filter(x => typeof x === 'string' && x.trim().length >= 2);
+            if (c.length >= 2) names.push(`${c[0].trim()} ${c[1].trim()}`);
+            else if (c.length === 1) names.push(c[0].trim());
+          });
+          addNamesToDraft(names);
+        } else if (ext === 'pdf') {
+          showToast('در حال استخراج اسامی از PDF سیدا...', 'info');
+          const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
+          let txt = '';
+          for (let i = 1; i <= pdf.numPages; i++) {
+            const p = await pdf.getPage(i);
+            txt += (await p.getTextContent()).items.map(it => it.str).join('\n') + '\n';
+          }
+          addNamesToDraft(txt.split(/\r?\n/).filter(l => /[\u0600-\u06FF]{3,}/.test(l)));
+        }
+      } catch (err) {
+        showToast('خطا در خواندن فایل.', 'error');
+      } finally { e.target.value = ''; }
+    }
+
+    // ==================== ۳. اشتراک، ۴. پشتیبانی، ۵. دیدگاه، ۶. تنظیمات ====================
+    function renderSubscription() {
+      const banner = document.getElementById('subBannerText');
+      banner.textContent = appState.subscription.type === 'annual'
+        ? '✓ اشتراک یک‌ساله حرفه‌ای معجزه کاربرگ برای شما فعال است (اعتبار ۳۶۵ روزه).'
+        : '✓ اشتراک آزمایشی شما فعال است — ۷ روز تست رایگان برای بررسی کامل امکانات معجزه کاربرگ.';
+    }
+    function applyDiscountCode() {
+      const code = document.getElementById('discountCodeInput').value.trim().toUpperCase();
+      const msg = document.getElementById('discountMessage');
+      msg.classList.remove('hidden');
+      if (code === 'MOJEZE') {
+        document.getElementById('subFinalPrice').textContent = '۱۲۰,۰۰۰';
+        msg.className = 'text-xs font-bold mt-1.5 text-leaf-600';
+        msg.textContent = '✓ کد تخفیف ۲۰٪ با موفقیت اعمال شد!';
+      } else {
+        document.getElementById('subFinalPrice').textContent = '۱۵۰,۰۰۰';
+        msg.className = 'text-xs font-bold mt-1.5 text-rose-600';
+        msg.textContent = 'کد تخفیف نامعتبر است. (کد تست: MOJEZE)';
+      }
+    }
+    async function activateAnnualSubscription() {
+      appState.subscription = { type: 'annual', label: 'اشتراک یک‌ساله فعال' };
+      await saveState();
+      renderSubscription();
+      showToast('اشتراک یک‌ساله معجزه کاربرگ فعال شد!', 'success');
+    }
+
+    function openGuideDetailModal(num) {
+      const content = {
+        1: { title: '۱. ورود اسامی دانش‌آموزان از سیدا', body: '<ol class="list-decimal list-inside space-y-2"><li>وارد سامانه سیدا شوید و مدرسه خود را انتخاب کنید.</li><li>مسیر <strong>عملیات ضمن سال ← لیست کلاس و ورود نتایج ← چاپ لیست کلاس</strong> را باز کنید.</li><li>نوع لیست را روی <strong>«لیست بی‌نمره»</strong> بگذارید و PDF را ذخیره کنید.</li><li>در بخش «مدیریت کلاس‌ها» فایل را آپلود کنید.</li></ol>' },
+        2: { title: '۲. راهنمای جامع کار با بخش‌های سامانه', body: '<p>در پنل دبیر، کلاس و زمان جلسه را مشخص کنید تا لینک اختصاصی <code>?t=TOKEN</code> ساخته شود. سپس با دکمه «متن + لینک» پیام آماده را در شاد یا ایتا بفرستید و در بخش «جزئیات» حضور دانش‌آموزان را زنده مدیریت کنید.</p>' },
+        3: { title: '۳. سوالات متداول و رفع مشکلات سریع', body: '<p><strong>گوشی مشترک خواهر و برادرها:</strong> نفر اول با گوشی ثبت می‌کند و دبیر نفر دوم را با یک کلیک دستی حاضر می‌کند.<br><br><strong>کندی مرورگر شاد:</strong> دانش‌آموز لینک را کپی کرده و در کروم (Chrome) باز کند.</p>' },
+      }[num];
+      document.getElementById('guideDetailTitle').textContent = content.title;
+      document.getElementById('guideDetailBody').innerHTML = content.body;
+      document.getElementById('guideDetailModal').classList.remove('hidden');
+    }
+
+    function copyStudentGuideText() {
+      const txt = `📌 راهنمای ثبت حضور آنلاین در سامانه معجزه کاربرگ:\n` +
+        `۱. در ساعت شروع کلاس وارد لینک ارسالی شوید.\n` +
+        `۲. نام خانوادگی خود را جستجو کرده و دکمه «ثبت حضور من» را بزنید.\n` +
+        `۳. در صورت کندی شاد، لینک را در مرورگر کروم (Chrome) باز کنید.\n` +
+        `۴. هر گوشی فقط یک بار امکان ثبت دارد (در صورت گوشی مشترک به دبیر اطلاع دهید).`;
+      copyText(txt, 'متن راهنمای دانش‌آموزان کپی شد!');
+    }
+
+    function printGuide(type) {
+      const area = document.getElementById('printArea');
+      area.innerHTML = type === 'teacher'
+        ? `<div dir="rtl" style="font-family: Vazirmatn, Tahoma; padding: 20px;"><h1 style="color:#ea580c; font-size:22px; margin-bottom:12px;">راهنمای جامع دبیران — سامانه معجزه کاربرگ</h1><p>۱. از مدیریت کلاس‌ها لیست سیدا یا اکسل را وارد کنید.</p><p>۲. جلسه جدید بسازید و متن + لینک را در شاد یا ایتا بفرستید.</p><p>۳. از بخش جزئیات، حضور را زنده مدیریت کرده و اکسل تفکیکی بگیرید.</p></div>`
+        : `<div dir="rtl" style="font-family: Vazirmatn, Tahoma; padding: 20px;"><h1 style="color:#059669; font-size:22px; margin-bottom:12px;">راهنمای دانش‌آموزان — معجزه کاربرگ</h1><ul><li>ورود به لینک در ساعت مقرر</li><li>جستجوی نام و زدن ثبت حضور من</li><li>استفاده از کروم هنگام کندی شاد</li></ul></div>`;
+      window.print();
+    }
+
+    async function handleAddTicket(e) {
+      e.preventDefault();
+      appState.tickets.unshift({
+        id: generateId('tkt'),
+        subject: document.getElementById('ticketSubject').value.trim(),
+        priority: document.getElementById('ticketPriority').value,
+        message: document.getElementById('ticketMessage').value.trim(),
+        date: getTodayJalali(),
+        status: 'در حال بررسی',
+      });
+      await saveState();
+      document.getElementById('ticketSubject').value = '';
+      document.getElementById('ticketMessage').value = '';
+      renderTickets();
+      showToast('تیکت شما ثبت شد!', 'success');
+    }
+    function renderTickets() {
+      const c = document.getElementById('ticketsListContainer');
+      if (!c) return;
+      c.innerHTML = appState.tickets.map(t => `
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+          <div class="flex items-center justify-between"><span class="text-sm font-bold text-slate-800">${t.subject}</span><span class="px-2 py-0.5 rounded-full bg-brand-100 text-brand-700 text-[11px] font-bold">${t.priority}</span></div>
+          <p class="text-xs text-slate-600">${t.message}</p>
+          <p class="text-[11px] text-leaf-600 font-bold">تاریخ: ${toFa(t.date)} • وضعیت: ${t.status}</p>
+        </div>
+      `).join('') || `<p class="text-center text-xs text-slate-400 py-6">هنوز تیکتی ثبت نشده است.</p>`;
+    }
+
+    async function handleAddFeedback(e) {
+      e.preventDefault();
+      const rating = document.querySelector('input[name="rating"]:checked').value;
+      const text = document.getElementById('feedbackText').value.trim();
+      appState.feedbacks.unshift({ id: generateId('fb'), rating, text, date: getTodayJalali() });
+      await saveState();
+      document.getElementById('feedbackText').value = '';
+      renderFeedbacks();
+      showToast('سپاس! دیدگاه شما ثبت شد.', 'success');
+    }
+    function renderFeedbacks() {
+      document.getElementById('feedbackListContainer').innerHTML = appState.feedbacks.map(f => `
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+          <div class="flex items-center justify-between"><span class="text-xs font-bold text-brand-600">${'⭐'.repeat(Number(f.rating))}</span><span class="text-[11px] text-slate-400">${toFa(f.date)}</span></div>
+          <p class="text-sm text-slate-700">${f.text}</p>
+        </div>
+      `).join('') || `<p class="text-center text-xs text-slate-400 py-6">هنوز دیدگاهی ثبت نشده است.</p>`;
+    }
+
+    function applyProfileUI() {
+      document.getElementById('sidebarTeacherName').textContent = appState.settings.teacherName;
+    }
+    function renderSettings() {
+      document.getElementById('settingTeacherName').value = appState.settings.teacherName;
+      document.getElementById('settingPhone').value = appState.settings.phone;
+      document.getElementById('settingBaseUrl').value = appState.settings.baseUrl || '';
+    }
+    async function handleSaveProfile(e) {
+      e.preventDefault();
+      appState.settings.teacherName = document.getElementById('settingTeacherName').value.trim();
+      appState.settings.phone = document.getElementById('settingPhone').value.trim();
+      appState.settings.baseUrl = document.getElementById('settingBaseUrl').value.trim();
+      await saveState();
+      applyProfileUI();
+      showToast('مشخصات کاربری ذخیره شد.', 'success');
+    }
+    async function handleChangePassword(e) {
+      e.preventDefault();
+      const p1 = document.getElementById('newPasswordInput').value;
+      const p2 = document.getElementById('confirmPasswordInput').value;
+      if (p1 !== p2) return showToast('رمز عبور و تکرار آن یکسان نیستند.', 'error');
+      appState.settings.passwordHash = btoa(p1);
+      await saveState();
+      document.getElementById('newPasswordInput').value = '';
+      document.getElementById('confirmPasswordInput').value = '';
+      showToast('رمز عبور ثابت بروزرسانی شد.', 'success');
+    }
+
+    function exportBackupJSON() {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' }));
+      a.download = `backup-mojeze-${getTodayJalali().replace(/\//g, '-')}.json`;
+      a.click();
+      showToast('فایل پشتیبان JSON دانلود شد.', 'success');
+    }
+    async function importBackupJSON(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      try {
+        const data = JSON.parse(await file.text());
+        if (!data.classes || !data.sessions) throw new Error();
+        appState = data;
+        await saveState();
+        applyProfileUI();
+        switchView('dashboard');
+        showToast('اطلاعات بازیابی شد!', 'success');
+      } catch { showToast('فایل پشتیبان نامعتبر است.', 'error'); }
+      finally { e.target.value = ''; }
+    }
+    function confirmClearAllData() {
+      openConfirmModal('پاک‌سازی کامل', 'تمام کلاس‌ها و جلسات پاک خواهند شد. مطمئن هستید؟', async () => {
+        appState.classes = [];
+        appState.sessions = [];
+        await saveState();
+        switchView('dashboard');
+        showToast('داده‌ها پاک شدند.', 'info');
+      });
+    }
+    function handleLogoutDemo() { showToast('داده‌های شما با امنیت کامل ذخیره شده است.', 'info'); }
+
+    async function loadSampleData() {
+      const today = getTodayJalali();
+      const nowTime = getCurrentTimeHHMM();
+      const c1 = generateId('cls');
+      const students = [
+        { id: generateId('stu'), name: 'آرش محمدی' },
+        { id: generateId('stu'), name: 'پارسا کریمی' },
+        { id: generateId('stu'), name: 'سینا رضایی' },
+        { id: generateId('stu'), name: 'علی حسینی' },
+        { id: generateId('stu'), name: 'ماهان جعفری' },
+      ];
+      appState.classes.push({ id: c1, school: 'دبیرستان شهید بهشتی', name: 'نهم الف', students });
+
+      const records = {};
+      students.forEach(st => records[st.id] = { status: 'absent', time: '', byTeacher: false });
+      const ses = {
+        id: generateId('ses'),
+        token: generateToken6(),
+        classId: c1,
+        title: 'کاربرگ فصل دوم — تمرین کلاسی',
+        date: today,
+        time: nowTime,
+        onTimeMinutes: 10,
+        lateMinutes: 10,
+        records,
+      };
+      appState.sessions.unshift(ses);
+      await saveState();
+      await syncSessionToCloud(ses);
+      switchView('dashboard');
+      switchDashboardTab('list');
+      showToast('داده نمونه (کلاس نهم الف و ۱ جلسه فعال) بارگذاری شد!', 'success');
+    }
+
+    // ==================== اتصال توابع به window برای onclick ====================
+    Object.assign(window, {
+      toggleSidebar, toggleQuickGuide, switchView, switchDashboardTab, switchClassTab, switchSupportTab,
+      updateSessionTimePreview, handleCreateSession, copySessionShareText, copySessionLinkOnly,
+      resetSessionFilters, renderSessionsList, openRangeReportModal, exportFilteredCSV, deleteSession,
+      openLiveModal, closeLiveModal, setLiveFilter, setStudentStatus, markAllPresent, copyAbsentTextForOffice,
+      openStudentPreview, exitStudentPreview, resetStudentTestLock,
+      handleAddClass, deleteClass, openStudentsModal, closeStudentsModal, addBulkStudentsToDraft,
+      sortAndDedupeDraft, saveDraftStudents, handleStudentFileUpload,
+      updateDraftName: (i, val) => { draftStudents[i].name = val.trim(); },
+      removeDraftName: (i) => { draftStudents.splice(i, 1); renderDraftStudents(); },
+      applyDiscountCode, activateAnnualSubscription, openGuideDetailModal, copyStudentGuideText, printGuide,
+      handleAddTicket, handleAddFeedback, handleSaveProfile, handleChangePassword,
+      exportBackupJSON, importBackupJSON, confirmClearAllData, handleLogoutDemo, loadSampleData,
+      closeConfirmModal,
+    });
+
+    // ==================== شروع برنامه ====================
+    window.addEventListener('DOMContentLoaded', async () => {
+      loadState();
+      applyProfileUI();
+      updateClock();
+      setInterval(updateClock, 1000);
+
+      await initCloudSync();
+
+      const params = new URLSearchParams(window.location.search);
+      const hashMatch = window.location.hash.match(/t=([a-z0-9]+)/i);
+      const token = params.get('t') || (hashMatch ? hashMatch[1] : null);
+
+      if (token) {
+        isStudentPreviewMode = false;
+        showStudentCheckinView(token);
+      } else {
+        switchView('dashboard');
+      }
+    });
+  </script>
+</body>
+</html>
