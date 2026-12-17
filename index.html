@@ -477,6 +477,15 @@
                 <span>⏳ مهلت با تأخیر: تا ساعت <strong id="prevLateEnd">--:--</strong></span>
               </div>
 
+              <!-- گزینه فعال‌سازی ثبت اسامی با یک گوشی برای این جلسه -->
+              <div class="bg-brand-50/60 border border-brand-200/80 rounded-xl px-4 py-3 flex items-center justify-between gap-3">
+                <label for="sessionAllowMultiPhone" class="flex items-center gap-2.5 cursor-pointer select-none">
+                  <input type="checkbox" id="sessionAllowMultiPhone" class="w-4 h-4 accent-brand-600 rounded cursor-pointer" />
+                  <span class="text-xs sm:text-sm font-extrabold text-slate-800">امکان ثبت اسامی با یک گوشی برای این جلسه فعال باشد</span>
+                </label>
+                <span class="text-[11px] font-bold text-brand-700 bg-white px-2.5 py-1 rounded-lg border border-brand-200 shrink-0">نمایش به دانش‌آموز</span>
+              </div>
+
               <div class="pt-2">
                 <button type="submit" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-gradient-to-l from-brand-500 to-brand-600 text-white font-bold text-sm shadow-md shadow-brand-500/25 hover:opacity-95 transition">
                   ثبت جلسه و ساخت لینک اختصاصی
@@ -1312,6 +1321,7 @@
           time: session.time,
           on_time_minutes: session.onTimeMinutes || 10,
           late_minutes: session.lateMinutes || 10,
+          allow_multi_phone: !!session.allowMultiPhone,
           records_json: JSON.stringify(session.records || {}),
           updated_at: Date.now(),
         });
@@ -1592,6 +1602,7 @@
       const time = document.getElementById('sessionTimeInput').value;
       const onTimeMinutes = parseInt(document.getElementById('sessionOnTimeInput').value, 10) || 10;
       const lateMinutes = parseInt(document.getElementById('sessionLateInput').value, 10) || 10;
+      const allowMultiPhone = !!document.getElementById('sessionAllowMultiPhone')?.checked;
       const cls = appState.classes.find(c => c.id === classId);
       if (!cls) return;
 
@@ -1599,12 +1610,13 @@
       cls.students.forEach(s => records[s.id] = { status: 'absent', time: '', byTeacher: false });
 
       const token = generateToken6();
-      const ses = { id: generateId('ses'), token, classId, title, date, time, onTimeMinutes, lateMinutes, records };
+      const ses = { id: generateId('ses'), token, classId, title, date, time, onTimeMinutes, lateMinutes, allowMultiPhone, records };
       appState.sessions.unshift(ses);
       await saveState();
       await syncSessionToCloud(ses);
 
       document.getElementById('sessionTitleInput').value = '';
+      if (document.getElementById('sessionAllowMultiPhone')) document.getElementById('sessionAllowMultiPhone').checked = false;
       renderDashboard();
       switchDashboardTab('list');
 
@@ -1965,6 +1977,7 @@
               time: d.time,
               onTimeMinutes: d.on_time_minutes || 10,
               lateMinutes: d.late_minutes || 10,
+              allowMultiPhone: Boolean(d.allow_multi_phone),
               records: JSON.parse(d.records_json || '{}'),
             };
           }
@@ -2020,17 +2033,18 @@
         </div>
       `;
 
+      const canUseMultiPhone = Boolean(sessionObj.allowMultiPhone);
       const multiModeKey = `mojeze_multi_phone_${sessionObj.token}`;
-      const isMultiPhone = localStorage.getItem(multiModeKey) === '1';
+      const isMultiPhone = canUseMultiPhone && (localStorage.getItem(multiModeKey) === '1');
 
-      const multiToggleHtml = `
-        <div class="flex items-center justify-between gap-2 bg-brand-50/70 border border-brand-200/70 rounded-xl px-3 py-2 text-[11px]">
-          <span class="font-bold text-slate-700">📱 ثبت پیاپی با یک گوشی (چند نفره)</span>
-          <button type="button" onclick="toggleMultiPhoneMode('${sessionObj.token}')" class="px-2.5 py-1 rounded-lg font-extrabold transition ${isMultiPhone ? 'bg-leaf-600 text-white' : 'bg-white border border-slate-200 text-slate-600'}">
-            ${isMultiPhone ? 'روشن است ✓' : 'خاموش'}
+      const multiToggleHtml = canUseMultiPhone ? `
+        <div class="flex items-center justify-between gap-2 bg-leaf-50/80 border border-leaf-200/80 rounded-xl px-3 py-2.5 text-[11px]">
+          <span class="font-extrabold text-leaf-800">📱 ثبت اسامی با یک گوشی برای این جلسه فعال است</span>
+          <button type="button" onclick="toggleMultiPhoneMode('${sessionObj.token}')" class="px-2.5 py-1 rounded-lg font-extrabold transition ${isMultiPhone ? 'bg-leaf-600 text-white' : 'bg-white border border-slate-200 text-slate-700'}">
+            ${isMultiPhone ? 'ثبت پیاپی روشن ✓' : 'ثبت نفر بعدی'}
           </button>
         </div>
-      `;
+      ` : '';
 
       if (lockedName && !isMultiPhone) {
         body.innerHTML = headerHtml + multiToggleHtml + `
@@ -2038,8 +2052,8 @@
             <p class="text-3xl">✅</p>
             <h3 class="text-base font-black text-leaf-800">حضور شما با موفقیت ثبت شد!</h3>
             <p class="text-xs text-leaf-700 leading-relaxed">نام ثبت‌شده با این گوشی: <strong>${lockedName}</strong></p>
-            <p class="text-[11px] text-slate-500 pt-1">برای ثبت حضور نفر بعدی با همین گوشی، گزینه «ثبت پیاپی با یک گوشی» را روشن کنید.</p>
-            <button type="button" onclick="resetStudentTestLock('${sessionObj.token}')" class="mt-2 px-4 py-2 rounded-xl bg-brand-600 text-white text-xs font-bold">🔓 ثبت نفر بعدی با این گوشی</button>
+            <p class="text-[11px] text-slate-500 pt-1">${canUseMultiPhone ? 'برای ثبت حضور نفر بعدی با همین گوشی، دکمه «ثبت نفر بعدی» را بزنید.' : 'به دلیل قفل ضدتقلب، هر گوشی فقط یک بار امکان ثبت دارد. در صورت گوشی مشترک به دبیر اطلاع دهید.'}</p>
+            ${canUseMultiPhone ? `<button type="button" onclick="resetStudentTestLock('${sessionObj.token}')" class="mt-2 px-4 py-2 rounded-xl bg-brand-600 text-white text-xs font-bold">🔓 ثبت نفر بعدی با این گوشی</button>` : (isStudentPreviewMode ? `<button type="button" onclick="resetStudentTestLock('${sessionObj.token}')" class="mt-2 px-4 py-2 rounded-xl bg-brand-600 text-white text-xs font-bold">🔓 ریست قفل تست</button>` : '')}
           </div>
         `;
         return;
