@@ -119,8 +119,82 @@
     </div>
   </div>
 
+  <!-- ==================== ۱.۵. صفحه ورود و ثبت‌نام دبیران ==================== -->
+  <div id="authPage" class="hidden min-h-screen flex flex-col items-center justify-center py-8 px-4 bg-gradient-to-br from-brand-50 via-slate-50 to-leaf-50">
+    <div class="w-full max-w-md space-y-5 animate-fade">
+      <!-- هدر برند -->
+      <div class="text-center space-y-2">
+        <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-brand-500 via-brand-600 to-leaf-500 flex items-center justify-center text-white shadow-lg shadow-brand-500/30">
+          <svg class="w-9 h-9" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+          </svg>
+        </div>
+        <h1 class="text-2xl font-black text-brand-600">معجزه کاربرگ</h1>
+        <p class="text-xs font-bold text-leaf-700">سامانه حضور و غیاب آنلاین و هوشمند دبیران</p>
+      </div>
+
+      <!-- کارت ورود / ثبت‌نام -->
+      <div class="bg-white rounded-3xl shadow-xl shadow-slate-200/70 border border-slate-100 p-6 space-y-5">
+        <!-- تب‌ها -->
+        <div class="bg-brand-50/80 p-1.5 rounded-2xl border border-brand-200/70 grid grid-cols-2 gap-1.5">
+          <button type="button" onclick="switchAuthTab('login')" id="authTabLogin" class="py-2.5 rounded-xl text-sm font-extrabold transition bg-white text-brand-600 shadow-sm">
+            ورود به سامانه
+          </button>
+          <button type="button" onclick="switchAuthTab('register')" id="authTabRegister" class="py-2.5 rounded-xl text-sm font-extrabold transition text-slate-600 hover:text-brand-600">
+            ثبت‌نام دبیر جدید
+          </button>
+        </div>
+
+        <!-- پیام خطا / وضعیت -->
+        <div id="authAlert" class="hidden rounded-xl px-4 py-3 text-xs font-bold"></div>
+
+        <!-- فرم ورود -->
+        <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1.5">شماره موبایل (نام کاربری)</label>
+            <input type="tel" id="loginPhone" required dir="ltr" placeholder="09123456789" class="w-full text-right rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none focus:bg-white focus:border-brand-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1.5">رمز عبور</label>
+            <input type="password" id="loginPassword" required minlength="6" placeholder="••••••" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none focus:bg-white focus:border-brand-500" />
+          </div>
+          <button type="submit" id="loginSubmitBtn" class="w-full py-3.5 rounded-xl bg-gradient-to-l from-brand-500 to-brand-600 hover:opacity-95 text-white font-extrabold text-sm shadow-md shadow-brand-500/25 transition">
+            ورود به پنل دبیر
+          </button>
+        </form>
+
+        <!-- فرم ثبت‌نام -->
+        <form id="registerForm" onsubmit="handleRegister(event)" class="hidden space-y-3.5">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1.5">نام و نام خانوادگی *</label>
+            <input type="text" id="regFullName" required placeholder="مثلاً: ساسان امینی" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm outline-none focus:bg-white focus:border-leaf-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1.5">نام مدرسه (اختیاری)</label>
+            <input type="text" id="regSchoolName" placeholder="مثلاً: دبیرستان شهید بهشتی" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm outline-none focus:bg-white focus:border-leaf-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1.5">شماره موبایل *</label>
+            <input type="tel" id="regPhone" required dir="ltr" placeholder="09123456789" class="w-full text-right rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm outline-none focus:bg-white focus:border-leaf-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1.5">رمز عبور (حداقل ۶ کاراکتر) *</label>
+            <input type="password" id="regPassword" required minlength="6" placeholder="حداقل ۶ کاراکتر" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm outline-none focus:bg-white focus:border-leaf-500" />
+          </div>
+          <button type="submit" id="regSubmitBtn" class="w-full py-3.5 rounded-xl bg-gradient-to-l from-leaf-500 to-leaf-600 hover:opacity-95 text-white font-extrabold text-sm shadow-md shadow-leaf-500/25 transition">
+            ثبت‌نام و ورود به سامانه
+          </button>
+        </form>
+      </div>
+
+      <p class="text-center text-[11px] text-slate-400 font-medium">
+        اطلاعات هر دبیر به‌صورت اختصاصی و همگام روی سرور ابری ذخیره می‌شود.
+      </p>
+    </div>
+  </div>
+
   <!-- ==================== ۲. پنل کامل دبیر ==================== -->
-  <div id="teacherAppShell" class="min-h-screen flex w-full">
+  <div id="teacherAppShell" class="hidden min-h-screen flex w-full">
     <!-- پس‌زمینه تیره موبایل -->
     <div id="mobileOverlay" onclick="toggleSidebar(false)" class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-40 hidden lg:hidden"></div>
 
@@ -731,8 +805,9 @@
         <div class="flex items-center gap-3">
           <span class="inline-flex items-center gap-1.5 text-xs font-bold text-leaf-700 bg-leaf-100 px-3 py-1 rounded-full">
             <span class="w-2 h-2 rounded-full bg-leaf-500 animate-ping"></span>
-            بروزرسانی زنده (<span id="liveCountdown">۱۵</span> ثانیه)
+            بروزرسانی زنده (<span id="liveCountdown">۱۰</span> ثانیه)
           </span>
+          <button onclick="manualRefreshLiveSession()" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 text-xs font-bold transition">🔄 بروزرسانی الان</button>
         </div>
         <!-- فیلتر وضعیت دانش‌آموزان -->
         <div class="flex flex-wrap items-center gap-1.5 text-xs font-bold">
@@ -856,99 +931,304 @@
   <!-- کانتینر Toast -->
   <div id="toastContainer" class="fixed bottom-5 left-5 z-[70] flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
 
-  <!-- ==================== اسکریپت اصلی + همگام‌سازی زنده Supabase ==================== -->
+  <!-- ==================== اسکریپت اصلی + احراز هویت + همگام‌سازی زنده Supabase ==================== -->
   <script type="module">
     import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
-    // ============== تنظیمات Supabase (این دو خط را از بخش Project Settings -> API پر کنید) ==============
+    // ============== تنظیمات Supabase ==============
     const SUPABASE_URL = 'https://ojvalmutiaervhpenhpg.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_LksvTWSqS4WiIzSOPvqwlw_yNVXsFyo';
-    // ===================================================================================================
+    // ===============================================
 
     if (window.pdfjsLib) {
       pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
     }
 
-    const STORAGE_KEY = 'mojeze_karbarg_attendance_v2';
+    const AUTH_KEY = 'mojeze_auth_user_v2';
+    const STORAGE_PREFIX = 'mojeze_state_v2_';
 
     let db = null;
     let isCloudEnabled = false;
+    let currentUser = null; // { phone, fullName, schoolName }
+    let realtimeChannel = null;
 
-    let appState = {
-      settings: {
-        teacherName: 'ساسان امینی',
-        phone: '09123456789',
-        baseUrl: '',
-        passwordHash: '',
-      },
-      subscription: {
-        type: 'trial',
-        label: '۷ روز تست رایگان',
-      },
-      classes: [],
-      sessions: [],
-      tickets: [],
-      feedbacks: [],
-    };
+    function createEmptyState(user = null) {
+      return {
+        settings: {
+          teacherName: user?.fullName || 'دبیر گرامی',
+          phone: user?.phone || '',
+          baseUrl: '',
+          passwordHash: '',
+        },
+        subscription: {
+          type: 'trial',
+          label: '۷ روز تست رایگان',
+        },
+        classes: [],
+        sessions: [],
+        tickets: [],
+        feedbacks: [],
+      };
+    }
+
+    let appState = createEmptyState();
 
     let currentLiveSessionId = null;
     let liveFilter = 'all';
     let liveTimerInterval = null;
-    let liveCountdownVal = 15;
+    let liveCountdownVal = 10;
     let editingClassId = null;
     let draftStudents = [];
     let isStudentPreviewMode = false;
 
-    // ==================== اتصال به Supabase و همگام‌سازی زنده ====================
-    async function initCloudSync() {
+    // ==================== ابزارهای هش رمز و نرمال‌سازی موبایل ====================
+    function normalizePhone(raw) {
+      return toEn(String(raw || '')).replace(/[\s\-\(\)]/g, '').trim();
+    }
+
+    async function hashPassword(pw) {
+      try {
+        if (window.crypto && window.crypto.subtle) {
+          const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(pw));
+          return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+      } catch (e) {}
+      return btoa(unescape(encodeURIComponent(pw)));
+    }
+
+    function getStorageKey() {
+      return STORAGE_PREFIX + (currentUser?.phone || 'guest');
+    }
+
+    function setSyncBadge(status, text) {
+      const badge = document.getElementById('syncStatusBadge');
+      if (!badge) return;
+      badge.textContent = text;
+      if (status === 'ok') {
+        badge.className = 'text-[11px] font-bold text-center py-1 px-2 rounded-lg bg-leaf-50 text-leaf-700 border border-leaf-200';
+      } else if (status === 'error') {
+        badge.className = 'text-[11px] font-bold text-center py-1 px-2 rounded-lg bg-rose-50 text-rose-700 border border-rose-200';
+      } else {
+        badge.className = 'text-[11px] font-bold text-center py-1 px-2 rounded-lg bg-slate-100 text-slate-500';
+      }
+    }
+
+    // ==================== اتصال پایه به Supabase ====================
+    function initSupabaseClient() {
       try {
         if (!SUPABASE_URL || SUPABASE_URL.includes('YOUR_PROJECT_ID') || !SUPABASE_KEY || SUPABASE_KEY.includes('YOUR_ANON')) {
+          return false;
+        }
+        db = createClient(SUPABASE_URL, SUPABASE_KEY);
+        isCloudEnabled = true;
+        return true;
+      } catch (e) {
+        console.error('Supabase init error:', e);
+        return false;
+      }
+    }
+
+    // ==================== پنل ورود و ثبت‌نام ====================
+    function showAuthAlert(msg, type = 'error') {
+      const box = document.getElementById('authAlert');
+      box.textContent = msg;
+      box.className = type === 'success'
+        ? 'rounded-xl px-4 py-3 text-xs font-bold bg-leaf-50 text-leaf-700 border border-leaf-200'
+        : 'rounded-xl px-4 py-3 text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200';
+      box.classList.remove('hidden');
+    }
+
+    function switchAuthTab(tab) {
+      const isLogin = tab === 'login';
+      document.getElementById('loginForm').classList.toggle('hidden', !isLogin);
+      document.getElementById('registerForm').classList.toggle('hidden', isLogin);
+      document.getElementById('authAlert').classList.add('hidden');
+      document.getElementById('authTabLogin').className = isLogin
+        ? 'py-2.5 rounded-xl text-sm font-extrabold transition bg-white text-brand-600 shadow-sm'
+        : 'py-2.5 rounded-xl text-sm font-extrabold transition text-slate-600 hover:text-brand-600';
+      document.getElementById('authTabRegister').className = !isLogin
+        ? 'py-2.5 rounded-xl text-sm font-extrabold transition bg-white text-leaf-600 shadow-sm'
+        : 'py-2.5 rounded-xl text-sm font-extrabold transition text-slate-600 hover:text-leaf-600';
+    }
+
+    async function handleRegister(e) {
+      e.preventDefault();
+      const fullName = document.getElementById('regFullName').value.trim();
+      const schoolName = document.getElementById('regSchoolName').value.trim();
+      const phone = normalizePhone(document.getElementById('regPhone').value);
+      const password = document.getElementById('regPassword').value;
+      const btn = document.getElementById('regSubmitBtn');
+
+      if (!phone || phone.length < 10) {
+        return showAuthAlert('لطفاً شماره موبایل معتبر وارد کنید (مثلاً 09123456789).');
+      }
+      if (!isCloudEnabled || !db) {
+        return showAuthAlert('اتصال به سرور Supabase برقرار نیست.');
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'در حال ثبت‌نام...';
+
+      try {
+        const { data: existing, error: checkErr } = await db
+          .from('mojeze_users')
+          .select('phone')
+          .eq('phone', phone)
+          .maybeSingle();
+
+        if (checkErr) {
+          showAuthAlert('خطا در ارتباط با دیتابیس (مطمئن شوید کد SQL جدول mojeze_users در Supabase اجرا شده است).');
+          return;
+        }
+        if (existing) {
+          showAuthAlert('این شماره موبایل قبلاً ثبت‌نام کرده است. از تب «ورود به سامانه» وارد شوید.');
           return;
         }
 
-        db = createClient(SUPABASE_URL, SUPABASE_KEY);
-        isCloudEnabled = true;
+        const passwordHash = await hashPassword(password);
+        const { error: insertErr } = await db.from('mojeze_users').insert({
+          phone,
+          full_name: fullName,
+          school_name: schoolName,
+          password_hash: passwordHash,
+          created_at: Date.now(),
+        });
 
-        const badge = document.getElementById('syncStatusBadge');
-        if (badge) {
-          badge.textContent = '☁️ همگام‌سازی آنلاین فعال (Supabase)';
-          badge.className = 'text-[11px] font-bold text-center py-1 px-2 rounded-lg bg-leaf-50 text-leaf-700 border border-leaf-200';
+        if (insertErr) {
+          showAuthAlert('خطا در ثبت‌نام: ' + insertErr.message);
+          return;
         }
 
-        // ۱. دریافت آخرین وضعیت کلی از دیتابیس
-        const { data: stateRow } = await db
+        currentUser = { phone, fullName, schoolName };
+        localStorage.setItem(AUTH_KEY, JSON.stringify(currentUser));
+        appState = createEmptyState(currentUser);
+        appState.settings.passwordHash = passwordHash;
+        await saveState();
+        await enterTeacherApp();
+        showToast(`خوش آمدید ${fullName}! حساب شما ساخته شد.`, 'success');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'ثبت‌نام و ورود به سامانه';
+      }
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      const phone = normalizePhone(document.getElementById('loginPhone').value);
+      const password = document.getElementById('loginPassword').value;
+      const btn = document.getElementById('loginSubmitBtn');
+
+      if (!isCloudEnabled || !db) {
+        return showAuthAlert('اتصال به سرور Supabase برقرار نیست.');
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'در حال بررسی...';
+
+      try {
+        const { data: user, error } = await db
+          .from('mojeze_users')
+          .select('*')
+          .eq('phone', phone)
+          .maybeSingle();
+
+        if (error) {
+          showAuthAlert('خطا در ارتباط با دیتابیس (کد SQL جدول mojeze_users را در Supabase اجرا کنید).');
+          return;
+        }
+        if (!user) {
+          showAuthAlert('حسابی با این شماره موبایل یافت نشد. ابتدا ثبت‌نام کنید.');
+          return;
+        }
+
+        const pwHash = await hashPassword(password);
+        if (user.password_hash !== pwHash) {
+          showAuthAlert('رمز عبور اشتباه است.');
+          return;
+        }
+
+        currentUser = { phone: user.phone, fullName: user.full_name, schoolName: user.school_name || '' };
+        localStorage.setItem(AUTH_KEY, JSON.stringify(currentUser));
+        await enterTeacherApp();
+        showToast(`خوش آمدید ${currentUser.fullName}!`, 'success');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'ورود به پنل دبیر';
+      }
+    }
+
+    function showAuthPage() {
+      document.getElementById('teacherAppShell').classList.add('hidden');
+      document.getElementById('studentCheckinPage').classList.add('hidden');
+      document.getElementById('authPage').classList.remove('hidden');
+    }
+
+    async function enterTeacherApp() {
+      document.getElementById('authPage').classList.add('hidden');
+      document.getElementById('studentCheckinPage').classList.add('hidden');
+      document.getElementById('teacherAppShell').classList.remove('hidden');
+
+      loadState();
+      applyProfileUI();
+      await syncTeacherDataFromCloud();
+      switchView('dashboard');
+    }
+
+    // ==================== همگام‌سازی کامل و مطمئن با Supabase ====================
+    async function syncTeacherDataFromCloud() {
+      if (!isCloudEnabled || !db || !currentUser?.phone) return;
+      try {
+        // ۱. دریافت اطلاعات پنل این دبیر
+        const { data: stateRow, error: stateErr } = await db
           .from('mojeze_state')
           .select('payload')
-          .eq('id', 'main')
+          .eq('id', currentUser.phone)
           .maybeSingle();
+
+        if (stateErr) {
+          console.error('mojeze_state error:', stateErr);
+          setSyncBadge('error', '⚠️ خطا در جدول mojeze_state');
+          return;
+        }
 
         if (stateRow?.payload) {
           try {
-            appState = { ...appState, ...JSON.parse(stateRow.payload) };
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+            appState = { ...createEmptyState(currentUser), ...JSON.parse(stateRow.payload) };
+            localStorage.setItem(getStorageKey(), JSON.stringify(appState));
           } catch (e) {}
+        } else {
+          // اولین ورود این کاربر: ذخیره وضعیت اولیه در سرور
+          await saveState();
         }
 
-        // ۲. دریافت آخرین وضعیت ثبت حضور جلسات
-        const { data: sessionRows } = await db
-          .from('mojeze_sessions')
-          .select('token, records_json');
+        // ۲. دریافت آخرین رکوردهای حضورغیاب برای جلسات این دبیر
+        const tokens = appState.sessions.map(s => s.token).filter(Boolean);
+        if (tokens.length > 0) {
+          const { data: sessionRows, error: sesErr } = await db
+            .from('mojeze_sessions')
+            .select('token, records_json')
+            .in('token', tokens);
 
-        if (sessionRows && sessionRows.length) {
-          sessionRows.forEach(row => {
-            const idx = appState.sessions.findIndex(s => s.token === row.token);
-            if (idx !== -1 && row.records_json) {
-              try { appState.sessions[idx].records = JSON.parse(row.records_json); } catch (e) {}
-            }
-          });
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+          if (!sesErr && sessionRows) {
+            sessionRows.forEach(row => {
+              const idx = appState.sessions.findIndex(s => s.token === row.token);
+              if (idx !== -1 && row.records_json) {
+                try { appState.sessions[idx].records = JSON.parse(row.records_json); } catch (e) {}
+              }
+            });
+            localStorage.setItem(getStorageKey(), JSON.stringify(appState));
+          }
         }
 
+        setSyncBadge('ok', '☁️ همگام‌سازی آنلاین فعال (Supabase)');
         applyProfileUI();
         renderDashboard();
 
-        // ۳. شنود زنده (Realtime) برای ثبت حضور آنی دانش‌آموزان روی گوشی دبیر
-        db.channel('mojeze-live-sync')
+        // ۳. اشتراک Realtime روی تغییرات جدول جلسات
+        if (realtimeChannel) {
+          db.removeChannel(realtimeChannel);
+        }
+        realtimeChannel = db.channel('mojeze-live-' + currentUser.phone)
           .on('postgres_changes', { event: '*', schema: 'public', table: 'mojeze_sessions' }, (payload) => {
             const row = payload.new;
             if (!row || !row.token) return;
@@ -956,7 +1236,7 @@
             if (idx !== -1 && row.records_json) {
               try {
                 appState.sessions[idx].records = JSON.parse(row.records_json);
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+                localStorage.setItem(getStorageKey(), JSON.stringify(appState));
                 renderDashboard();
                 if (currentLiveSessionId) renderLiveSession();
               } catch (e) {}
@@ -965,15 +1245,45 @@
           .subscribe();
 
       } catch (e) {
-        console.warn('Supabase sync error, using localStorage:', e);
+        console.error('Supabase sync error:', e);
+        setSyncBadge('error', '⚠️ خطا در همگام‌سازی آنلاین');
       }
+    }
+
+    async function fetchLiveSessionFromCloud(sessionId) {
+      if (!isCloudEnabled || !db) return;
+      const s = appState.sessions.find(x => x.id === sessionId);
+      if (!s?.token) return;
+      try {
+        const { data, error } = await db
+          .from('mojeze_sessions')
+          .select('records_json')
+          .eq('token', s.token)
+          .maybeSingle();
+
+        if (!error && data?.records_json) {
+          s.records = JSON.parse(data.records_json);
+          localStorage.setItem(getStorageKey(), JSON.stringify(appState));
+          renderLiveSession();
+        }
+      } catch (e) {
+        console.warn('Live fetch error:', e);
+      }
+    }
+
+    async function manualRefreshLiveSession() {
+      if (!currentLiveSessionId) return;
+      await fetchLiveSessionFromCloud(currentLiveSessionId);
+      liveCountdownVal = 10;
+      document.getElementById('liveCountdown').textContent = toFa(liveCountdownVal);
+      showToast('لیست حضور و غیاب از سرور بروزرسانی شد.', 'info');
     }
 
     async function syncSessionToCloud(session) {
       if (!isCloudEnabled || !db || !session?.token) return;
       try {
         const cls = appState.classes.find(c => c.id === session.classId);
-        await db.from('mojeze_sessions').upsert({
+        const { error } = await db.from('mojeze_sessions').upsert({
           token: session.token,
           id: session.id,
           class_id: session.classId,
@@ -988,30 +1298,46 @@
           records_json: JSON.stringify(session.records || {}),
           updated_at: Date.now(),
         });
+        if (error) {
+          console.error('syncSessionToCloud error:', error);
+          setSyncBadge('error', '⚠️ خطا در ذخیره جلسه روی سرور');
+          showToast('خطا در ذخیره آنلاین جلسه!', 'error');
+        } else {
+          setSyncBadge('ok', '☁️ همگام‌سازی آنلاین فعال (Supabase)');
+        }
       } catch (e) {
-        console.warn('Session cloud sync error:', e);
+        console.error('Session cloud sync error:', e);
       }
     }
 
     async function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
-      if (!isCloudEnabled || !db) return;
+      localStorage.setItem(getStorageKey(), JSON.stringify(appState));
+      if (!isCloudEnabled || !db || !currentUser?.phone) return;
       try {
-        await db.from('mojeze_state').upsert({
-          id: 'main',
+        const { error } = await db.from('mojeze_state').upsert({
+          id: currentUser.phone,
           payload: JSON.stringify(appState),
           updated_at: Date.now(),
         });
+        if (error) {
+          console.error('saveState error:', error);
+          setSyncBadge('error', '⚠️ خطا در ذخیره روی سرور');
+        } else {
+          setSyncBadge('ok', '☁️ همگام‌سازی آنلاین فعال (Supabase)');
+        }
       } catch (e) {
-        console.warn('State cloud save error:', e);
+        console.error('State cloud save error:', e);
       }
     }
 
     function loadState() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) appState = { ...appState, ...JSON.parse(raw) };
-      } catch (e) {}
+        const raw = localStorage.getItem(getStorageKey());
+        if (raw) appState = { ...createEmptyState(currentUser), ...JSON.parse(raw) };
+        else appState = createEmptyState(currentUser);
+      } catch (e) {
+        appState = createEmptyState(currentUser);
+      }
     }
 
     // ==================== ابزارهای تاریخ شمسی، زمان و توکن ====================
@@ -1456,11 +1782,12 @@
     }
 
     // ==================== جزئیات / مشاهده زنده جلسه ====================
-    function openLiveModal(id) {
+    async function openLiveModal(id) {
       currentLiveSessionId = id;
       liveFilter = 'all';
       document.getElementById('liveSessionModal').classList.remove('hidden');
       renderLiveSession();
+      await fetchLiveSessionFromCloud(id);
       startLiveTimer();
     }
     function closeLiveModal() {
@@ -1475,12 +1802,16 @@
     }
     function startLiveTimer() {
       stopLiveTimer();
-      liveCountdownVal = 15;
+      liveCountdownVal = 10;
       document.getElementById('liveCountdown').textContent = toFa(liveCountdownVal);
-      liveTimerInterval = setInterval(() => {
+      liveTimerInterval = setInterval(async () => {
         liveCountdownVal--;
-        if (liveCountdownVal <= 0) { liveCountdownVal = 15; renderLiveSession(); }
-        document.getElementById('liveCountdown').textContent = toFa(liveCountdownVal);
+        if (liveCountdownVal <= 0) {
+          liveCountdownVal = 10;
+          if (currentLiveSessionId) await fetchLiveSessionFromCloud(currentLiveSessionId);
+        }
+        const el = document.getElementById('liveCountdown');
+        if (el) el.textContent = toFa(liveCountdownVal);
       }, 1000);
     }
     function stopLiveTimer() { if (liveTimerInterval) { clearInterval(liveTimerInterval); liveTimerInterval = null; } }
@@ -1586,6 +1917,7 @@
     }
 
     async function showStudentCheckinView(token) {
+      document.getElementById('authPage').classList.add('hidden');
       document.getElementById('teacherAppShell').classList.add('hidden');
       document.getElementById('studentCheckinPage').classList.remove('hidden');
       document.getElementById('studentPreviewBar').classList.toggle('hidden', !isStudentPreviewMode);
@@ -1595,16 +1927,15 @@
 
       let sessionObj = null;
 
-      // اولویت با دریافت از Supabase (برای گوشی دانش‌آموزان)
       if (isCloudEnabled && db) {
         try {
-          const { data: d } = await db
+          const { data: d, error } = await db
             .from('mojeze_sessions')
             .select('*')
             .eq('token', token)
             .maybeSingle();
 
-          if (d) {
+          if (!error && d) {
             sessionObj = {
               id: d.id,
               token: d.token,
@@ -1623,7 +1954,6 @@
         } catch (e) {}
       }
 
-      // در صورت آفلاین بودن یا تست محلی
       if (!sessionObj) {
         const localSes = appState.sessions.find(s => s.token === token);
         if (localSes) {
@@ -1688,23 +2018,55 @@
 
       body.innerHTML = headerHtml + `
         <div class="space-y-3">
-          <input type="text" id="studentSearchInput" placeholder="نام یا نام خانوادگی خود را جستجو کنید..." class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm outline-none focus:bg-white focus:border-brand-500" />
+          <div>
+            <label for="studentSearchInput" class="block text-xs font-bold text-slate-600 mb-1.5">نام و نام خانوادگی خود را بنویسید:</label>
+            <input type="text" id="studentSearchInput" placeholder="مثلاً: علی محمدی" autocomplete="off" class="w-full rounded-xl border-2 border-slate-200 bg-slate-50 px-3.5 py-3 text-sm outline-none focus:bg-white focus:border-brand-500 transition" />
+          </div>
           <div id="studentCheckinList" class="space-y-2 max-h-72 overflow-y-auto pr-0.5"></div>
         </div>
       `;
 
+      const normalizeFa = (str) => String(str || '')
+        .replace(/ي/g, 'ی')
+        .replace(/ك/g, 'ک')
+        .replace(/\u200c/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim()
+        .toLowerCase();
+
       const renderList = () => {
-        const q = (document.getElementById('studentSearchInput')?.value || '').trim().toLowerCase();
-        const filtered = sessionObj.students.filter(st => st.name.toLowerCase().includes(q));
-        document.getElementById('studentCheckinList').innerHTML = filtered.map(st => `
-          <div class="bg-white rounded-xl p-3 border border-slate-200 hover:border-leaf-300 flex items-center justify-between gap-2 transition">
-            <span class="text-sm font-bold text-slate-800">${st.name}</span>
-            <button data-stuid="${st.id}" class="btn-checkin px-3.5 py-2 rounded-xl bg-leaf-600 hover:bg-leaf-700 text-white text-xs font-extrabold shrink-0 transition">ثبت حضور من</button>
+        const rawQ = (document.getElementById('studentSearchInput')?.value || '').trim();
+        const q = normalizeFa(rawQ);
+        const listEl = document.getElementById('studentCheckinList');
+
+        if (q.length < 2) {
+          listEl.innerHTML = `
+            <div class="text-center py-6 px-3 rounded-2xl bg-slate-50 border border-dashed border-slate-200">
+              <p class="text-xs font-bold text-slate-500">برای ثبت حضور، ابتدا نام یا نام خانوادگی خود را در کادر بالا بنویسید.</p>
+            </div>`;
+          return;
+        }
+
+        const filtered = sessionObj.students.filter(st => normalizeFa(st.name).includes(q));
+
+        if (filtered.length === 0) {
+          listEl.innerHTML = `
+            <div class="text-center py-5 px-3 rounded-2xl bg-rose-50/70 border border-rose-200">
+              <p class="text-xs font-extrabold text-rose-700">نام «${rawQ}» در لیست این کلاس یافت نشد.</p>
+              <p class="text-[11px] text-rose-500 mt-1">لطفاً املای نام یا نام خانوادگی خود را بررسی کنید.</p>
+            </div>`;
+          return;
+        }
+
+        listEl.innerHTML = filtered.map(st => `
+          <div class="bg-white rounded-xl p-3 border-2 border-leaf-200 hover:border-leaf-400 flex items-center justify-between gap-2 transition shadow-xs">
+            <span class="text-sm font-extrabold text-slate-800">${st.name}</span>
+            <button data-stuid="${st.id}" class="btn-checkin px-4 py-2 rounded-xl bg-leaf-600 hover:bg-leaf-700 text-white text-xs font-extrabold shrink-0 transition">✓ ثبت حضور من</button>
           </div>
-        `).join('') || `<p class="text-center text-xs text-slate-400 py-6">نامی یافت نشد.</p>`;
+        `).join('');
 
         document.querySelectorAll('.btn-checkin').forEach(btn => {
-          btn.onclick = () => submitStudentCheckin(sessionObj, btn.dataset.stuid);
+          btn.onclick = () => submitStudentCheckin(sessionObj, btn.dataset.stuid, btn);
         });
       };
 
@@ -1712,9 +2074,14 @@
       renderList();
     }
 
-    async function submitStudentCheckin(sessionObj, stuId) {
+    async function submitStudentCheckin(sessionObj, stuId, btnEl = null) {
       const stu = sessionObj.students.find(x => x.id === stuId);
       if (!stu) return;
+
+      if (btnEl) {
+        btnEl.disabled = true;
+        btnEl.textContent = 'در حال ثبت...';
+      }
 
       const nowMin = timeToMinutes(getCurrentTimeHHMM());
       const startMin = timeToMinutes(sessionObj.time);
@@ -1723,25 +2090,29 @@
       const status = isLate ? 'late' : 'present';
       const nowTime = getCurrentTimeHHMM();
 
-      // همگام‌سازی ایمن با Supabase (خواندن آخرین رکوردها برای جلوگیری از تداخل ثبت هم‌زمان)
       if (isCloudEnabled && db) {
         try {
-          const { data: latest } = await db
+          const { data: latest, error: fetchErr } = await db
             .from('mojeze_sessions')
             .select('records_json')
             .eq('token', sessionObj.token)
             .maybeSingle();
 
+          if (fetchErr) throw fetchErr;
+
           const mergedRecords = latest?.records_json ? JSON.parse(latest.records_json) : (sessionObj.records || {});
           mergedRecords[stuId] = { status, time: nowTime, byTeacher: false };
           sessionObj.records = mergedRecords;
 
-          await db
+          const { error: updErr } = await db
             .from('mojeze_sessions')
             .update({ records_json: JSON.stringify(mergedRecords), updated_at: Date.now() })
             .eq('token', sessionObj.token);
+
+          if (updErr) throw updErr;
         } catch (e) {
-          showToast('خطا در اتصال به اینترنت! لطفاً دوباره تلاش کنید.', 'error');
+          if (btnEl) { btnEl.disabled = false; btnEl.textContent = 'ثبت حضور من'; }
+          showToast('خطا در اتصال به سرور! لطفاً دوباره تلاش کنید.', 'error');
           return;
         }
       } else {
@@ -2009,7 +2380,8 @@
     }
 
     function applyProfileUI() {
-      document.getElementById('sidebarTeacherName').textContent = appState.settings.teacherName;
+      document.getElementById('sidebarTeacherName').textContent = appState.settings.teacherName || currentUser?.fullName || 'دبیر گرامی';
+      document.getElementById('sidebarSchoolName').textContent = currentUser?.schoolName || appState.settings.phone || 'ویرایش مشخصات کاربری';
     }
     function renderSettings() {
       document.getElementById('settingTeacherName').value = appState.settings.teacherName;
@@ -2021,6 +2393,13 @@
       appState.settings.teacherName = document.getElementById('settingTeacherName').value.trim();
       appState.settings.phone = document.getElementById('settingPhone').value.trim();
       appState.settings.baseUrl = document.getElementById('settingBaseUrl').value.trim();
+      if (currentUser) {
+        currentUser.fullName = appState.settings.teacherName;
+        localStorage.setItem(AUTH_KEY, JSON.stringify(currentUser));
+        if (isCloudEnabled && db) {
+          await db.from('mojeze_users').update({ full_name: currentUser.fullName }).eq('phone', currentUser.phone);
+        }
+      }
       await saveState();
       applyProfileUI();
       showToast('مشخصات کاربری ذخیره شد.', 'success');
@@ -2030,11 +2409,15 @@
       const p1 = document.getElementById('newPasswordInput').value;
       const p2 = document.getElementById('confirmPasswordInput').value;
       if (p1 !== p2) return showToast('رمز عبور و تکرار آن یکسان نیستند.', 'error');
-      appState.settings.passwordHash = btoa(p1);
+      const newHash = await hashPassword(p1);
+      appState.settings.passwordHash = newHash;
+      if (isCloudEnabled && db && currentUser?.phone) {
+        await db.from('mojeze_users').update({ password_hash: newHash }).eq('phone', currentUser.phone);
+      }
       await saveState();
       document.getElementById('newPasswordInput').value = '';
       document.getElementById('confirmPasswordInput').value = '';
-      showToast('رمز عبور ثابت بروزرسانی شد.', 'success');
+      showToast('رمز عبور با موفقیت بروزرسانی شد.', 'success');
     }
 
     function exportBackupJSON() {
@@ -2067,7 +2450,15 @@
         showToast('داده‌ها پاک شدند.', 'info');
       });
     }
-    function handleLogoutDemo() { showToast('داده‌های شما با امنیت کامل ذخیره شده است.', 'info'); }
+    function handleLogoutDemo() {
+      openConfirmModal('خروج از حساب کاربری', 'آیا می‌خواهید از حساب خود خارج شوید؟', () => {
+        if (realtimeChannel && db) db.removeChannel(realtimeChannel);
+        localStorage.removeItem(AUTH_KEY);
+        currentUser = null;
+        showAuthPage();
+        showToast('با موفقیت از حساب خارج شدید.', 'info');
+      });
+    }
 
     async function loadSampleData() {
       const today = getTodayJalali();
@@ -2105,6 +2496,7 @@
 
     // ==================== اتصال توابع به window برای onclick ====================
     Object.assign(window, {
+      switchAuthTab, handleLogin, handleRegister, manualRefreshLiveSession,
       toggleSidebar, toggleQuickGuide, switchView, switchDashboardTab, switchClassTab, switchSupportTab,
       updateSessionTimePreview, handleCreateSession, copySessionShareText, copySessionLinkOnly,
       resetSessionFilters, renderSessionsList, openRangeReportModal, exportFilteredCSV, deleteSession,
@@ -2122,13 +2514,11 @@
 
     // ==================== شروع برنامه ====================
     window.addEventListener('DOMContentLoaded', async () => {
-      loadState();
-      applyProfileUI();
       updateClock();
       setInterval(updateClock, 1000);
+      initSupabaseClient();
 
-      await initCloudSync();
-
+      // ۱. اگر لینک دانش‌آموز (?t=TOKEN) باشد، مستقیم بدون نیاز به ورود باز شود
       const params = new URLSearchParams(window.location.search);
       const hashMatch = window.location.hash.match(/t=([a-z0-9]+)/i);
       const token = params.get('t') || (hashMatch ? hashMatch[1] : null);
@@ -2136,9 +2526,20 @@
       if (token) {
         isStudentPreviewMode = false;
         showStudentCheckinView(token);
-      } else {
-        switchView('dashboard');
+        return;
       }
+
+      // ۲. بررسی وضعیت ورود دبیر
+      try {
+        const savedUser = localStorage.getItem(AUTH_KEY);
+        if (savedUser) {
+          currentUser = JSON.parse(savedUser);
+          await enterTeacherApp();
+          return;
+        }
+      } catch (e) {}
+
+      showAuthPage();
     });
   </script>
 </body>
