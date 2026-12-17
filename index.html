@@ -381,6 +381,7 @@
               <div>
                 <p class="text-xs font-bold text-slate-400 mb-1">اشتراک</p>
                 <p id="statSubText" class="text-sm font-black text-leaf-600">۷ روز تست رایگان</p>
+                <p id="statSubExpiryText" class="text-[11px] font-bold text-slate-500 mt-1"></p>
               </div>
               <div class="w-12 h-12 rounded-2xl bg-leaf-50 text-leaf-600 flex items-center justify-center">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 3l3.5 7L12 5l3.5 5L19 3l-1.5 14h-11L5 3z"/></svg>
@@ -1282,6 +1283,8 @@
 
         if (normalizePhone(user.phone) !== ADMIN_PHONE) {
           let isApproved = user.is_approved === true;
+          let accessExpiresAt = Number(user.access_expires_at || 0);
+          let accessPlanLabel = user.access_plan_label || '';
           try {
             const { data: stRow } = await db
               .from('mojeze_state')
@@ -1290,14 +1293,24 @@
               .maybeSingle();
             if (stRow?.payload) {
               const parsedSt = JSON.parse(stRow.payload);
-              if (typeof parsedSt.isApprovedByAdmin === 'boolean') {
-                isApproved = parsedSt.isApprovedByAdmin;
+              if (parsedSt.isApprovedByAdmin === true || user.is_approved === true) {
+                isApproved = true;
+              } else if (parsedSt.isApprovedByAdmin === false) {
+                isApproved = false;
               }
+              if (parsedSt.accessExpiresAt) accessExpiresAt = Number(parsedSt.accessExpiresAt);
+              if (parsedSt.accessPlanLabel) accessPlanLabel = parsedSt.accessPlanLabel;
             }
           } catch (e) {}
 
           if (!isApproved) {
             showAuthAlert('حساب شما هنوز توسط مدیر تایید نشده است. برای فعالسازی با مدیر سایت (09133236434) تماس بگیرید.');
+            return;
+          }
+          document.getElementById('authAlert').classList.add('hidden');
+
+          if (accessExpiresAt && Date.now() > accessExpiresAt) {
+            showAuthAlert('مدت زمان مجاز استفاده از حساب شما به پایان رسیده است. برای تمدید با مدیر سایت (09133236434) تماس بگیرید.');
             return;
           }
         }
@@ -1600,6 +1613,13 @@
     function toEn(str) { return String(str).replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)); }
     function generateId(p = 'id') { return `${p}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`; }
 
+    function formatJalaliFromTimestamp(ts) {
+      if (!ts) return '';
+      const d = new Date(Number(ts));
+      const [jy, jm, jd] = toJalali(d.getFullYear(), d.getMonth() + 1, d.getDate());
+      return toFa(`${jy}/${String(jm).padStart(2, '0')}/${String(jd).padStart(2, '0')}`);
+    }
+
     function updateClock() {
       const now = new Date();
       const daysFa = ['یکشنبه', 'دوشنبه', 'سه‌شنبه', 'چهارشنبه', 'پنج‌شنبه', 'جمعه', 'شنبه'];
@@ -1729,7 +1749,15 @@
       document.getElementById('statStudents').textContent = toFa(totalStudents);
       document.getElementById('statSessions').textContent = toFa(totalSessions);
       document.getElementById('sessionsCountBadge').textContent = toFa(totalSessions);
-      document.getElementById('statSubText').textContent = appState.subscription.label;
+      document.getElementById('statSubText').textContent = appState.accessPlanLabel
+        ? `اعتبار ${appState.accessPlanLabel}`
+        : appState.subscription.label;
+      const expEl = document.getElementById('statSubExpiryText');
+      if (expEl) {
+        expEl.textContent = appState.accessExpiresAt
+          ? `پایان اعتبار: ${formatJalaliFromTimestamp(appState.accessExpiresAt)}`
+          : '';
+      }
 
       const noClass = document.getElementById('noClassAlert');
       const form = document.getElementById('createSessionForm');
@@ -2546,9 +2574,14 @@
     // ==================== ۳. اشتراک، ۴. پشتیبانی، ۵. دیدگاه، ۶. تنظیمات ====================
     function renderSubscription() {
       const banner = document.getElementById('subBannerText');
-      banner.textContent = appState.subscription.type === 'annual'
-        ? '✓ اشتراک یک‌ساله حرفه‌ای معجزه کاربرگ برای شما فعال است (اعتبار ۳۶۵ روزه).'
-        : '✓ اشتراک آزمایشی شما فعال است — ۷ روز تست رایگان برای بررسی کامل امکانات معجزه کاربرگ.';
+      const expStr = appState.accessExpiresAt ? ` — تاریخ پایان اعتبار: ${formatJalaliFromTimestamp(appState.accessExpiresAt)}` : '';
+      if (appState.accessPlanLabel) {
+        banner.textContent = `✓ حساب شما با مدت «${appState.accessPlanLabel}» فعال است${expStr}.`;
+      } else if (appState.subscription.type === 'annual') {
+        banner.textContent = `✓ اشتراک یک‌ساله حرفه‌ای معجزه کاربرگ برای شما فعال است (اعتبار ۳۶۵ روزه)${expStr}.`;
+      } else {
+        banner.textContent = `✓ اشتراک آزمایشی شما فعال است — ۷ روز تست رایگان برای بررسی کامل امکانات معجزه کاربرگ${expStr}.`;
+      }
     }
     function applyDiscountCode() {
       const code = document.getElementById('discountCodeInput').value.trim().toUpperCase();
@@ -2782,12 +2815,39 @@
       showToast('تیکت‌های نخوانده بسته شدند.', 'info');
     }
 
+    async function syncTicketClosedStatusToAdmin(ticketId) {
+      if (!isCloudEnabled || !db || !ticketId) return;
+      try {
+        const { data: row } = await db
+          .from('mojeze_state')
+          .select('payload')
+          .eq('id', ADMIN_PHONE)
+          .maybeSingle();
+        if (!row?.payload) return;
+        const adminState = JSON.parse(row.payload);
+        const aIdx = (adminState.tickets || []).findIndex(t => t.id === ticketId);
+        if (aIdx !== -1) {
+          adminState.tickets[aIdx].status = 'بسته';
+          adminState.tickets[aIdx].closedByUser = true;
+          await db.from('mojeze_state').upsert({
+            id: ADMIN_PHONE,
+            payload: JSON.stringify(adminState),
+            updated_at: Date.now(),
+          });
+        }
+      } catch (e) {
+        console.warn('syncTicketClosedStatusToAdmin:', e);
+      }
+    }
+
     async function closeUserTicket(ticketId) {
       const idx = (appState.tickets || []).findIndex(t => t.id === ticketId);
       if (idx === -1) return;
       appState.tickets[idx].unreadByUser = false;
       appState.tickets[idx].status = 'بسته';
+      appState.tickets[idx].closedByUser = true;
       await saveState();
+      await syncTicketClosedStatusToAdmin(ticketId);
       renderTickets();
       updateTopLeftTicketAlert();
       showToast('تیکت بسته شد.', 'info');
@@ -2833,7 +2893,7 @@
             <button type="button" onclick="saveAdminTicketReply('${t.id}')" class="px-3 py-1.5 rounded-lg bg-leaf-600 hover:bg-leaf-700 text-white text-xs font-bold transition shrink-0">💾 ذخیره پاسخ</button>
           </div>
           <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-brand-200/50">
-            <p class="text-[11px] text-leaf-700 font-bold">تاریخ: ${toFa(t.date)} • وضعیت: ${t.status}</p>
+            <p class="text-[11px] text-leaf-700 font-bold">تاریخ: ${toFa(t.date)} • وضعیت: ${t.status}${t.closedByUser ? " (بسته‌شده توسط کاربر)" : ""}</p>
             <div class="flex flex-wrap items-center gap-1">
               ${statuses.map(st => `
                 <button type="button" onclick="updateAdminTicketStatus('${t.id}','${st}')" class="px-2 py-1 rounded-lg text-[11px] font-bold transition ${t.status === st ? 'bg-brand-600 text-white' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-100'}">${st}</button>
@@ -2842,6 +2902,16 @@
           </div>
         </div>
       `).join('') || `<p class="text-center text-xs text-slate-400 py-4">هنوز تیکتی برای مدیر ارسال نشده است.</p>`;
+    }
+
+    async function deleteAdminFeedback(feedbackId) {
+      if (!isAdminUser()) return;
+      openConfirmModal('حذف دیدگاه', 'آیا از حذف این دیدگاه از صندوق مدیر اطمینان دارید؟', async () => {
+        appState.feedbacks = (appState.feedbacks || []).filter(f => f.id !== feedbackId);
+        await saveState();
+        renderAdminFeedbacksInbox();
+        showToast('دیدگاه حذف شد.', 'info');
+      });
     }
 
     function renderAdminFeedbacksInbox() {
@@ -2856,9 +2926,12 @@
       const items = appState.feedbacks || [];
       list.innerHTML = items.map(f => `
         <div class="p-4 rounded-xl bg-brand-50/50 border border-brand-200/80 space-y-1.5">
-          <div class="flex items-center justify-between">
+          <div class="flex items-center justify-between gap-2">
             <span class="text-xs font-bold text-brand-700">${'⭐'.repeat(Number(f.rating || 5))}</span>
-            <span class="text-[11px] text-slate-500 font-bold">${f.senderName || 'کاربر'} (${toFa(f.senderPhone || '-')}) • ${toFa(f.date)}</span>
+            <div class="flex items-center gap-2">
+              <span class="text-[11px] text-slate-500 font-bold">${f.senderName || 'کاربر'} (${toFa(f.senderPhone || '-')}) • ${toFa(f.date)}</span>
+              <button type="button" onclick="deleteAdminFeedback('${f.id}')" class="px-2 py-0.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-600 hover:bg-rose-100 text-[11px] font-bold transition">🗑️ حذف</button>
+            </div>
           </div>
           <p class="text-sm text-slate-700">${f.text}</p>
         </div>
@@ -2949,6 +3022,23 @@
       document.getElementById('sidebarTeacherName').textContent = appState.settings.teacherName || currentUser?.fullName || 'دبیر گرامی';
       document.getElementById('sidebarSchoolName').textContent = appState.settings.phone || currentUser?.phone || 'ویرایش مشخصات کاربری';
     }
+    function getPlanDurationConfig(planCode) {
+      const map = {
+        '1m': { days: 30, label: '۱ ماهه' },
+        '3m': { days: 90, label: '۳ ماهه' },
+        '6m': { days: 180, label: '۶ ماهه' },
+        '1y': { days: 365, label: 'یکساله' },
+      };
+      return map[planCode] || map['1m'];
+    }
+
+    function formatJalaliFromTimestamp(ts) {
+      if (!ts) return '';
+      const d = new Date(Number(ts));
+      const [jy, jm, jd] = toJalali(d.getFullYear(), d.getMonth() + 1, d.getDate());
+      return toFa(`${jy}/${String(jm).padStart(2, '0')}/${String(jd).padStart(2, '0')}`);
+    }
+
     async function loadAdminUsersList() {
       const panel = document.getElementById('adminUsersApprovalPanel');
       const listEl = document.getElementById('adminUsersListContainer');
@@ -2995,20 +3085,50 @@
           const p = normalizePhone(u.phone);
           const stObj = stateMap.get(p) || {};
           const approved = (u.is_approved === true) || (stObj.isApprovedByAdmin === true);
+          const expiresAt = Number(stObj.accessExpiresAt || u.access_expires_at || 0);
+          const isExpired = approved && expiresAt > 0 && Date.now() > expiresAt;
+          const planCode = stObj.accessPlanCode || u.access_plan_code || '1m';
+          const planLabel = stObj.accessPlanLabel || u.access_plan_label || getPlanDurationConfig(planCode).label;
+          const expStr = expiresAt ? formatJalaliFromTimestamp(expiresAt) : '';
+
+          const statusBadge = !approved
+            ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-rose-100 text-rose-700">در انتظار تایید</span>`
+            : isExpired
+              ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-100 text-amber-800">منقضی‌شده</span>`
+              : `<span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-leaf-600 text-white">فعال (${planLabel})</span>`;
+
           return `
-            <div class="p-3.5 rounded-xl border ${approved ? 'bg-leaf-50/40 border-leaf-200' : 'bg-amber-50/50 border-amber-200'} flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div class="space-y-0.5">
-                <div class="flex items-center gap-2">
-                  <span class="text-sm font-extrabold text-slate-800">${u.full_name || 'بدون نام'}</span>
-                  <span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold ${approved ? 'bg-leaf-600 text-white' : 'bg-rose-100 text-rose-700'}">${approved ? 'تاییدشده (مجاز)' : 'در انتظار تایید'}</span>
+            <div class="p-3.5 rounded-xl border ${approved && !isExpired ? 'bg-leaf-50/40 border-leaf-200' : 'bg-amber-50/50 border-amber-200'} flex flex-col gap-3">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div class="space-y-0.5">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-sm font-extrabold text-slate-800">${u.full_name || 'بدون نام'}</span>
+                    ${statusBadge}
+                  </div>
+                  <p class="text-xs text-slate-500 font-bold">شماره: ${toFa(p)} ${u.school_name ? `• مدرسه: ${u.school_name}` : ''} ${expStr ? `• اعتبار تا: ${expStr}` : ''}</p>
                 </div>
-                <p class="text-xs text-slate-500 font-bold">شماره: ${toFa(p)} ${u.school_name ? `• مدرسه: ${u.school_name}` : ''}</p>
               </div>
-              <div class="flex items-center gap-2">
-                ${!approved
-                  ? `<button type="button" onclick="setUserApprovalStatus('${p}', true)" class="px-3.5 py-2 rounded-xl bg-leaf-600 hover:bg-leaf-700 text-white text-xs font-extrabold transition">✓ تایید و فعالسازی</button>`
-                  : `<button type="button" onclick="setUserApprovalStatus('${p}', false)" class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-xs font-extrabold transition">لغو تایید</button>`
-                }
+
+              <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200/70">
+                <div class="flex items-center gap-2">
+                  <label class="text-xs font-bold text-slate-600">مدت استفاده:</label>
+                  <select id="userPlanSelect_${p}" class="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-bold outline-none focus:border-brand-500">
+                    <option value="1m" ${planCode === '1m' ? 'selected' : ''}>۱ ماهه (۳۰ روز)</option>
+                    <option value="3m" ${planCode === '3m' ? 'selected' : ''}>۳ ماهه (۹۰ روز)</option>
+                    <option value="6m" ${planCode === '6m' ? 'selected' : ''}>۶ ماهه (۱۸۰ روز)</option>
+                    <option value="1y" ${planCode === '1y' ? 'selected' : ''}>یکساله (۳۶۵ روز)</option>
+                  </select>
+                </div>
+
+                <div class="flex items-center gap-2">
+                  <button type="button" onclick="setUserApprovalStatus('${p}', true)" class="px-3.5 py-1.5 rounded-xl bg-leaf-600 hover:bg-leaf-700 text-white text-xs font-extrabold transition">
+                    ✓ ${approved ? 'اعمال / تمدید مدت' : 'تایید و فعالسازی'}
+                  </button>
+                  ${approved
+                    ? `<button type="button" onclick="setUserApprovalStatus('${p}', false)" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-xs font-extrabold transition">لغو تایید</button>`
+                    : ''
+                  }
+                </div>
               </div>
             </div>
           `;
@@ -3021,6 +3141,11 @@
     async function setUserApprovalStatus(targetPhone, approve) {
       if (!isAdminUser() || !isCloudEnabled || !db) return;
       const cleanPhone = normalizePhone(targetPhone);
+      const selEl = document.getElementById(`userPlanSelect_${cleanPhone}`);
+      const planCode = selEl ? selEl.value : '1m';
+      const planCfg = getPlanDurationConfig(planCode);
+      const expiresAt = approve ? (Date.now() + planCfg.days * 24 * 60 * 60 * 1000) : 0;
+
       try {
         const { data: stRow } = await db
           .from('mojeze_state')
@@ -3033,6 +3158,12 @@
           try { stObj = { ...stObj, ...JSON.parse(stRow.payload) }; } catch (e) {}
         }
         stObj.isApprovedByAdmin = !!approve;
+        stObj.accessPlanCode = approve ? planCode : '';
+        stObj.accessPlanLabel = approve ? planCfg.label : '';
+        stObj.accessExpiresAt = expiresAt;
+        if (approve) {
+          stObj.subscription = { type: planCode, label: `اشتراک ${planCfg.label}` };
+        }
 
         await db.from('mojeze_state').upsert({
           id: cleanPhone,
@@ -3043,7 +3174,12 @@
         await db.from('mojeze_users').update({ is_approved: !!approve }).eq('phone', cleanPhone);
 
         await loadAdminUsersList();
-        showToast(approve ? `حساب ${toFa(cleanPhone)} تایید و فعال شد.` : `تایید حساب ${toFa(cleanPhone)} لغو شد.`, approve ? 'success' : 'info');
+        showToast(
+          approve
+            ? `حساب ${toFa(cleanPhone)} با مدت «${planCfg.label}» فعال شد.`
+            : `تایید حساب ${toFa(cleanPhone)} لغو شد.`,
+          approve ? 'success' : 'info'
+        );
       } catch (e) {
         showToast('خطا در تغییر وضعیت تایید کاربر.', 'error');
       }
@@ -3174,7 +3310,7 @@
       updateDraftName: (i, val) => { draftStudents[i].name = val.trim(); },
       removeDraftName: (i) => { draftStudents.splice(i, 1); renderDraftStudents(); },
       applyDiscountCode, activateAnnualSubscription, openGuideDetailModal, copyStudentGuideText, printGuide,
-      handleAddTicket, handleAddFeedback, refreshAdminInbox, updateAdminTicketStatus, saveAdminTicketReply, deleteAdminTicket, openTicketsFromTopBar, closeUnreadTicketsNotice, closeUserTicket, handleSaveProfile, handleChangePassword, loadAdminUsersList, setUserApprovalStatus,
+      handleAddTicket, handleAddFeedback, refreshAdminInbox, updateAdminTicketStatus, saveAdminTicketReply, deleteAdminTicket, deleteAdminFeedback, openTicketsFromTopBar, closeUnreadTicketsNotice, closeUserTicket, handleSaveProfile, handleChangePassword, loadAdminUsersList, setUserApprovalStatus,
       exportBackupJSON, importBackupJSON, confirmClearAllData, handleLogoutDemo, loadSampleData,
       closeConfirmModal,
     });
