@@ -735,9 +735,18 @@
               </form>
             </div>
 
-            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100 border-t-4 border-t-leaf-500">
-              <h3 class="text-base font-extrabold text-slate-800 mb-4">تیکت‌های ارسال‌شده شما</h3>
-              <div id="ticketsListContainer" class="space-y-3"></div>
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100 border-t-4 border-t-leaf-500 space-y-5">
+              <div>
+                <h3 class="text-base font-extrabold text-slate-800 mb-4">تیکت‌های ارسال‌شده شما</h3>
+                <div id="ticketsListContainer" class="space-y-3"></div>
+              </div>
+              <div id="adminReceivedTicketsBox" class="hidden pt-4 border-t border-slate-200 space-y-3">
+                <div class="flex items-center justify-between">
+                  <h4 class="text-sm font-black text-brand-700">📥 صندوق تیکت‌های دریافتی مدیر</h4>
+                  <button type="button" onclick="refreshAdminInbox()" class="px-2.5 py-1 rounded-lg bg-brand-50 text-brand-700 text-xs font-bold hover:bg-brand-100 transition">🔄 بروزرسانی</button>
+                </div>
+                <div id="adminReceivedTicketsList" class="space-y-3"></div>
+              </div>
             </div>
           </div>
         </section>
@@ -764,9 +773,18 @@
             </form>
           </div>
 
-          <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100">
-            <h3 class="text-base font-extrabold text-slate-800 mb-4">دیدگاه‌های ثبت‌شده شما</h3>
-            <div id="feedbackListContainer" class="space-y-3"></div>
+          <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100 space-y-5">
+            <div>
+              <h3 class="text-base font-extrabold text-slate-800 mb-4">دیدگاه‌های ثبت‌شده شما</h3>
+              <div id="feedbackListContainer" class="space-y-3"></div>
+            </div>
+            <div id="adminReceivedFeedbacksBox" class="hidden pt-4 border-t border-slate-200 space-y-3">
+              <div class="flex items-center justify-between">
+                <h4 class="text-sm font-black text-brand-700">📥 دیدگاه‌های دریافتی کاربران (پنل مدیر)</h4>
+                <button type="button" onclick="refreshAdminInbox()" class="px-2.5 py-1 rounded-lg bg-brand-50 text-brand-700 text-xs font-bold hover:bg-brand-100 transition">🔄 بروزرسانی</button>
+              </div>
+              <div id="adminReceivedFeedbacksList" class="space-y-3"></div>
+            </div>
           </div>
         </section>
 
@@ -991,6 +1009,28 @@
 
     const AUTH_KEY = 'mojeze_auth_user_v2';
     const STORAGE_PREFIX = 'mojeze_state_v2_';
+    const ADMIN_PHONE = '09133236434';
+    const ADMIN_PASS_RAW = '1240013711';
+
+    function isAdminUser(user = currentUser) {
+      return normalizePhone(user?.phone) === ADMIN_PHONE;
+    }
+
+    async function ensureAdminAccountInCloud() {
+      if (!isCloudEnabled || !db) return;
+      try {
+        const adminHash = await hashPassword(ADMIN_PASS_RAW);
+        await db.from('mojeze_users').upsert({
+          phone: ADMIN_PHONE,
+          full_name: 'مدیر سامانه',
+          school_name: 'مدیریت کل معجزه کاربرگ',
+          password_hash: adminHash,
+          created_at: 1700000000000,
+        }, { onConflict: 'phone' });
+      } catch (e) {
+        console.warn('ensureAdminAccountInCloud:', e);
+      }
+    }
 
     let db = null;
     let isCloudEnabled = false;
@@ -1107,6 +1147,9 @@
       if (!phone || phone.length < 10) {
         return showAuthAlert('لطفاً شماره موبایل معتبر وارد کنید (مثلاً 09123456789).');
       }
+      if (phone === ADMIN_PHONE) {
+        return showAuthAlert('این شماره موبایل رزرو مدیریت سامانه است و امکان ثبت‌نام مجدد با آن وجود ندارد.');
+      }
       if (!isCloudEnabled || !db) {
         return showAuthAlert('اتصال به سرور Supabase برقرار نیست.');
       }
@@ -1171,6 +1214,7 @@
       btn.textContent = 'در حال بررسی...';
 
       try {
+        await ensureAdminAccountInCloud();
         const { data: user, error } = await db
           .from('mojeze_users')
           .select('*')
@@ -2488,22 +2532,177 @@
       window.print();
     }
 
+    async function appendItemToAdminCloudState(field, item) {
+      if (!isCloudEnabled || !db) return;
+      try {
+        const { data: row } = await db
+          .from('mojeze_state')
+          .select('payload')
+          .eq('id', ADMIN_PHONE)
+          .maybeSingle();
+
+        let adminState = createEmptyState({ phone: ADMIN_PHONE, fullName: 'مدیر سامانه' });
+        if (row?.payload) {
+          try { adminState = { ...adminState, ...JSON.parse(row.payload) }; } catch (e) {}
+        }
+        adminState[field] = adminState[field] || [];
+        if (!adminState[field].some(x => x.id === item.id)) {
+          adminState[field].unshift(item);
+        }
+        await db.from('mojeze_state').upsert({
+          id: ADMIN_PHONE,
+          payload: JSON.stringify(adminState),
+          updated_at: Date.now(),
+        });
+      } catch (e) {
+        console.warn('appendItemToAdminCloudState:', e);
+      }
+    }
+
+    async function refreshAdminInbox() {
+      if (!isAdminUser()) return;
+      if (isCloudEnabled && db) {
+        try {
+          const { data: row } = await db
+            .from('mojeze_state')
+            .select('payload')
+            .eq('id', ADMIN_PHONE)
+            .maybeSingle();
+          if (row?.payload) {
+            const parsed = JSON.parse(row.payload);
+            appState.tickets = parsed.tickets || appState.tickets || [];
+            appState.feedbacks = parsed.feedbacks || appState.feedbacks || [];
+            localStorage.setItem(getStorageKey(), JSON.stringify(appState));
+          }
+        } catch (e) {}
+      }
+      renderAdminTicketsInbox();
+      renderAdminFeedbacksInbox();
+      showToast('صندوق مدیریت بروزرسانی شد.', 'info');
+    }
+
+    async function updateAdminTicketStatus(ticketId, newStatus) {
+      if (!isAdminUser()) return;
+      const idx = (appState.tickets || []).findIndex(t => t.id === ticketId);
+      if (idx === -1) return;
+      appState.tickets[idx].status = newStatus;
+      await saveState();
+      renderAdminTicketsInbox();
+      showToast(`وضعیت تیکت به «${newStatus}» تغییر کرد.`, 'success');
+    }
+
+    async function saveAdminTicketReply(ticketId) {
+      if (!isAdminUser()) return;
+      const inputEl = document.getElementById(`adminReplyInput_${ticketId}`);
+      if (!inputEl) return;
+      const replyText = inputEl.value.trim();
+      const idx = (appState.tickets || []).findIndex(t => t.id === ticketId);
+      if (idx === -1) return;
+      appState.tickets[idx].adminReply = replyText;
+      appState.tickets[idx].replyDate = getTodayJalali();
+      if (replyText) {
+        appState.tickets[idx].status = 'پاسخ‌داده‌شده';
+      }
+      await saveState();
+      renderAdminTicketsInbox();
+      showToast(replyText ? 'پاسخ مدیر ذخیره شد و وضعیت تیکت بروزرسانی گردید.' : 'پاسخ تیکت پاک شد.', 'success');
+    }
+
+    async function deleteAdminTicket(ticketId) {
+      if (!isAdminUser()) return;
+      openConfirmModal('حذف تیکت', 'آیا از حذف این تیکت از صندوق مدیر اطمینان دارید؟', async () => {
+        appState.tickets = (appState.tickets || []).filter(t => t.id !== ticketId);
+        await saveState();
+        renderAdminTicketsInbox();
+        showToast('تیکت حذف شد.', 'info');
+      });
+    }
+
+    function renderAdminTicketsInbox() {
+      const box = document.getElementById('adminReceivedTicketsBox');
+      const list = document.getElementById('adminReceivedTicketsList');
+      if (!box || !list) return;
+      if (!isAdminUser()) {
+        box.classList.add('hidden');
+        return;
+      }
+      box.classList.remove('hidden');
+      const items = appState.tickets || [];
+      const statuses = ['در حال بررسی', 'پاسخ‌داده‌شده', 'بسته'];
+      const escAttr = (v) => String(v || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+
+      list.innerHTML = items.map(t => `
+        <div class="p-3.5 rounded-xl bg-brand-50/50 border border-brand-200/80 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-sm font-extrabold text-slate-800">${t.subject}</span>
+            <div class="flex items-center gap-1.5">
+              <span class="px-2 py-0.5 rounded-full bg-brand-100 text-brand-700 text-[11px] font-bold">${t.priority}</span>
+              <button type="button" onclick="deleteAdminTicket('${t.id}')" class="px-2 py-0.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-600 hover:bg-rose-100 text-[11px] font-bold transition">🗑️ حذف</button>
+            </div>
+          </div>
+          <p class="text-[11px] font-bold text-slate-500">ارسال‌کننده: ${t.senderName || 'کاربر'} (${toFa(t.senderPhone || '-')})</p>
+          <p class="text-xs text-slate-700 leading-relaxed">${t.message}</p>
+          ${t.adminReply ? `<div class="p-2.5 rounded-lg bg-leaf-50 border border-leaf-200 text-xs text-leaf-900"><span class="font-extrabold">پاسخ ثبت‌شده:</span> ${t.adminReply} ${t.replyDate ? `<span class="text-[10px] text-leaf-700">(${toFa(t.replyDate)})</span>` : ''}</div>` : ''}
+          <div class="flex flex-col sm:flex-row gap-2 pt-1">
+            <input type="text" id="adminReplyInput_${t.id}" value="${escAttr(t.adminReply || '')}" placeholder="پاسخ مدیر را بنویسید..." class="flex-1 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs outline-none focus:border-leaf-500" />
+            <button type="button" onclick="saveAdminTicketReply('${t.id}')" class="px-3 py-1.5 rounded-lg bg-leaf-600 hover:bg-leaf-700 text-white text-xs font-bold transition shrink-0">💾 ذخیره پاسخ</button>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-brand-200/50">
+            <p class="text-[11px] text-leaf-700 font-bold">تاریخ: ${toFa(t.date)} • وضعیت: ${t.status}</p>
+            <div class="flex flex-wrap items-center gap-1">
+              ${statuses.map(st => `
+                <button type="button" onclick="updateAdminTicketStatus('${t.id}','${st}')" class="px-2 py-1 rounded-lg text-[11px] font-bold transition ${t.status === st ? 'bg-brand-600 text-white' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-100'}">${st}</button>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `).join('') || `<p class="text-center text-xs text-slate-400 py-4">هنوز تیکتی برای مدیر ارسال نشده است.</p>`;
+    }
+
+    function renderAdminFeedbacksInbox() {
+      const box = document.getElementById('adminReceivedFeedbacksBox');
+      const list = document.getElementById('adminReceivedFeedbacksList');
+      if (!box || !list) return;
+      if (!isAdminUser()) {
+        box.classList.add('hidden');
+        return;
+      }
+      box.classList.remove('hidden');
+      const items = appState.feedbacks || [];
+      list.innerHTML = items.map(f => `
+        <div class="p-4 rounded-xl bg-brand-50/50 border border-brand-200/80 space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-brand-700">${'⭐'.repeat(Number(f.rating || 5))}</span>
+            <span class="text-[11px] text-slate-500 font-bold">${f.senderName || 'کاربر'} (${toFa(f.senderPhone || '-')}) • ${toFa(f.date)}</span>
+          </div>
+          <p class="text-sm text-slate-700">${f.text}</p>
+        </div>
+      `).join('') || `<p class="text-center text-xs text-slate-400 py-4">هنوز دیدگاهی برای مدیر ثبت نشده است.</p>`;
+    }
+
     async function handleAddTicket(e) {
       e.preventDefault();
-      appState.tickets.unshift({
+      const item = {
         id: generateId('tkt'),
         subject: document.getElementById('ticketSubject').value.trim(),
         priority: document.getElementById('ticketPriority').value,
         message: document.getElementById('ticketMessage').value.trim(),
+        senderName: appState.settings.teacherName || currentUser?.fullName || 'کاربر',
+        senderPhone: currentUser?.phone || appState.settings.phone || '',
         date: getTodayJalali(),
-        status: 'در حال بررسی',
-      });
+        status: 'ارسال‌شده به مدیر',
+      };
+      appState.tickets.unshift(item);
       await saveState();
+      if (!isAdminUser()) {
+        await appendItemToAdminCloudState('tickets', item);
+      }
       document.getElementById('ticketSubject').value = '';
       document.getElementById('ticketMessage').value = '';
       renderTickets();
-      showToast('تیکت شما ثبت شد!', 'success');
+      showToast('تیکت شما برای مدیر ارسال شد!', 'success');
     }
+
     function renderTickets() {
       const c = document.getElementById('ticketsListContainer');
       if (!c) return;
@@ -2514,18 +2713,31 @@
           <p class="text-[11px] text-leaf-600 font-bold">تاریخ: ${toFa(t.date)} • وضعیت: ${t.status}</p>
         </div>
       `).join('') || `<p class="text-center text-xs text-slate-400 py-6">هنوز تیکتی ثبت نشده است.</p>`;
+      renderAdminTicketsInbox();
     }
 
     async function handleAddFeedback(e) {
       e.preventDefault();
       const rating = document.querySelector('input[name="rating"]:checked').value;
       const text = document.getElementById('feedbackText').value.trim();
-      appState.feedbacks.unshift({ id: generateId('fb'), rating, text, date: getTodayJalali() });
+      const item = {
+        id: generateId('fb'),
+        rating,
+        text,
+        senderName: appState.settings.teacherName || currentUser?.fullName || 'کاربر',
+        senderPhone: currentUser?.phone || appState.settings.phone || '',
+        date: getTodayJalali(),
+      };
+      appState.feedbacks.unshift(item);
       await saveState();
+      if (!isAdminUser()) {
+        await appendItemToAdminCloudState('feedbacks', item);
+      }
       document.getElementById('feedbackText').value = '';
       renderFeedbacks();
-      showToast('سپاس! دیدگاه شما ثبت شد.', 'success');
+      showToast('سپاس! دیدگاه شما برای مدیر ثبت شد.', 'success');
     }
+
     function renderFeedbacks() {
       document.getElementById('feedbackListContainer').innerHTML = appState.feedbacks.map(f => `
         <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
@@ -2533,11 +2745,12 @@
           <p class="text-sm text-slate-700">${f.text}</p>
         </div>
       `).join('') || `<p class="text-center text-xs text-slate-400 py-6">هنوز دیدگاهی ثبت نشده است.</p>`;
+      renderAdminFeedbacksInbox();
     }
 
     function applyProfileUI() {
       document.getElementById('sidebarTeacherName').textContent = appState.settings.teacherName || currentUser?.fullName || 'دبیر گرامی';
-      document.getElementById('sidebarSchoolName').textContent = currentUser?.schoolName || appState.settings.phone || 'ویرایش مشخصات کاربری';
+      document.getElementById('sidebarSchoolName').textContent = appState.settings.phone || currentUser?.phone || 'ویرایش مشخصات کاربری';
     }
     function renderSettings() {
       document.getElementById('settingTeacherName').value = appState.settings.teacherName;
@@ -2663,7 +2876,7 @@
       updateDraftName: (i, val) => { draftStudents[i].name = val.trim(); },
       removeDraftName: (i) => { draftStudents.splice(i, 1); renderDraftStudents(); },
       applyDiscountCode, activateAnnualSubscription, openGuideDetailModal, copyStudentGuideText, printGuide,
-      handleAddTicket, handleAddFeedback, handleSaveProfile, handleChangePassword,
+      handleAddTicket, handleAddFeedback, refreshAdminInbox, updateAdminTicketStatus, saveAdminTicketReply, deleteAdminTicket, handleSaveProfile, handleChangePassword,
       exportBackupJSON, importBackupJSON, confirmClearAllData, handleLogoutDemo, loadSampleData,
       closeConfirmModal,
     });
