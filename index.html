@@ -836,6 +836,20 @@
             </div>
           </div>
 
+          <!-- پنل تایید و مدیریت کاربران ثبت‌نام‌شده (فقط برای مدیر) -->
+          <div id="adminUsersApprovalPanel" class="hidden bg-white rounded-2xl p-6 shadow-sm border-2 border-brand-200 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3 pb-2 border-b border-slate-100">
+              <div>
+                <h3 class="text-base font-black text-brand-700">🛡️ مدیریت و تایید حساب کاربران ثبت‌نام‌شده</h3>
+                <p class="text-xs text-slate-500 mt-0.5">تا زمانی که حساب کاربری را تایید نکنید، کاربر اجازه ورود و استفاده از پنل را نخواهد داشت.</p>
+              </div>
+              <button type="button" onclick="loadAdminUsersList()" class="px-3.5 py-2 rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-700 text-xs font-extrabold transition">🔄 بروزرسانی لیست کاربران</button>
+            </div>
+            <div id="adminUsersListContainer" class="space-y-3">
+              <p class="text-center text-xs text-slate-400 py-4">در حال بارگذاری لیست کاربران...</p>
+            </div>
+          </div>
+
           <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100 space-y-4">
             <h3 class="text-base font-extrabold text-slate-800">پشتیبان‌گیری، بازیابی و داده نمونه</h3>
             <div class="flex flex-wrap gap-3">
@@ -1183,26 +1197,47 @@
         }
 
         const passwordHash = await hashPassword(password);
-        const { error: insertErr } = await db.from('mojeze_users').insert({
+        let { error: insertErr } = await db.from('mojeze_users').insert({
           phone,
           full_name: fullName,
           school_name: schoolName,
           password_hash: passwordHash,
+          is_approved: false,
           created_at: Date.now(),
         });
+
+        // سازگاری در صورتی که ستون is_approved هنوز در جدول mojeze_users اضافه نشده باشد
+        if (insertErr && String(insertErr.message || '').toLowerCase().includes('is_approved')) {
+          const fallbackRes = await db.from('mojeze_users').insert({
+            phone,
+            full_name: fullName,
+            school_name: schoolName,
+            password_hash: passwordHash,
+            created_at: Date.now(),
+          });
+          insertErr = fallbackRes.error;
+        }
 
         if (insertErr) {
           showAuthAlert('خطا در ثبت‌نام: ' + insertErr.message);
           return;
         }
 
-        currentUser = { phone, fullName, schoolName };
-        localStorage.setItem(AUTH_KEY, JSON.stringify(currentUser));
-        appState = createEmptyState(currentUser);
-        appState.settings.passwordHash = passwordHash;
-        await saveState();
-        await enterTeacherApp();
-        showToast(`خوش آمدید ${fullName}! حساب شما ساخته شد.`, 'success');
+        // ذخیره وضعیت تاییدنشده در mojeze_state تا حتی بدون ستون اضافی هم تایید مدیر بررسی شود
+        const pendingState = createEmptyState({ phone, fullName, schoolName });
+        pendingState.settings.passwordHash = passwordHash;
+        pendingState.isApprovedByAdmin = false;
+        await db.from('mojeze_state').upsert({
+          id: phone,
+          payload: JSON.stringify(pendingState),
+          updated_at: Date.now(),
+        });
+
+        document.getElementById('registerForm').reset();
+        switchAuthTab('login');
+        document.getElementById('loginPhone').value = phone;
+        showAuthAlert('ثبت‌نام شما با موفقیت انجام شد. برای فعالسازی حساب خود با مدیر سایت (09133236434) تماس بگیرید.', 'error');
+        showToast('برای فعالسازی حساب با مدیر سایت تماس بگیرید.', 'warning');
       } finally {
         btn.disabled = false;
         btn.textContent = 'ثبت‌نام و ورود به سامانه';
@@ -1243,6 +1278,28 @@
         if (user.password_hash !== pwHash) {
           showAuthAlert('رمز عبور اشتباه است.');
           return;
+        }
+
+        if (normalizePhone(user.phone) !== ADMIN_PHONE) {
+          let isApproved = user.is_approved === true;
+          try {
+            const { data: stRow } = await db
+              .from('mojeze_state')
+              .select('payload')
+              .eq('id', normalizePhone(user.phone))
+              .maybeSingle();
+            if (stRow?.payload) {
+              const parsedSt = JSON.parse(stRow.payload);
+              if (typeof parsedSt.isApprovedByAdmin === 'boolean') {
+                isApproved = parsedSt.isApprovedByAdmin;
+              }
+            }
+          } catch (e) {}
+
+          if (!isApproved) {
+            showAuthAlert('حساب شما هنوز توسط مدیر تایید نشده است. برای فعالسازی با مدیر سایت (09133236434) تماس بگیرید.');
+            return;
+          }
         }
 
         currentUser = { phone: user.phone, fullName: user.full_name, schoolName: user.school_name || '' };
@@ -2892,10 +2949,111 @@
       document.getElementById('sidebarTeacherName').textContent = appState.settings.teacherName || currentUser?.fullName || 'دبیر گرامی';
       document.getElementById('sidebarSchoolName').textContent = appState.settings.phone || currentUser?.phone || 'ویرایش مشخصات کاربری';
     }
+    async function loadAdminUsersList() {
+      const panel = document.getElementById('adminUsersApprovalPanel');
+      const listEl = document.getElementById('adminUsersListContainer');
+      if (!panel || !listEl) return;
+      if (!isAdminUser()) {
+        panel.classList.add('hidden');
+        return;
+      }
+      panel.classList.remove('hidden');
+
+      if (!isCloudEnabled || !db) {
+        listEl.innerHTML = `<p class="text-xs text-rose-600 font-bold">اتصال به دیتابیس برقرار نیست.</p>`;
+        return;
+      }
+
+      try {
+        const { data: users, error } = await db
+          .from('mojeze_users')
+          .select('*')
+          .order('created_at', { ascending: false });
+
+        if (error) {
+          listEl.innerHTML = `<p class="text-xs text-rose-600 font-bold">خطا در دریافت کاربران: ${error.message}</p>`;
+          return;
+        }
+
+        const otherUsers = (users || []).filter(u => normalizePhone(u.phone) !== ADMIN_PHONE);
+        if (otherUsers.length === 0) {
+          listEl.innerHTML = `<p class="text-center text-xs text-slate-400 py-4">هنوز کاربری ثبت‌نام نکرده است.</p>`;
+          return;
+        }
+
+        const { data: states } = await db
+          .from('mojeze_state')
+          .select('id, payload')
+          .in('id', otherUsers.map(u => normalizePhone(u.phone)));
+
+        const stateMap = new Map();
+        (states || []).forEach(r => {
+          try { stateMap.set(normalizePhone(r.id), JSON.parse(r.payload || '{}')); } catch (e) {}
+        });
+
+        listEl.innerHTML = otherUsers.map(u => {
+          const p = normalizePhone(u.phone);
+          const stObj = stateMap.get(p) || {};
+          const approved = (u.is_approved === true) || (stObj.isApprovedByAdmin === true);
+          return `
+            <div class="p-3.5 rounded-xl border ${approved ? 'bg-leaf-50/40 border-leaf-200' : 'bg-amber-50/50 border-amber-200'} flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="space-y-0.5">
+                <div class="flex items-center gap-2">
+                  <span class="text-sm font-extrabold text-slate-800">${u.full_name || 'بدون نام'}</span>
+                  <span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold ${approved ? 'bg-leaf-600 text-white' : 'bg-rose-100 text-rose-700'}">${approved ? 'تاییدشده (مجاز)' : 'در انتظار تایید'}</span>
+                </div>
+                <p class="text-xs text-slate-500 font-bold">شماره: ${toFa(p)} ${u.school_name ? `• مدرسه: ${u.school_name}` : ''}</p>
+              </div>
+              <div class="flex items-center gap-2">
+                ${!approved
+                  ? `<button type="button" onclick="setUserApprovalStatus('${p}', true)" class="px-3.5 py-2 rounded-xl bg-leaf-600 hover:bg-leaf-700 text-white text-xs font-extrabold transition">✓ تایید و فعالسازی</button>`
+                  : `<button type="button" onclick="setUserApprovalStatus('${p}', false)" class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-xs font-extrabold transition">لغو تایید</button>`
+                }
+              </div>
+            </div>
+          `;
+        }).join('');
+      } catch (e) {
+        listEl.innerHTML = `<p class="text-xs text-rose-600 font-bold">خطا در بارگذاری لیست کاربران.</p>`;
+      }
+    }
+
+    async function setUserApprovalStatus(targetPhone, approve) {
+      if (!isAdminUser() || !isCloudEnabled || !db) return;
+      const cleanPhone = normalizePhone(targetPhone);
+      try {
+        const { data: stRow } = await db
+          .from('mojeze_state')
+          .select('payload')
+          .eq('id', cleanPhone)
+          .maybeSingle();
+
+        let stObj = createEmptyState({ phone: cleanPhone });
+        if (stRow?.payload) {
+          try { stObj = { ...stObj, ...JSON.parse(stRow.payload) }; } catch (e) {}
+        }
+        stObj.isApprovedByAdmin = !!approve;
+
+        await db.from('mojeze_state').upsert({
+          id: cleanPhone,
+          payload: JSON.stringify(stObj),
+          updated_at: Date.now(),
+        });
+
+        await db.from('mojeze_users').update({ is_approved: !!approve }).eq('phone', cleanPhone);
+
+        await loadAdminUsersList();
+        showToast(approve ? `حساب ${toFa(cleanPhone)} تایید و فعال شد.` : `تایید حساب ${toFa(cleanPhone)} لغو شد.`, approve ? 'success' : 'info');
+      } catch (e) {
+        showToast('خطا در تغییر وضعیت تایید کاربر.', 'error');
+      }
+    }
+
     function renderSettings() {
       document.getElementById('settingTeacherName').value = appState.settings.teacherName;
       document.getElementById('settingPhone').value = appState.settings.phone;
       document.getElementById('settingBaseUrl').value = appState.settings.baseUrl || '';
+      loadAdminUsersList();
     }
     async function handleSaveProfile(e) {
       e.preventDefault();
@@ -3016,7 +3174,7 @@
       updateDraftName: (i, val) => { draftStudents[i].name = val.trim(); },
       removeDraftName: (i) => { draftStudents.splice(i, 1); renderDraftStudents(); },
       applyDiscountCode, activateAnnualSubscription, openGuideDetailModal, copyStudentGuideText, printGuide,
-      handleAddTicket, handleAddFeedback, refreshAdminInbox, updateAdminTicketStatus, saveAdminTicketReply, deleteAdminTicket, openTicketsFromTopBar, closeUnreadTicketsNotice, closeUserTicket, handleSaveProfile, handleChangePassword,
+      handleAddTicket, handleAddFeedback, refreshAdminInbox, updateAdminTicketStatus, saveAdminTicketReply, deleteAdminTicket, openTicketsFromTopBar, closeUnreadTicketsNotice, closeUserTicket, handleSaveProfile, handleChangePassword, loadAdminUsersList, setUserApprovalStatus,
       exportBackupJSON, importBackupJSON, confirmClearAllData, handleLogoutDemo, loadSampleData,
       closeConfirmModal,
     });
