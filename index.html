@@ -507,6 +507,17 @@
               </button>
             </div>
 
+            <!-- دکمه دسترسی سریع به بخش پایان یافته‌ها -->
+            <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 border border-slate-200/80 rounded-xl px-3.5 py-2">
+              <span class="text-xs font-bold text-slate-600">دسته‌بندی سریع وضعیت جلسات:</span>
+              <div class="flex flex-wrap items-center gap-1.5 text-xs font-extrabold">
+                <button type="button" onclick="quickFilterSessions('all')" id="quickChipAll" class="px-3 py-1 rounded-lg bg-slate-800 text-white transition">همه</button>
+                <button type="button" onclick="quickFilterSessions('active')" id="quickChipActive" class="px-3 py-1 rounded-lg bg-white border border-leaf-200 text-leaf-700 hover:bg-leaf-50 transition">در حال ثبت</button>
+                <button type="button" onclick="quickFilterSessions('scheduled')" id="quickChipScheduled" class="px-3 py-1 rounded-lg bg-white border border-brand-200 text-brand-700 hover:bg-brand-50 transition">زمان‌بندی شده</button>
+                <button type="button" onclick="quickFilterSessions('ended')" id="quickChipEnded" class="px-3 py-1 rounded-lg bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 transition">پایان یافته‌ها (<span id="endedSessionsBadge">۰</span>)</button>
+              </div>
+            </div>
+
             <!-- نوار فیلترها -->
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
               <select id="filterSessionClass" onchange="renderSessionsList()" class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-bold outline-none focus:border-brand-500">
@@ -844,10 +855,18 @@
         </div>
       </div>
 
-      <div class="px-5 py-3 bg-white border-b border-slate-100 flex flex-wrap gap-2">
-        <button onclick="markAllPresent()" class="px-3.5 py-2 rounded-xl bg-leaf-600 hover:bg-leaf-700 text-white text-xs font-bold transition">✓ حاضر کردن همه</button>
-        <button onclick="copyAbsentTextForOffice()" class="px-3.5 py-2 rounded-xl bg-brand-500 hover:bg-brand-600 text-white text-xs font-bold transition">کپی لیست غایبین و تأخیری‌ها برای دفتر مدرسه</button>
-        <button onclick="openStudentPreview(currentLiveSessionId)" class="px-3.5 py-2 rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-700 text-xs font-bold transition">📱 تست لینک دانش‌آموز</button>
+      <div class="px-5 py-3 bg-white border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap gap-2">
+          <button onclick="markAllPresent()" class="px-3.5 py-2 rounded-xl bg-leaf-600 hover:bg-leaf-700 text-white text-xs font-bold transition">✓ حاضر کردن همه</button>
+          <button onclick="copyAbsentTextForOffice()" class="px-3.5 py-2 rounded-xl bg-brand-500 hover:bg-brand-600 text-white text-xs font-bold transition">کپی لیست غایبین و تأخیری‌ها برای دفتر مدرسه</button>
+          <button onclick="openStudentPreview(currentLiveSessionId)" class="px-3.5 py-2 rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-700 text-xs font-bold transition">📱 تست لینک دانش‌آموز</button>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="text-[11px] font-bold text-slate-600">تمدید مهلت:</span>
+          <button onclick="extendSessionDeadline(5)" class="px-2.5 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-extrabold transition">+۵ دقیقه</button>
+          <button onclick="extendSessionDeadline(10)" class="px-2.5 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-extrabold transition">+۱۰ دقیقه</button>
+          <button onclick="extendSessionDeadline(15)" class="px-2.5 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-extrabold transition">+۱۵ دقیقه</button>
+        </div>
       </div>
 
       <div id="liveStudentsList" class="p-4 sm:p-5 overflow-y-auto flex-1 space-y-2.5 bg-slate-50/50"></div>
@@ -1425,13 +1444,45 @@
     function getSessionLiveStatus(s) {
       const today = getTodayJalali();
       if (s.date > today) return { code: 'scheduled', label: 'زمان‌بندی شده', cls: 'bg-brand-50 text-brand-700 border border-brand-200' };
-      if (s.date < today) return { code: 'ended', label: 'پایان یافته', cls: 'bg-slate-100 text-slate-500 border border-slate-200' };
+      if (s.date < today) return { code: 'ended', label: 'پایان یافته', cls: 'bg-slate-100 text-slate-600 border border-slate-300' };
       const nowMin = timeToMinutes(getCurrentTimeHHMM());
       const startMin = timeToMinutes(s.time);
       const endMin = startMin + Number(s.onTimeMinutes || 10) + Number(s.lateMinutes || 10);
       if (nowMin < startMin) return { code: 'scheduled', label: 'زمان‌بندی شده', cls: 'bg-brand-50 text-brand-700 border border-brand-200' };
       if (nowMin <= endMin) return { code: 'active', label: 'در حال ثبت', cls: 'bg-leaf-50 text-leaf-700 border border-leaf-200' };
-      return { code: 'ended', label: 'پایان یافته', cls: 'bg-slate-100 text-slate-500 border border-slate-200' };
+      return { code: 'ended', label: 'پایان یافته', cls: 'bg-slate-100 text-slate-600 border border-slate-300' };
+    }
+
+    function quickFilterSessions(code) {
+      const sel = document.getElementById('filterSessionStatus');
+      if (sel) sel.value = code;
+      renderSessionsList();
+    }
+
+    function syncQuickStatusChips(activeCode) {
+      const endedTotal = appState.sessions.filter(s => getSessionLiveStatus(s).code === 'ended').length;
+      const badge = document.getElementById('endedSessionsBadge');
+      if (badge) badge.textContent = toFa(endedTotal);
+
+      const map = {
+        all: 'quickChipAll',
+        active: 'quickChipActive',
+        scheduled: 'quickChipScheduled',
+        ended: 'quickChipEnded',
+      };
+      Object.entries(map).forEach(([key, id]) => {
+        const btn = document.getElementById(id);
+        if (!btn) return;
+        if (key === activeCode) {
+          btn.className = 'px-3 py-1 rounded-lg bg-brand-600 text-white transition shadow-xs';
+        } else if (key === 'ended') {
+          btn.className = 'px-3 py-1 rounded-lg bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 transition';
+        } else if (key === 'active') {
+          btn.className = 'px-3 py-1 rounded-lg bg-white border border-leaf-200 text-leaf-700 hover:bg-leaf-50 transition';
+        } else {
+          btn.className = 'px-3 py-1 rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 transition';
+        }
+      });
     }
 
     function toFa(str) { return String(str).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]); }
@@ -1696,6 +1747,8 @@
     }
 
     function renderSessionsList() {
+      const currentCode = document.getElementById('filterSessionStatus')?.value || 'all';
+      syncQuickStatusChips(currentCode);
       const list = getFilteredSessions();
       document.getElementById('summarySessionCount').textContent = toFa(list.length);
 
@@ -1913,6 +1966,30 @@
       showToast('همه دانش‌آموزان حاضر ثبت شدند.', 'success');
     }
 
+    async function extendSessionDeadline(extraMinutes) {
+      const s = appState.sessions.find(x => x.id === currentLiveSessionId);
+      if (!s) return;
+      const mins = Number(extraMinutes) || 5;
+      const prevEndMin = timeToMinutes(s.time) + Number(s.onTimeMinutes || 10) + Number(s.lateMinutes || 10);
+      const nowMin = timeToMinutes(getCurrentTimeHHMM());
+      const today = getTodayJalali();
+
+      // اگر زمان جلسه قبلاً تمام شده، مهلت را از زمان فعلی محاسبه می‌کنیم تا بلافاصله فعال شود
+      if (s.date < today || nowMin > prevEndMin) {
+        s.date = today;
+        s.onTimeMinutes = 0;
+        s.lateMinutes = Math.max(1, (nowMin - timeToMinutes(s.time)) + mins);
+      } else {
+        s.lateMinutes = Number(s.lateMinutes || 0) + mins;
+      }
+
+      await saveState();
+      await syncSessionToCloud(s);
+      renderDashboard();
+      renderLiveSession();
+      showToast(`مهلت ثبت حضور این جلسه ${toFa(mins)} دقیقه تمدید شد و وضعیت به «در حال ثبت» برگشت.`, 'success');
+    }
+
     function copyAbsentTextForOffice() {
       const s = appState.sessions.find(x => x.id === currentLiveSessionId);
       const cls = appState.classes.find(c => c.id === s?.classId);
@@ -2054,6 +2131,17 @@
             <p class="text-xs text-leaf-700 leading-relaxed">نام ثبت‌شده با این گوشی: <strong>${lockedName}</strong></p>
             <p class="text-[11px] text-slate-500 pt-1">${canUseMultiPhone ? 'برای ثبت حضور نفر بعدی با همین گوشی، دکمه «ثبت نفر بعدی» را بزنید.' : 'به دلیل قفل ضدتقلب، هر گوشی فقط یک بار امکان ثبت دارد. در صورت گوشی مشترک به دبیر اطلاع دهید.'}</p>
             ${canUseMultiPhone ? `<button type="button" onclick="resetStudentTestLock('${sessionObj.token}')" class="mt-2 px-4 py-2 rounded-xl bg-brand-600 text-white text-xs font-bold">🔓 ثبت نفر بعدی با این گوشی</button>` : (isStudentPreviewMode ? `<button type="button" onclick="resetStudentTestLock('${sessionObj.token}')" class="mt-2 px-4 py-2 rounded-xl bg-brand-600 text-white text-xs font-bold">🔓 ریست قفل تست</button>` : '')}
+          </div>
+        `;
+        return;
+      }
+
+      if (statusInfo.code === 'ended' && !isStudentPreviewMode) {
+        body.innerHTML = headerHtml + `
+          <div class="bg-slate-100 border border-slate-300 rounded-2xl p-5 text-center space-y-2">
+            <p class="text-2xl">⌛</p>
+            <h3 class="text-sm font-black text-slate-800">مهلت ثبت حضور این جلسه به پایان رسیده است</h3>
+            <p class="text-xs text-slate-600 leading-relaxed">زمان حضور به‌موقع و مهلت تأخیر این جلسه تمام شده است. در صورت نیاز به ثبت دستی، با دبیر خود هماهنگ کنید.</p>
           </div>
         `;
         return;
@@ -2567,8 +2655,8 @@
       switchAuthTab, handleLogin, handleRegister, manualRefreshLiveSession,
       toggleSidebar, toggleQuickGuide, switchView, switchDashboardTab, switchClassTab, switchSupportTab,
       updateSessionTimePreview, handleCreateSession, copySessionShareText, copySessionLinkOnly,
-      resetSessionFilters, renderSessionsList, openRangeReportModal, exportFilteredCSV, deleteSession,
-      openLiveModal, closeLiveModal, setLiveFilter, setStudentStatus, markAllPresent, copyAbsentTextForOffice,
+      resetSessionFilters, renderSessionsList, quickFilterSessions, openRangeReportModal, exportFilteredCSV, deleteSession,
+      openLiveModal, closeLiveModal, setLiveFilter, setStudentStatus, markAllPresent, extendSessionDeadline, copyAbsentTextForOffice,
       openStudentPreview, exitStudentPreview, resetStudentTestLock, toggleMultiPhoneMode, handleOpenByCode,
       handleAddClass, deleteClass, openStudentsModal, closeStudentsModal, addBulkStudentsToDraft,
       sortAndDedupeDraft, saveDraftStudents, handleStudentFileUpload,
@@ -2584,6 +2672,33 @@
     window.addEventListener('DOMContentLoaded', async () => {
       updateClock();
       setInterval(updateClock, 1000);
+
+      let lastKnownEndedCount = null;
+      setInterval(() => {
+        if (!appState.sessions || !appState.sessions.length) return;
+        const endedCount = appState.sessions.filter(s => getSessionLiveStatus(s).code === 'ended').length;
+        if (lastKnownEndedCount === null) {
+          lastKnownEndedCount = endedCount;
+          return;
+        }
+        if (endedCount > lastKnownEndedCount) {
+          lastKnownEndedCount = endedCount;
+          const statusSel = document.getElementById('filterSessionStatus');
+          const dashListVisible = !document.getElementById('dashTabList')?.classList.contains('hidden');
+          const teacherVisible = !document.getElementById('teacherAppShell')?.classList.contains('hidden');
+          if (statusSel && statusSel.value !== 'ended') {
+            statusSel.value = 'ended';
+          }
+          if (teacherVisible && dashListVisible) {
+            renderSessionsList();
+          }
+          if (teacherVisible) {
+            showToast('زمان حضور و غیاب جلسه تمام شد و به بخش «پایان یافته‌ها» منتقل شد.', 'info');
+          }
+        } else {
+          lastKnownEndedCount = endedCount;
+        }
+      }, 10000);
       initSupabaseClient();
 
       // ۱. اگر لینک دانش‌آموز (?t=TOKEN) باشد، مستقیم بدون نیاز به ورود باز شود
