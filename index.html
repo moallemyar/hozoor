@@ -3032,12 +3032,7 @@
       return map[planCode] || map['1m'];
     }
 
-    function formatJalaliFromTimestamp(ts) {
-      if (!ts) return '';
-      const d = new Date(Number(ts));
-      const [jy, jm, jd] = toJalali(d.getFullYear(), d.getMonth() + 1, d.getDate());
-      return toFa(`${jy}/${String(jm).padStart(2, '0')}/${String(jd).padStart(2, '0')}`);
-    }
+
 
     async function loadAdminUsersList() {
       const panel = document.getElementById('adminUsersApprovalPanel');
