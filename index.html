@@ -159,7 +159,8 @@
         <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-4">
           <div>
             <label class="block text-xs font-bold text-slate-600 mb-1.5">شماره موبایل (نام کاربری)</label>
-            <input type="tel" id="loginPhone" required dir="ltr" placeholder="09123456789" class="w-full text-right rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none focus:bg-white focus:border-brand-500" />
+            <input type="tel" id="loginPhone" required dir="ltr" inputmode="numeric" maxlength="11" pattern="091[0-9]{0,8}" title="شماره موبایل باید با 091 شروع شود و حداکثر ۱۱ رقم باشد" oninput="sanitizePhoneInput(this)" oninvalid="this.setCustomValidity(this.value ? 'شماره موبایل باید با 091 شروع شود و حداکثر ۱۱ رقم باشد' : 'لطفاً شماره موبایل را وارد کنید')" placeholder="09123456789" class="w-full text-right rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none focus:bg-white focus:border-brand-500" />
+            <p class="text-[11px] text-slate-400 mt-1">با 091 شروع شود و حداکثر ۱۱ رقم داشته باشد.</p>
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-600 mb-1.5">رمز عبور</label>
@@ -174,7 +175,7 @@
         <form id="registerForm" onsubmit="handleRegister(event)" class="hidden space-y-3.5">
           <div>
             <label class="block text-xs font-bold text-slate-600 mb-1.5">نام و نام خانوادگی *</label>
-            <input type="text" id="regFullName" required placeholder="مثلاً: ساسان امینی" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm outline-none focus:bg-white focus:border-leaf-500" />
+            <input type="text" id="regFullName" required placeholder="مثلاً: علی محمدی" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm outline-none focus:bg-white focus:border-leaf-500" />
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-600 mb-1.5">نام مدرسه (اختیاری)</label>
@@ -182,7 +183,8 @@
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-600 mb-1.5">شماره موبایل *</label>
-            <input type="tel" id="regPhone" required dir="ltr" placeholder="09123456789" class="w-full text-right rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm outline-none focus:bg-white focus:border-leaf-500" />
+            <input type="tel" id="regPhone" required dir="ltr" inputmode="numeric" maxlength="11" pattern="091[0-9]{0,8}" title="شماره موبایل باید با 091 شروع شود و حداکثر ۱۱ رقم باشد" oninput="sanitizePhoneInput(this)" oninvalid="this.setCustomValidity(this.value ? 'شماره موبایل باید با 091 شروع شود و حداکثر ۱۱ رقم باشد' : 'لطفاً شماره موبایل را وارد کنید')" placeholder="09123456789" class="w-full text-right rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm outline-none focus:bg-white focus:border-leaf-500" />
+            <p class="text-[11px] text-slate-400 mt-1">با 091 شروع شود و حداکثر ۱۱ رقم داشته باشد.</p>
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-600 mb-1.5">رمز عبور (حداقل ۶ کاراکتر) *</label>
@@ -791,7 +793,8 @@
                 </div>
                 <div>
                   <label class="block text-xs font-bold text-slate-600 mb-1">شماره موبایل / نام کاربری</label>
-                  <input type="text" id="settingPhone" dir="ltr" class="w-full text-right rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm outline-none focus:bg-white focus:border-brand-500" />
+                  <input type="tel" id="settingPhone" dir="ltr" inputmode="numeric" maxlength="11" pattern="091[0-9]{0,8}" title="شماره موبایل باید با 091 شروع شود و حداکثر ۱۱ رقم باشد" oninput="sanitizePhoneInput(this)" oninvalid="this.setCustomValidity('شماره موبایل باید با 091 شروع شود و حداکثر ۱۱ رقم باشد')" placeholder="09123456789" class="w-full text-right rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm outline-none focus:bg-white focus:border-brand-500" />
+                  <p class="text-[11px] text-slate-400 mt-1">با 091 شروع شود و حداکثر ۱۱ رقم داشته باشد.</p>
                 </div>
                 <div>
                   <label class="block text-xs font-bold text-slate-600 mb-1">آدرس دامنه اختصاصی برای لینک جلسات (اختیاری)</label>
@@ -1085,7 +1088,24 @@
 
     // ==================== ابزارهای هش رمز و نرمال‌سازی موبایل ====================
     function normalizePhone(raw) {
-      return toEn(String(raw || '')).replace(/[\s\-\(\)]/g, '').trim();
+      return toEn(String(raw || ''))
+        .replace(/[٠-٩]/g, d => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)))
+        .replace(/[\s\-\(\)]/g, '')
+        .trim();
+    }
+
+    function isValidMobilePhone(phone) {
+      return /^091\d{0,8}$/.test(String(phone || ''));
+    }
+
+    function sanitizePhoneInput(el) {
+      if (!el) return;
+      const digits = toEn(String(el.value || ''))
+        .replace(/[٠-٩]/g, d => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)))
+        .replace(/\D/g, '')
+        .slice(0, 11);
+      if (el.value !== digits) el.value = digits;
+      el.setCustomValidity('');
     }
 
     async function hashPassword(pw) {
@@ -1179,8 +1199,8 @@
       const password = document.getElementById('regPassword').value;
       const btn = document.getElementById('regSubmitBtn');
 
-      if (!phone || phone.length < 10) {
-        return showAuthAlert('لطفاً شماره موبایل معتبر وارد کنید (مثلاً 09123456789).');
+      if (!isValidMobilePhone(phone)) {
+        return showAuthAlert('شماره موبایل باید با 091 شروع شود و حداکثر ۱۱ رقم داشته باشد (مثلاً 09123456789).');
       }
       if (phone === ADMIN_PHONE) {
         return showAuthAlert('این شماره موبایل رزرو مدیریت سامانه است و امکان ثبت‌نام مجدد با آن وجود ندارد.');
@@ -1266,6 +1286,9 @@
       const password = document.getElementById('loginPassword').value;
       const btn = document.getElementById('loginSubmitBtn');
 
+      if (!isValidMobilePhone(phone)) {
+        return showAuthAlert('شماره موبایل باید با 091 شروع شود و حداکثر ۱۱ رقم داشته باشد (مثلاً 09123456789).');
+      }
       if (!isCloudEnabled || !db) {
         return showAuthAlert('اتصال به سرور Supabase برقرار نیست.');
       }
@@ -2591,7 +2614,7 @@
       return out;
     }
 
-    // تبدیل «نام خانوادگی و نام» سیدا به «نام و نام خانوادگی»
+    // تبدیل «نام خانوادگی و نام» سیدا به «نام و نام خانوادگی» (با پشتیبانی از فامیلی‌های چندبخشی)
     function swapSidaFamilyAndFirstName(rawName) {
       const clean = normalizePersianText(rawName)
         .replace(/[^\u0600-\u06FF\s]/g, ' ')
@@ -2601,26 +2624,116 @@
       if (parts.length < 2) return clean;
       if (parts.length === 2) return `${parts[1]} ${parts[0]}`;
 
-      const familyPrefixes = new Set([
-        'حاج', 'حاجی', 'آقا', 'آقای', 'میر', 'بنی', 'ابو', 'ابن', 'امیر',
-        'شاه', 'شیخ', 'ملا', 'کربلایی', 'مشهدی', 'خوش', 'نیک', 'پاک', 'قره', 'نور', 'عبد'
+      // پیشوندهایی که تقریباً همیشه بخشی از نام خانوادگی دوکلمه‌ای هستند (مثل: آل داود، ال داود، بنی اسدی، ابو علی)
+      const strictFamilyPrefixes = new Set([
+        'آل', 'ال', 'بنی', 'ابو', 'ابن', 'عبد', 'ذوال', 'ام'
       ]);
+      // پیشوندهایی که در ترکیب با کلمه غیر اسم‌کوچک، فامیلی دوکلمه‌ای می‌سازند
+      const optionalFamilyPrefixes = new Set([
+        'حاج', 'حاجی', 'حاجیه', 'آقا', 'آقای', 'میر', 'شاه', 'شیخ', 'ملا',
+        'کربلایی', 'مشهدی', 'خوش', 'نیک', 'پاک', 'قره', 'قرا', 'نور', 'پیر',
+        'ملک', 'تاج'
+      ]);
+      // پسوندهای مستقل نام خانوادگی دوکلمه‌ای
       const familySuffixes = new Set([
         'زاده', 'پور', 'نژاد', 'نیا', 'فر', 'مهر', 'بخش', 'منش', 'دوست',
-        'خواه', 'پناه', 'آباد', 'آبادی', 'لو', 'وند', 'تبار', 'نسب', 'مقدم',
-        'ثانی', 'کبیر', 'صغیر', 'اصل', 'فرد', 'مطلق', 'راد', 'پویا'
+        'خواه', 'پناه', 'آباد', 'آبادی', 'اباد', 'ابادی', 'لو', 'وند', 'تبار',
+        'نسب', 'مقدم', 'ثانی', 'کبیر', 'صغیر', 'اصل', 'فرد', 'مطلق', 'راد',
+        'پویا', 'باشی', 'چی', 'بیک', 'بیگ', 'زهی', 'خو', 'الله', 'اللهی',
+        'الاسلام', 'الدین', 'الملک', 'السادات', 'الزمان', 'العلما', 'آل', 'ال'
       ]);
-      const firstNameStarters = new Set([
-        'سید', 'سیده', 'محمد', 'فاطمه', 'زهرا', 'امیر', 'علی', 'مهدی', 'حسین', 'حسن', 'رضا'
+      // نام‌های خانوادگی رایج و منسوب به شهر/منطقه (برای تشخیص بخش دوم فامیلی‌های ترکیبی مثل «مهدییان نائینی»)
+      const knownSurnameTokens = new Set([
+        'نائینی', 'نایینی', 'ناینی', 'خوری', 'فرخی', 'جندقی', 'بیاضه‌ای', 'بیاضه',
+        'انارکی', 'اردستانی', 'مهرآبادی', 'مهرجانی', 'طبسی', 'چاهملکی',
+        'اصفهانی', 'تهرانی', 'یزدی', 'شیرازی', 'کاشانی', 'تبریزی', 'مشهدی',
+        'قمی', 'کرمانی', 'اهوازی', 'رشتی', 'لاری', 'گرگانی', 'زنجانی', 'همدانی',
+        'قزوینی', 'سمنانی', 'اراکی', 'بوشهری', 'بندری', 'خراسانی', 'مازندرانی',
+        'گیلانی', 'لرستانی', 'کردستانی', 'کرمانشاهی', 'خوزستانی', 'هرمزگانی',
+        'سیستانی', 'بلوچی', 'گلستانی', 'ایلامی', 'اردبیلی', 'بجنوردی', 'بیرجندی',
+        'زاهدانی', 'سبزواری', 'نیشابوری', 'شاهرودی', 'دامغانی', 'ملایری', 'بروجردی',
+        'دزفولی', 'آبادانی', 'کازرونی', 'فسایی', 'جهرمی', 'مرودشتی', 'رفسنجانی',
+        'سیرجانی', 'بمی', 'میبدی', 'اردکانی', 'بافقی', 'مهریزی', 'تفتی', 'ابرکوهی',
+        'گلپایگانی', 'خوانساری', 'خمینی', 'فلاورجانی', 'مبارکه‌ای', 'مهاجرانی',
+        'فراهانی', 'خلخالی', 'ساوجی', 'مراغه‌ای', 'ارومیه‌ای', 'دهقانی', 'یزدانی',
+        'حسینی', 'موسوی', 'رضوی', 'علوی', 'هاشمی', 'طباطبایی', 'طباطبائی',
+        'قریشی', 'امامی', 'مهدوی', 'کاظمی', 'باقری', 'جعفری', 'صادقی', 'محمدی',
+        'احمدی', 'کریمی', 'رحیمی', 'قاسمی', 'اکبری', 'اصغری', 'ابراهیمی', 'اسماعیلی',
+        'محمودی', 'یوسفی', 'عباسی', 'حیدری', 'شریفی', 'سعیدی', 'فرهادی', 'بهرامی',
+        'مرادی', 'نوری', 'رستمی', 'خلیلی', 'نجفی', 'امینی', 'عظیمی', 'طاهری',
+        'نادری', 'فیروزی', 'مقیمی', 'ایزدی', 'سلمانی', 'صالحی', 'ناصری', 'کمالی',
+        'جلالی', 'جمالی', 'رمضانی', 'شعبانی', 'فتاحی', 'سلیمانی', 'رحمانی', 'کیانی',
+        'غلامرضائی', 'غلامرضایی', 'رضائی', 'رضایی', 'موسائی', 'موسایی', 'آقائی',
+        'آقایی', 'صفائی', 'صفایی', 'وفائی', 'وفایی', 'عطائی', 'عطایی', 'بابایی',
+        'بابائی', 'ساداتی', 'معینی', 'زارعی', 'افشار', 'قاجار', 'صفوی', 'تاجیک',
+        'طهماسبی', 'توکلی', 'اسدی', 'مجیدی', 'امیری', 'مومنی', 'مؤمنی', 'سلطانی',
+        'روحانی', 'عرفانی', 'سبحانی', 'مهربانی', 'مهدییان', 'رضائیان', 'رضاییان',
+        'موسویان', 'حسینیان', 'محمدیان', 'احمدیان', 'علویان', 'کریمیان', 'قاسمیان',
+        'رحیمیان', 'کاظمیان', 'باقریان', 'جعفریان', 'صادقیان', 'سلیمانیان', 'غلامیان',
+        'هاشمیان', 'اکبریان', 'اصغریان', 'خلیلیان', 'نجفیان', 'ابراهیمیان', 'اسماعیلیان',
+        'یزدانیان', 'توکلیان', 'امینیان', 'عظیمیان', 'طاهریان', 'طالبیان', 'شریفیان',
+        'شعبانیان', 'تقیان', 'نقیان', 'نعمتیان', 'سعیدیان', 'فرهادیان', 'بهرامیان',
+        'محمودیان', 'مجیدیان', 'حیدریان', 'اسدیان', 'یوسفیان', 'جلالیان', 'جمالیان',
+        'کمالیان', 'ناصریان', 'داودی', 'داوودی'
+      ]);
+      // نام‌های کوچک رایج برای جلوگیری از جابه‌جایی اشتباه در اسم‌های چندبخشی
+      const knownFirstNames = new Set([
+        'سید', 'سیده', 'سادات', 'محمد', 'فاطمه', 'زهرا', 'زینب', 'امیر', 'علی',
+        'مهدی', 'حسین', 'حسن', 'رضا', 'احمد', 'ابراهیم', 'اسماعیل', 'جعفر', 'باقر',
+        'صادق', 'کاظم', 'عباس', 'اکبر', 'اصغر', 'حیدر', 'کریم', 'رحیم', 'قاسم',
+        'یوسف', 'محمود', 'مراد', 'سعید', 'فرهاد', 'بهرام', 'ناصر', 'کمال', 'جلال',
+        'جمال', 'صالح', 'امین', 'تقی', 'نقی', 'هادی', 'ولی', 'مریم', 'سارا', 'نازنین',
+        'هدی', 'هستی', 'یاسمین', 'دنیا', 'دلنیا', 'دیانا', 'ساحل', 'یکتا', 'نادیا',
+        'کوثر', 'باران', 'حلما', 'منا', 'مهدینا', 'مرضیه', 'نفیسه', 'آذین', 'آوین',
+        'مهدیس', 'حلیا', 'نرگس', 'رقیه', 'معصومه', 'ثنا', 'ستایش', 'نیایش', 'مهسا',
+        'نگین', 'هانیه', 'هلیا', 'درسا', 'آتنا', 'ملیکا', 'مبینا', 'آوا', 'هانا',
+        'النا', 'الناز', 'الینا', 'آیلین', 'آیسان', 'یسنا', 'حسنا', 'محیا', 'اسما',
+        'ثمین', 'مانی', 'هانی', 'دانی', 'کانی', 'کیان', 'شایان', 'رایان', 'آریان',
+        'پویان', 'ماهان', 'پارسا', 'سینا', 'آرش', 'آرتین', 'آرمان', 'پیمان', 'ایمان',
+        'سبحان', 'سروش', 'ایلیا', 'سامی', 'رامی', 'نیلوفر', 'نسترن', 'بهار', 'آرزو',
+        'پرستو', 'سپیده', 'سوگند', 'الهام', 'سمانه', 'دریا', 'نورا', 'حنا', 'دیبا',
+        'رستا', 'روشا', 'آروشا', 'نیکا', 'مهتاب', 'شیوا', 'شیدا', 'بیتا', 'آریا',
+        'تینا', 'لنا', 'رها', 'سلین', 'آنی', 'یاسی', 'پریسا', 'مهناز', 'گلناز', 'طناز',
+        'بهناز', 'فائزه', 'زهیه', 'طاهره', 'آسیه', 'خدیجه', 'صدیقه', 'عاطفه', 'محدثه',
+        'فریبا', 'زهرا', 'پروین', 'شیرین', 'نگار', 'تارا', 'رویا', 'ندا', 'حدیث',
+        'حدیثه', 'سحر', 'سما', 'بهاره', 'صفا', 'غزل', 'ترانه', 'عسل', 'ساجده', 'زهره'
       ]);
 
+      const isSurnameLikeToken = (tok) => {
+        if (!tok || knownFirstNames.has(tok)) return false;
+        if (familySuffixes.has(tok) || knownSurnameTokens.has(tok)) return true;
+        if (tok.length >= 4 && /(زاده|نژاد|آبادی|ابادی|آباد|اباد|تبار|دوست|خواه|پناه|مقدم|ئیان|اییان|ایان|آئی|ائی|ایی)$/.test(tok)) return true;
+        if (tok.length >= 5 && /(یان|ینی|انی|پور|وند|یی)$/.test(tok)) return true;
+        return false;
+      };
+
+      const isStrongFirstSurnamePart = (tok) => {
+        if (!tok || knownFirstNames.has(tok)) return false;
+        if (tok.length >= 5 && /(یان|ئیان|اییان|ایان|زاده|پور|نژاد|آبادی|ابادی|آباد|اباد|تبار|وند)$/.test(tok)) return true;
+        return false;
+      };
+
       let familyWordCount = 1;
+
       if (parts.length >= 3) {
-        if (familySuffixes.has(parts[1])) {
+        if (strictFamilyPrefixes.has(parts[0])) {
           familyWordCount = 2;
-        } else if (familyPrefixes.has(parts[0]) && !firstNameStarters.has(parts[1])) {
+        } else if (familySuffixes.has(parts[1])) {
+          familyWordCount = 2;
+        } else if (optionalFamilyPrefixes.has(parts[0]) && !knownFirstNames.has(parts[1])) {
+          familyWordCount = 2;
+        } else if ((parts[0] === 'سید' || parts[0] === 'سیده' || parts[0] === 'سادات') && isSurnameLikeToken(parts[1])) {
+          familyWordCount = 2;
+        } else if (isSurnameLikeToken(parts[1])) {
+          familyWordCount = 2;
+        } else if (parts.length >= 4 && isStrongFirstSurnamePart(parts[0]) && !knownFirstNames.has(parts[1]) && parts[1].endsWith('ی')) {
           familyWordCount = 2;
         }
+      }
+
+      // پشتیبانی از نام خانوادگی سه‌بخشی در صورت وجود (مثل: آل داود نائینی زهرا)
+      if (familyWordCount === 2 && parts.length >= 4 && isSurnameLikeToken(parts[2])) {
+        familyWordCount = 3;
       }
 
       const family = parts.slice(0, familyWordCount).join(' ');
@@ -2718,13 +2831,14 @@
           const fsPt = Math.abs(fontSize * scaleX);
 
           let ch = '';
-          if (activeSpan) {
+          if (activeSpan && activeSpan.actualText) {
             if (!activeSpan.used) {
               ch = activeSpan.actualText;
               activeSpan.used = true;
             }
           } else {
             ch = typeof g.unicode === 'string' ? g.unicode : '';
+            if (!ch && g.isSpace) ch = ' ';
           }
 
           if (ch) {
@@ -2805,12 +2919,22 @@
             break;
           case OPS.beginMarkedContentProps: {
             const props = args && args[1];
-            const act = props && typeof props === 'object'
+            let rawAct = props && typeof props === 'object'
               ? (typeof props.ActualText === 'string'
                   ? props.ActualText
                   : (typeof props.actualText === 'string' ? props.actualText : null))
               : null;
-            mcStack.push({ actualText: act, used: false });
+            if (rawAct && rawAct.length >= 4 && rawAct.charCodeAt(0) === 0xFE && rawAct.charCodeAt(1) === 0xFF) {
+              let decoded16 = '';
+              for (let k = 2; k + 1 < rawAct.length; k += 2) {
+                decoded16 += String.fromCharCode((rawAct.charCodeAt(k) << 8) | rawAct.charCodeAt(k + 1));
+              }
+              rawAct = decoded16;
+            }
+            if (rawAct && /[\u0000-\u0008\u000E-\u001F\uFFFD]/.test(rawAct)) {
+              rawAct = null;
+            }
+            mcStack.push({ actualText: rawAct, used: false });
             break;
           }
           case OPS.endMarkedContent:
@@ -3767,7 +3891,11 @@
     async function handleSaveProfile(e) {
       e.preventDefault();
       appState.settings.teacherName = document.getElementById('settingTeacherName').value.trim();
-      appState.settings.phone = document.getElementById('settingPhone').value.trim();
+      const cleanSettingPhone = normalizePhone(document.getElementById('settingPhone').value);
+      if (cleanSettingPhone && !isValidMobilePhone(cleanSettingPhone)) {
+        return showToast('شماره موبایل باید با 091 شروع شود و حداکثر ۱۱ رقم داشته باشد.', 'error');
+      }
+      appState.settings.phone = cleanSettingPhone;
       appState.settings.baseUrl = document.getElementById('settingBaseUrl').value.trim();
       if (currentUser) {
         currentUser.fullName = appState.settings.teacherName;
@@ -3872,7 +4000,7 @@
 
     // ==================== اتصال توابع به window برای onclick ====================
     Object.assign(window, {
-      switchAuthTab, handleLogin, handleRegister, manualRefreshLiveSession,
+      switchAuthTab, handleLogin, handleRegister, sanitizePhoneInput, manualRefreshLiveSession,
       toggleSidebar, toggleQuickGuide, switchView, switchDashboardTab, switchClassTab, switchSupportTab,
       updateSessionTimePreview, handleCreateSession, copySessionShareText, copySessionLinkOnly,
       resetSessionFilters, renderSessionsList, quickFilterSessions, openRangeReportModal, exportFilteredCSV, deleteSession,
