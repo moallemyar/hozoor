@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>سامانه حضور و غیاب آنلاین معجزه کاربرگ</title>
+  <title>سامانه حضور و غیاب آنلاین معلم یار</title>
+  <link id="siteFavicon" rel="icon" type="image/jpeg" href="" />
 
   <!-- فونت فارسی Vazirmatn -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -97,14 +98,12 @@
         <button onclick="exitStudentPreview()" class="px-3 py-1 rounded-xl bg-brand-500 hover:bg-brand-600 text-white transition">بازگشت به پنل دبیر</button>
       </div>
 
-      <!-- هدر برند معجزه کاربرگ -->
+      <!-- هدر برند معلم یار -->
       <div class="text-center space-y-1.5 pt-2">
-        <div class="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-br from-brand-500 via-brand-600 to-leaf-500 flex items-center justify-center text-white shadow-lg shadow-brand-500/25">
-          <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
-          </svg>
+        <div class="w-16 h-16 mx-auto rounded-full overflow-hidden ring-2 ring-brand-400/70 shadow-lg shadow-brand-500/25 bg-[#071a33]">
+          <img alt="لوگوی معلم یار" class="site-brand-logo w-full h-full object-cover" />
         </div>
-        <h1 class="text-lg font-black text-brand-600">معجزه کاربرگ</h1>
+        <h1 class="text-lg font-black text-brand-600">معلم یار</h1>
         <p class="text-xs font-bold text-leaf-700">سامانه ثبت حضور آنلاین دانش‌آموزان</p>
       </div>
 
@@ -114,22 +113,30 @@
       </div>
 
       <p class="text-center text-[11px] text-slate-400 font-medium">
-        ✨ سامانه حضور و غیاب آنلاین معجزه کاربرگ
+        ✨ سامانه حضور و غیاب آنلاین معلم یار
       </p>
     </div>
   </div>
 
   <!-- ==================== ۱.۵. صفحه ورود و ثبت‌نام دبیران ==================== -->
-  <div id="authPage" class="hidden min-h-screen flex flex-col items-center justify-center py-8 px-4 bg-gradient-to-br from-brand-50 via-slate-50 to-leaf-50">
+  <div id="authPage" class="hidden relative min-h-screen flex flex-col items-center justify-center py-8 px-4 bg-gradient-to-br from-brand-50 via-slate-50 to-leaf-50">
+    <!-- لوگوی ثابت گوشه بالا-راست سایت -->
+    <div class="hidden sm:flex items-center gap-2.5 fixed top-4 right-4 z-30 bg-white/90 backdrop-blur-md border border-brand-200/80 rounded-2xl px-3 py-2 shadow-md">
+      <div class="w-10 h-10 rounded-full overflow-hidden ring-2 ring-brand-300 bg-[#071a33] shrink-0">
+        <img alt="لوگوی معلم یار" class="site-brand-logo w-full h-full object-cover" />
+      </div>
+      <div class="leading-tight">
+        <p class="text-xs font-black text-brand-600">معلم یار</p>
+        <p class="text-[10px] font-bold text-leaf-700">حضور و غیاب آنلاین</p>
+      </div>
+    </div>
     <div class="w-full max-w-md space-y-5 animate-fade">
       <!-- هدر برند -->
       <div class="text-center space-y-2">
-        <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-brand-500 via-brand-600 to-leaf-500 flex items-center justify-center text-white shadow-lg shadow-brand-500/30">
-          <svg class="w-9 h-9" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
-          </svg>
+        <div class="w-20 h-20 mx-auto rounded-full overflow-hidden ring-4 ring-brand-200 shadow-lg shadow-brand-500/30 bg-[#071a33]">
+          <img alt="لوگوی معلم یار" class="site-brand-logo w-full h-full object-cover" />
         </div>
-        <h1 class="text-2xl font-black text-brand-600">معجزه کاربرگ</h1>
+        <h1 class="text-2xl font-black text-brand-600">معلم یار</h1>
         <p class="text-xs font-bold text-leaf-700">سامانه حضور و غیاب آنلاین و هوشمند دبیران</p>
       </div>
 
@@ -218,16 +225,14 @@
     <!-- سایدبار ثابت راست -->
     <aside id="sidebar" class="fixed lg:sticky top-0 right-0 z-50 h-screen w-72 bg-white border-l border-slate-200/80 shadow-sm flex flex-col justify-between transition-transform duration-300 translate-x-full lg:translate-x-0">
       <div class="p-5 overflow-y-auto flex-1">
-        <!-- برند معجزه کاربرگ -->
+        <!-- برند معلم یار -->
         <div class="flex items-center justify-between mb-6">
           <div class="flex items-center gap-3">
-            <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-brand-500 via-brand-600 to-leaf-500 flex items-center justify-center text-white shadow-md shadow-brand-500/30">
-              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
-              </svg>
+            <div class="w-12 h-12 rounded-full overflow-hidden ring-2 ring-brand-300 shadow-md shadow-brand-500/25 shrink-0 bg-[#071a33]">
+              <img alt="لوگوی معلم یار" class="site-brand-logo w-full h-full object-cover" />
             </div>
             <div>
-              <h1 class="text-base font-black text-brand-600 leading-tight">معجزه کاربرگ</h1>
+              <h1 class="text-base font-black text-brand-600 leading-tight">معلم یار</h1>
               <p class="text-[11px] text-leaf-600 font-bold">حضور و غیاب هوشمند</p>
             </div>
           </div>
@@ -306,7 +311,7 @@
           <span>خروج از حساب</span>
         </button>
         <p class="text-[11px] text-center text-slate-400 pt-1 font-medium">
-          طراحی و توسعه: معجزه کاربرگ
+          طراحی و توسعه: معلم یار
         </p>
       </div>
     </aside>
@@ -319,7 +324,10 @@
           <button onclick="toggleSidebar(true)" class="lg:hidden p-2 rounded-xl bg-brand-50 text-brand-600 hover:bg-brand-100">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
           </button>
-          <h2 class="text-base sm:text-lg font-black text-brand-600">سامانه حضور و غیاب آنلاین معجزه کاربرگ</h2>
+          <div class="w-10 h-10 rounded-full overflow-hidden ring-2 ring-brand-200 shadow-sm shrink-0 bg-[#071a33]">
+            <img alt="لوگوی معلم یار" class="site-brand-logo w-full h-full object-cover" />
+          </div>
+          <h2 class="text-base sm:text-lg font-black text-brand-600">سامانه حضور و غیاب آنلاین معلم یار</h2>
         </div>
 
         <div class="flex items-center gap-2 sm:gap-3">
@@ -394,7 +402,7 @@
             <div class="px-5 py-3.5 bg-gradient-to-l from-brand-50 to-leaf-50/40 flex items-center justify-between gap-3">
               <h3 class="text-sm font-extrabold text-brand-700 flex items-center gap-2">
                 <span class="w-7 h-7 rounded-lg bg-brand-500 text-white flex items-center justify-center text-xs">⚡</span>
-                راهنمای سریع و PDF آموزش دبیران معجزه کاربرگ
+                راهنمای سریع و PDF آموزش دبیران معلم یار
               </h3>
               <button onclick="toggleQuickGuide()" id="quickGuideToggleBtn" class="px-3 py-1.5 rounded-lg bg-white border border-brand-200 text-brand-700 text-xs font-bold hover:bg-brand-50 transition">مشاهده</button>
             </div>
@@ -445,7 +453,7 @@
             </h3>
 
             <div id="noClassAlert" class="hidden bg-brand-50 border border-brand-200 text-brand-800 rounded-2xl p-5 text-sm text-center">
-              هنوز کلاسی در معجزه کاربرگ ثبت نکرده‌اید. ابتدا از بخش
+              هنوز کلاسی در معلم یار ثبت نکرده‌اید. ابتدا از بخش
               <button onclick="switchView('classes')" class="font-black underline text-brand-600 hover:text-brand-700 mx-1">مدیریت کلاس‌ها</button>
               اولین کلاس خود را ایجاد کنید.
             </div>
@@ -611,16 +619,16 @@
         <!-- ==================== بخش ۳: خرید اشتراک و تمدید ==================== -->
         <section id="view-subscription" class="hidden space-y-6 animate-fade">
           <div class="bg-leaf-50 border border-leaf-200 border-r-4 border-r-leaf-500 rounded-2xl p-4 flex items-center justify-between flex-wrap gap-2">
-            <p id="subBannerText" class="text-sm font-extrabold text-leaf-800">✓ اشتراک آزمایشی شما فعال است — ۷ روز تست رایگان برای بررسی کامل امکانات معجزه کاربرگ.</p>
+            <p id="subBannerText" class="text-sm font-extrabold text-leaf-800">✓ اشتراک آزمایشی شما فعال است — ۷ روز تست رایگان برای بررسی کامل امکانات معلم یار.</p>
             <span class="px-3 py-1 rounded-full bg-leaf-600 text-white text-xs font-bold">فعال</span>
           </div>
 
           <div class="grid grid-cols-1 gap-6">
             <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100 border-t-4 border-t-brand-500 space-y-4">
               <span class="inline-block px-3 py-1 rounded-full bg-brand-50 text-brand-700 text-xs font-bold">معرفی و مزیت‌ها</span>
-              <h3 class="text-lg font-black text-slate-800">چرا معجزه کاربرگ از فرم‌سازهای معمولی بهتر است؟</h3>
+              <h3 class="text-lg font-black text-slate-800">چرا معلم یار از فرم‌سازهای معمولی بهتر است؟</h3>
               <p class="text-xs sm:text-sm text-slate-600 leading-relaxed bg-slate-50 p-4 rounded-2xl border border-dashed border-slate-200">
-                در فرم‌سازهای ساده فقط لیست حاضرین ثبت می‌شود و دبیر باید تک‌تک اسامی را با دفتر کلاس چک کند تا غایبین را بیابد؛ اما در <strong>معجزه کاربرگ</strong> فقط یک‌بار لیست کلاس را از سیدا یا اکسل وارد می‌کنید و سیستم در هر جلسه به‌صورت خودکار <strong>حاضرین، غایبین و تأخیری‌ها</strong> را تفکیک می‌کند.
+                در فرم‌سازهای ساده فقط لیست حاضرین ثبت می‌شود و دبیر باید تک‌تک اسامی را با دفتر کلاس چک کند تا غایبین را بیابد؛ اما در <strong>معلم یار</strong> فقط یک‌بار لیست کلاس را از سیدا یا اکسل وارد می‌کنید و سیستم در هر جلسه به‌صورت خودکار <strong>حاضرین، غایبین و تأخیری‌ها</strong> را تفکیک می‌کند.
               </p>
               <ul class="space-y-2.5 text-sm text-slate-700 font-medium">
                 <li class="flex items-center gap-2"><span class="text-leaf-600 font-black">✓</span> تعریف نامحدود مدرسه، کلاس، گروه و لیست اعضا</li>
@@ -647,7 +655,7 @@
               <div>
                 <div class="p-5 bg-gradient-to-l from-brand-500 to-brand-600 text-white">
                   <h3 class="text-base font-black">راهنمای ویژه دبیران و اساتید</h3>
-                  <p class="text-xs text-brand-100 mt-0.5">آموزش گام‌به‌گام سیدا و کار با بخش‌های معجزه کاربرگ</p>
+                  <p class="text-xs text-brand-100 mt-0.5">آموزش گام‌به‌گام سیدا و کار با بخش‌های معلم یار</p>
                 </div>
                 <div class="p-5 space-y-3">
                   <div onclick="openGuideDetailModal(1)" class="cursor-pointer p-3.5 rounded-xl border border-slate-200 hover:border-brand-300 hover:bg-brand-50/40 flex items-center justify-between transition">
@@ -737,7 +745,7 @@
         <!-- ==================== بخش ۵: دیدگاه‌ها و پیشنهادها ==================== -->
         <section id="view-feedback" class="hidden space-y-6 animate-fade">
           <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100 border-t-4 border-t-brand-500 space-y-4">
-            <h3 class="text-base font-extrabold text-slate-800">★ ثبت دیدگاه و پیشنهاد درباره سامانه معجزه کاربرگ</h3>
+            <h3 class="text-base font-extrabold text-slate-800">★ ثبت دیدگاه و پیشنهاد درباره سامانه معلم یار</h3>
             <form onsubmit="handleAddFeedback(event)" class="space-y-4">
               <div>
                 <label class="block text-xs font-bold text-slate-600 mb-2">میزان رضایت شما از سامانه:</label>
@@ -787,7 +795,7 @@
                 </div>
                 <div>
                   <label class="block text-xs font-bold text-slate-600 mb-1">آدرس دامنه اختصاصی برای لینک جلسات (اختیاری)</label>
-                  <input type="url" id="settingBaseUrl" dir="ltr" placeholder="مثلاً: https://mojezekarbarg.ir/hozoor" class="w-full text-left rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs outline-none focus:bg-white focus:border-brand-500" />
+                  <input type="url" id="settingBaseUrl" dir="ltr" placeholder="مثلاً: https://moalemyar.ir/hozoor" class="w-full text-left rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs outline-none focus:bg-white focus:border-brand-500" />
                   <p class="text-[11px] text-slate-400 mt-1">اگر خالی باشد، آدرس فعلی صفحه به صورت خودکار برای ساخت لینک ?t=TOKEN استفاده می‌شود.</p>
                 </div>
                 <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-l from-brand-500 to-brand-600 text-white text-sm font-bold shadow-sm hover:opacity-95 transition">ذخیره مشخصات</button>
@@ -894,7 +902,7 @@
       <div class="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between">
         <div>
           <h3 id="studentsModalTitle" class="text-base font-extrabold text-slate-800">مدیریت اسامی دانش‌آموزان</h3>
-          <p class="text-xs text-slate-500 mt-0.5">حذف خودکار تکراری‌ها و مرتب‌سازی الفبایی فارسی</p>
+          <p class="text-xs text-slate-500 mt-0.5">استخراج خودکار اسامی از فایل سیدا به ترتیب ردیف (نام و نام خانوادگی)</p>
         </div>
         <button onclick="closeStudentsModal()" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100">✕</button>
       </div>
@@ -903,7 +911,7 @@
         <div class="bg-brand-50/70 border border-dashed border-brand-300 rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-3">
           <div class="text-xs text-slate-700">
             <p class="font-bold text-brand-700 mb-1">آپلود فایل اکسل (XLSX/CSV) یا PDF لیست بی‌نمره سیدا</p>
-            <p>اسامی به‌صورت خودکار استخراج و مرتب‌سازی می‌شوند.</p>
+            <p>در فایل PDF سیدا، اسامی از ردیف ۱ به ترتیب استخراج و به‌صورت «نام و نام خانوادگی» به لیست اضافه می‌شوند.</p>
           </div>
           <label class="cursor-pointer shrink-0 px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold transition">
             <span>انتخاب فایل اکسل / PDF / متنی</span>
@@ -995,10 +1003,22 @@
   <script type="module">
     import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
-    // ============== تنظیمات Supabase ==============
+    // ============== تنظیمات Supabase، ایتا مدیر و لوگو ==============
     const SUPABASE_URL = 'https://ojvalmutiaervhpenhpg.supabase.co';
     const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9qdmFsbXV0aWFlcnZocGVuaHBnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc1MzI2MTcsImV4cCI6MjExMzEwODYxN30.ROze3zXCykZpKrSccwxPONxX5jHnb_2E-B6TDSk3Ofg';
-    // ===============================================
+    const ADMIN_EITAA_ID = 'moalemyar_iran';
+    const ADMIN_EITAA_URL = `https://eitaa.com/${ADMIN_EITAA_ID}`;
+    const SITE_LOGO_SRC = 'data:image/jpeg;base64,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';
+
+    function applySiteLogos() {
+      document.querySelectorAll('.site-brand-logo').forEach(img => {
+        img.src = SITE_LOGO_SRC;
+      });
+      const fav = document.getElementById('siteFavicon');
+      if (fav) fav.href = SITE_LOGO_SRC;
+    }
+    applySiteLogos();
+    // ===============================================================
 
     if (window.pdfjsLib) {
       pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
@@ -1020,7 +1040,7 @@
         await db.from('mojeze_users').upsert({
           phone: ADMIN_PHONE,
           full_name: 'مدیر سامانه',
-          school_name: 'مدیریت کل معجزه کاربرگ',
+          school_name: 'مدیریت کل معلم یار',
           password_hash: adminHash,
           created_at: 1700000000000,
         }, { onConflict: 'phone' });
@@ -1111,11 +1131,34 @@
     }
 
     // ==================== پنل ورود و ثبت‌نام ====================
-    function showAuthAlert(msg, type = 'error') {
+    function showAuthAlert(msg, type = 'error', showEitaaLink = false) {
       const box = document.getElementById('authAlert');
-      box.textContent = msg;
+      box.innerHTML = '';
+
+      const p = document.createElement('p');
+      p.className = 'leading-relaxed';
+      p.textContent = msg;
+      box.appendChild(p);
+
+      if (showEitaaLink) {
+        const linkWrap = document.createElement('div');
+        linkWrap.className = 'mt-3 pt-2.5 border-t border-slate-200/80 flex flex-col gap-2';
+        linkWrap.innerHTML = `
+          <a href="${ADMIN_EITAA_URL}" target="_blank" rel="noopener noreferrer"
+             class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-extrabold shadow-sm transition">
+            <span>💬 پیام به مدیر در ایتا (@${ADMIN_EITAA_ID})</span>
+          </a>
+          <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] font-bold">
+            <a href="${ADMIN_EITAA_URL}" target="_blank" rel="noopener noreferrer" dir="ltr"
+               class="underline hover:opacity-80 break-all">${ADMIN_EITAA_URL}</a>
+            <a href="tel:${ADMIN_PHONE}" dir="ltr" class="underline hover:opacity-80">📞 ${ADMIN_PHONE}</a>
+          </div>
+        `;
+        box.appendChild(linkWrap);
+      }
+
       box.className = type === 'success'
-        ? 'rounded-xl px-4 py-3 text-xs font-bold bg-leaf-50 text-leaf-700 border border-leaf-200'
+        ? 'rounded-xl px-4 py-3 text-xs font-bold bg-leaf-50 text-leaf-800 border border-leaf-300'
         : 'rounded-xl px-4 py-3 text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200';
       box.classList.remove('hidden');
     }
@@ -1210,8 +1253,12 @@
         document.getElementById('registerForm').reset();
         switchAuthTab('login');
         document.getElementById('loginPhone').value = phone;
-        showAuthAlert('ثبت‌نام شما با موفقیت انجام شد. برای فعالسازی حساب خود با مدیر سایت (09133236434) تماس بگیرید.', 'error');
-        showToast('برای فعالسازی حساب با مدیر سایت تماس بگیرید.', 'warning');
+        showAuthAlert(
+          'ثبت‌نام شما با موفقیت انجام شد. برای فعال‌سازی حساب کاربری خود، روی لینک زیر کلیک کنید و در ایتا به مدیر پیام دهید:',
+          'success',
+          true
+        );
+        showToast('ثبت‌نام انجام شد! لینک ارتباط با مدیر در ایتا نمایش داده شد.', 'success');
       } finally {
         btn.disabled = false;
         btn.textContent = 'ثبت‌نام و ورود به سامانه';
@@ -1277,13 +1324,21 @@
           } catch (e) {}
 
           if (!isApproved) {
-            showAuthAlert('حساب شما هنوز توسط مدیر تایید نشده است. برای فعالسازی با مدیر سایت (09133236434) تماس بگیرید.');
+            showAuthAlert(
+              'حساب شما هنوز توسط مدیر تأیید نشده است. برای فعال‌سازی حساب، از طریق لینک زیر در ایتا با مدیر در ارتباط باشید:',
+              'error',
+              true
+            );
             return;
           }
           document.getElementById('authAlert').classList.add('hidden');
 
           if (accessExpiresAt && Date.now() > accessExpiresAt) {
-            showAuthAlert('مدت زمان مجاز استفاده از حساب شما به پایان رسیده است. برای تمدید با مدیر سایت (09133236434) تماس بگیرید.');
+            showAuthAlert(
+              'مدت زمان مجاز استفاده از حساب شما به پایان رسیده است. برای تمدید، از طریق لینک زیر در ایتا با مدیر در ارتباط باشید:',
+              'error',
+              true
+            );
             return;
           }
         }
@@ -1813,7 +1868,7 @@
         `مهلت با تأخیر: تا ساعت ${toFa(lateEnd)}\n` +
         `🔗 لینک ثبت حضور:\n${url}\n` +
         `💡 در صورت کندی یا اختلال در شاد، لینک بالا را کپی کرده و در مرورگر کروم (Chrome) باز کنید.\n` +
-        `✨ سامانه حضور و غیاب آنلاین معجزه کاربرگ`;
+        `✨ سامانه حضور و غیاب آنلاین معلم یار`;
     }
 
     function copySessionShareText(id) {
@@ -1963,7 +2018,7 @@
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = `اکسل-تفکیکی-معجزه-کاربرگ-${getTodayJalali().replace(/\//g, '-')}.csv`;
+      a.download = `اکسل-تفکیکی-معلم-یار-${getTodayJalali().replace(/\//g, '-')}.csv`;
       a.click();
       showToast('فایل اکسل تفکیکی (CSV فارسی) دانلود شد.', 'success');
     }
@@ -2118,7 +2173,7 @@
         if (r.status === 'absent') abs.push(st.name);
         if (r.status === 'late') lat.push(`${st.name} (${toFa(r.time || '-')})`);
       });
-      let txt = `📋 گزارش حضور و غیاب معجزه کاربرگ\n🏫 ${cls.school} — کلاس ${cls.name}\n📅 تاریخ: ${toFa(s.date)} | 📚 ${s.title}\n\n`;
+      let txt = `📋 گزارش حضور و غیاب معلم یار\n🏫 ${cls.school} — کلاس ${cls.name}\n📅 تاریخ: ${toFa(s.date)} | 📚 ${s.title}\n\n`;
       txt += `❌ غایبین (${toFa(abs.length)} نفر):\n${abs.length ? abs.map((n, i) => `${toFa(i + 1)}. ${n}`).join('\n') : 'بدون غایب ✅'}\n`;
       if (lat.length) txt += `\n⏳ تأخیری‌ها (${toFa(lat.length)} نفر):\n${lat.map((n, i) => `${toFa(i + 1)}. ${n}`).join('\n')}`;
       copyText(txt, 'لیست غایبین و تأخیری‌ها برای دفتر مدرسه کپی شد!');
@@ -2476,23 +2531,354 @@
     }
     function closeStudentsModal() { document.getElementById('studentsModal').classList.add('hidden'); editingClassId = null; }
 
-    function addNamesToDraft(arr) {
-      const cleaned = arr.map(n => String(n || '').replace(/[\d۰-۹\.\-\)\(]+/g, ' ').replace(/\s+/g, ' ').trim()).filter(n => n.length >= 3);
+    // ==================== دیکودر تخصصی PDF سیدا (فونت W_yekan) و اکسل ====================
+    const SIDA_WYEKAN_MAP = {
+      0xFE00: 'ا', 0xFE01: 'آ', 0xFE02: 'أ', 0xFE03: 'ؤ', 0xFE04: 'إ',
+      0xFE05: 'ئ', 0xFE06: 'ئ', 0xFE07: 'ئ', 0xFE08: 'ه',
+      0xFE09: 'ب', 0xFE0A: 'ب', 0xFE0B: 'ب',
+      0xFE0C: 'پ', 0xFE0D: 'پ', 0xFE0E: 'پ',
+      0xFE0F: 'ت', 0xFE10: 'ت', 0xFE11: 'ت',
+      0xFE12: 'ث', 0xFE13: 'ث', 0xFE14: 'ث',
+      0xFE15: 'ج', 0xFE16: 'ج', 0xFE17: 'ج',
+      0xFE18: 'چ', 0xFE19: 'چ', 0xFE1A: 'چ',
+      0xFE1B: 'ح', 0xFE1C: 'ح', 0xFE1D: 'ح',
+      0xFE1E: 'خ', 0xFE1F: 'خ', 0xFE20: 'خ',
+      0xFE21: 'د', 0xFE22: 'ذ', 0xFE23: 'ر', 0xFE24: 'ز', 0xFE25: 'ژ',
+      0xFE26: 'س', 0xFE27: 'س', 0xFE28: 'س',
+      0xFE29: 'ش', 0xFE2A: 'ش', 0xFE2B: 'ش',
+      0xFE2C: 'ص', 0xFE2D: 'ص', 0xFE2E: 'ص', 0xFE2F: 'ص',
+      0xFE30: 'ض', 0xFE31: 'ض', 0xFE32: 'ض',
+      0xFE33: 'ط', 0xFE34: 'ط', 0xFE35: 'ط',
+      0xFE36: 'ظ', 0xFE37: 'ظ', 0xFE38: 'ظ',
+      0xFE39: 'ع', 0xFE3A: 'ع', 0xFE3B: 'ع',
+      0xFE3C: 'غ', 0xFE3D: 'غ', 0xFE3E: 'غ',
+      0xFE3F: 'ف', 0xFE40: 'ف', 0xFE41: 'ف',
+      0xFE45: 'ق', 0xFE46: 'ق', 0xFE47: 'ق', 0xFE48: 'ق',
+      0xFE49: 'ک', 0xFE4A: 'ک', 0xFE4B: 'ک',
+      0xFE4C: 'گ', 0xFE4D: 'گ', 0xFE4E: 'گ',
+      0xFE4F: 'ل', 0xFE50: 'لا', 0xFE51: 'لا', 0xFE52: 'لآ', 0xFE53: 'لآ',
+      0xFE5A: 'ل', 0xFE5B: 'ل',
+      0xFE5C: 'م', 0xFE5D: 'م', 0xFE5E: 'م',
+      0xFE5F: 'ن', 0xFE60: 'ن', 0xFE61: 'ن',
+      0xFE62: 'و', 0xFE63: 'ه', 0xFE64: 'ه', 0xFE65: 'ه', 0xFE66: 'ه',
+      0xFE67: 'ه', 0xFE68: 'ه',
+      0xFE69: 'ی', 0xFE6A: 'ی', 0xFE6B: 'ی', 0xFE6C: 'ی',
+      0xFE6D: 'ئ', 0xFE6E: 'ئ', 0xFE6F: 'ئ',
+    };
+
+    function normalizePersianText(str) {
+      return String(str || '')
+        .replace(/ي/g, 'ی')
+        .replace(/ك/g, 'ک')
+        .replace(/[٠-٩]/g, d => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)))
+        .replace(/[۰-۹]/g, d => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)))
+        .replace(/\u200c/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function decodeSidaChunk(rawStr, isVisualPage) {
+      const s = String(rawStr || '');
+      const hasPersian = /[\u0600-\u06FF\uFB50-\uFEFF]/.test(s);
+      const chars = Array.from(s);
+      const ordered = (isVisualPage && hasPersian && chars.length > 1) ? chars.reverse() : chars;
+      let out = '';
+      for (const ch of ordered) {
+        const code = ch.charCodeAt(0);
+        if (SIDA_WYEKAN_MAP[code]) {
+          out += SIDA_WYEKAN_MAP[code];
+        } else if (code >= 0xFB50 && code <= 0xFEFF) {
+          out += ch.normalize('NFKC');
+        } else {
+          out += ch;
+        }
+      }
+      return out;
+    }
+
+    // تبدیل «نام خانوادگی و نام» سیدا به «نام و نام خانوادگی»
+    function swapSidaFamilyAndFirstName(rawName) {
+      const clean = normalizePersianText(rawName)
+        .replace(/[^\u0600-\u06FF\s]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+      const parts = clean.split(' ').filter(Boolean);
+      if (parts.length < 2) return clean;
+      if (parts.length === 2) return `${parts[1]} ${parts[0]}`;
+
+      const familyPrefixes = new Set([
+        'حاج', 'حاجی', 'آقا', 'آقای', 'میر', 'بنی', 'ابو', 'ابن', 'امیر',
+        'شاه', 'شیخ', 'ملا', 'کربلایی', 'مشهدی', 'خوش', 'نیک', 'پاک', 'قره', 'نور', 'عبد'
+      ]);
+      const familySuffixes = new Set([
+        'زاده', 'پور', 'نژاد', 'نیا', 'فر', 'مهر', 'بخش', 'منش', 'دوست',
+        'خواه', 'پناه', 'آباد', 'آبادی', 'لو', 'وند', 'تبار', 'نسب', 'مقدم',
+        'ثانی', 'کبیر', 'صغیر', 'اصل', 'فرد', 'مطلق', 'راد', 'پویا'
+      ]);
+      const firstNameStarters = new Set([
+        'سید', 'سیده', 'محمد', 'فاطمه', 'زهرا', 'امیر', 'علی', 'مهدی', 'حسین', 'حسن', 'رضا'
+      ]);
+
+      let familyWordCount = 1;
+      if (parts.length >= 3) {
+        if (familySuffixes.has(parts[1])) {
+          familyWordCount = 2;
+        } else if (familyPrefixes.has(parts[0]) && !firstNameStarters.has(parts[1])) {
+          familyWordCount = 2;
+        }
+      }
+
+      const family = parts.slice(0, familyWordCount).join(' ');
+      const first = parts.slice(familyWordCount).join(' ');
+      return `${first} ${family}`.trim();
+    }
+
+    function joinRtlItems(items, isVisualPage) {
+      if (!items || !items.length) return '';
+      // مرتب‌سازی از راست به چپ (x نزولی) و در x برابر، ترتیب نزولی استریم برای حفظ حروف هم‌مختصات مثل «سلمان»
+      const sorted = [...items].sort((a, b) => {
+        const dx = Math.round(b.x * 100) - Math.round(a.x * 100);
+        if (dx !== 0) return dx;
+        return (b.idx || 0) - (a.idx || 0);
+      });
+
+      let result = '';
+      let prevLeftEdge = null;
+
+      for (const it of sorted) {
+        const raw = it.str || '';
+        if (raw.trim() === '') {
+          if (result && !result.endsWith(' ')) result += ' ';
+          prevLeftEdge = it.x;
+          continue;
+        }
+
+        const decoded = decodeSidaChunk(raw, isVisualPage);
+        if (!decoded) continue;
+
+        const rightEdge = it.x + (it.w || 0);
+        if (prevLeftEdge !== null && (it.w || 0) > 0) {
+          const gap = prevLeftEdge - rightEdge;
+          const spaceThreshold = Math.max(2.5, (it.fs || 10) * 0.25);
+          if (gap > spaceThreshold && result && !result.endsWith(' ') && !decoded.startsWith(' ')) {
+            result += ' ';
+          }
+        }
+        result += decoded;
+        prevLeftEdge = it.x;
+      }
+
+      return normalizePersianText(result);
+    }
+
+    async function extractStudentsFromSidaPdf(arrayBuffer) {
+      const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+      const numberedEntries = [];
+      let lastNameMinX = null;
+      let lastNameMaxX = null;
+      let lastRowColMinX = null;
+      let lastRowColMaxX = null;
+
+      for (let p = 1; p <= pdf.numPages; p++) {
+        const page = await pdf.getPage(p);
+        const tc = await page.getTextContent();
+
+        const pageItems = [];
+        let streamIdx = 0;
+        for (const it of tc.items) {
+          if (typeof it.str !== 'string' || it.str.length === 0) continue;
+          const x = it.transform ? it.transform[4] : 0;
+          const y = it.transform ? it.transform[5] : 0;
+          const w = it.width || 0;
+          const fs = it.transform ? Math.abs(it.transform[0] || it.transform[3] || 10) : 10;
+          pageItems.push({ str: it.str, x, y, w, fs, idx: streamIdx++ });
+        }
+
+        const isVisualPage = pageItems.some(it => /[\uFE00-\uFE6F\uFB50-\uFDFF\uFE70-\uFEFF]/.test(it.str));
+
+        // گروه‌بندی آیتم‌ها در ردیف‌های افقی بر اساس y
+        const rows = [];
+        for (const it of pageItems) {
+          let row = rows.find(r => Math.abs(r.y - it.y) < 4.5);
+          if (!row) {
+            row = { y: it.y, items: [] };
+            rows.push(row);
+          }
+          row.items.push(it);
+        }
+        rows.sort((a, b) => b.y - a.y);
+
+        // تشخیص خودکار محدوده ستون «نام خانوادگی و نام»، «نام پدر»، «کد» و «ردیف» از سطر عنوان جدول
+        let nameMinX = lastNameMinX;
+        let nameMaxX = lastNameMaxX;
+        let rowColMinX = lastRowColMinX;
+        let rowColMaxX = lastRowColMaxX;
+
+        for (const r of rows) {
+          const rowText = joinRtlItems(r.items, isVisualPage);
+          if (rowText.includes('خانوادگ') && (rowText.includes('پدر') || rowText.includes('ردیف'))) {
+            const nonSpace = r.items.filter(it => it.str.trim() !== '').sort((a, b) => b.x - a.x);
+            const clusters = [];
+            for (const it of nonSpace) {
+              const last = clusters[clusters.length - 1];
+              const itemRight = it.x + (it.w || 0);
+              if (!last || (last.minX - itemRight) > 12) {
+                clusters.push({ items: [it], minX: it.x, maxX: Math.max(it.x, itemRight) });
+              } else {
+                last.items.push(it);
+                last.minX = Math.min(last.minX, it.x);
+                last.maxX = Math.max(last.maxX, itemRight);
+              }
+            }
+            const colInfo = clusters.map(c => ({
+              text: joinRtlItems(c.items, isVisualPage),
+              minX: c.minX,
+              maxX: c.maxX
+            }));
+
+            const rowCol = colInfo.find(c => c.text.includes('ردیف'));
+            const codeCol = colInfo.find(c => c.text.includes('کد'));
+            const nameCol = colInfo.find(c => c.text.includes('خانوادگ'));
+            const fatherCol = colInfo.find(c => c.text.includes('پدر'));
+
+            if (rowCol) {
+              rowColMinX = rowCol.minX - 18;
+              rowColMaxX = rowCol.maxX + 18;
+              lastRowColMinX = rowColMinX;
+              lastRowColMaxX = rowColMaxX;
+            }
+            if (nameCol && fatherCol) {
+              nameMinX = (nameCol.minX + fatherCol.maxX) / 2;
+              nameMaxX = codeCol ? (codeCol.minX + nameCol.maxX) / 2 : (nameCol.maxX + 45);
+              lastNameMinX = nameMinX;
+              lastNameMaxX = nameMaxX;
+            } else if (nameCol && codeCol) {
+              nameMaxX = (codeCol.minX + nameCol.maxX) / 2;
+              nameMinX = nameCol.minX - 65;
+              lastNameMinX = nameMinX;
+              lastNameMaxX = nameMaxX;
+            }
+            break;
+          }
+        }
+
+        // استخراج ردیف‌های شماره‌دار از ردیف 1 به ترتیب
+        for (const r of rows) {
+          const digitItems = r.items
+            .filter(it => /^[\d۰-۹٠-٩]+$/.test(it.str.trim()))
+            .sort((a, b) => a.x - b.x);
+
+          const numClusters = [];
+          for (const it of digitItems) {
+            const last = numClusters[numClusters.length - 1];
+            const itemRight = it.x + (it.w || 4);
+            if (!last || (it.x - last.maxX) > 12) {
+              numClusters.push({ text: normalizePersianText(it.str), minX: it.x, maxX: itemRight });
+            } else {
+              last.text += normalizePersianText(it.str);
+              last.maxX = Math.max(last.maxX, itemRight);
+            }
+          }
+
+          const codeCluster = numClusters.find(c => /^\d{7,12}$/.test(c.text));
+          const rowCandidates = numClusters
+            .filter(c => /^\d{1,3}$/.test(c.text) && Number(c.text) >= 1 && Number(c.text) <= 250)
+            .sort((a, b) => b.minX - a.minX);
+
+          let rowNumCluster = null;
+          if (codeCluster) {
+            rowNumCluster = rowCandidates.find(c => c.minX > codeCluster.minX);
+          } else if (rowColMinX !== null && rowColMaxX !== null) {
+            rowNumCluster = rowCandidates.find(c => {
+              const cx = (c.minX + c.maxX) / 2;
+              return cx >= rowColMinX && cx <= rowColMaxX;
+            });
+          }
+
+          if (!rowNumCluster) continue;
+          const rowNum = Number(rowNumCluster.text);
+
+          // تعیین بازه افقی ستون نام خانوادگی و نام
+          let maxX = nameMaxX;
+          let minX = nameMinX;
+
+          if (maxX === null) {
+            maxX = codeCluster ? (codeCluster.minX - 4) : (rowNumCluster.minX - 6);
+          }
+          if (minX === null) {
+            const leftItems = r.items
+              .filter(it => (it.x + (it.w || 0)) < maxX && it.str.trim() !== '')
+              .sort((a, b) => b.x - a.x);
+            minX = 0;
+            for (let i = 0; i < leftItems.length - 1; i++) {
+              const gap = leftItems[i].x - (leftItems[i + 1].x + (leftItems[i + 1].w || 0));
+              if (gap > 32) {
+                minX = (leftItems[i].x + leftItems[i + 1].x + (leftItems[i + 1].w || 0)) / 2;
+                break;
+              }
+            }
+          }
+
+          const nameItems = r.items.filter(it => {
+            const cx = it.x + (it.w || 0) / 2;
+            return cx >= minX && cx <= maxX;
+          });
+
+          const rawFamilyFirst = joinRtlItems(nameItems, isVisualPage);
+          if (rawFamilyFirst.length >= 3 && /[\u0600-\u06FF]/.test(rawFamilyFirst)) {
+            const formattedName = swapSidaFamilyAndFirstName(rawFamilyFirst);
+            if (formattedName.length >= 3) {
+              numberedEntries.push({ page: p, rowNum, name: formattedName });
+            }
+          }
+        }
+      }
+
+      // مرتب‌سازی دقیق بر اساس صفحه و شماره ردیف (ردیف ۱ تا آخر)
+      numberedEntries.sort((a, b) => (a.page - b.page) || (a.rowNum - b.rowNum));
+      return numberedEntries.map(e => e.name);
+    }
+
+    function addNamesToDraft(arr, { preserveOrder = false } = {}) {
+      const cleaned = arr
+        .map(n => normalizePersianText(n).replace(/[\d۰-۹\.\-\)\(]+/g, ' ').replace(/\s+/g, ' ').trim())
+        .filter(n => n.length >= 3);
       const set = new Set(draftStudents.map(s => s.name));
       let added = 0;
-      cleaned.forEach(name => { if (!set.has(name)) { set.add(name); draftStudents.push({ id: generateId('stu'), name }); added++; } });
-      sortAndDedupeDraft(false);
+      cleaned.forEach(name => {
+        if (!set.has(name)) {
+          set.add(name);
+          draftStudents.push({ id: generateId('stu'), name });
+          added++;
+        }
+      });
+      if (preserveOrder) {
+        renderDraftStudents();
+      } else {
+        sortAndDedupeDraft(false);
+      }
       showToast(`${toFa(added)} نام جدید اضافه شد.`, 'success');
     }
     function addBulkStudentsToDraft() {
       const raw = document.getElementById('bulkStudentsInput').value;
       if (!raw.trim()) return;
-      addNamesToDraft(raw.split(/\r?\n/));
+      addNamesToDraft(raw.split(/\r?\n/), { preserveOrder: true });
       document.getElementById('bulkStudentsInput').value = '';
+    }
+    function dedupeDraftPreserveOrder() {
+      const seen = new Set();
+      draftStudents = draftStudents.filter(s => {
+        const n = normalizePersianText(s.name);
+        if (!n || seen.has(n)) return false;
+        seen.add(n);
+        s.name = n;
+        return true;
+      });
+      renderDraftStudents();
     }
     function sortAndDedupeDraft(notify = true) {
       const seen = new Set();
-      draftStudents = draftStudents.filter(s => { const n = s.name.trim(); if (!n || seen.has(n)) return false; seen.add(n); s.name = n; return true; });
+      draftStudents = draftStudents.filter(s => { const n = normalizePersianText(s.name); if (!n || seen.has(n)) return false; seen.add(n); s.name = n; return true; });
       draftStudents.sort((a, b) => a.name.localeCompare(b.name, 'fa'));
       renderDraftStudents();
       if (notify) showToast('لیست مرتب شد.', 'info');
@@ -2510,12 +2896,12 @@
     async function saveDraftStudents() {
       const cls = appState.classes.find(c => c.id === editingClassId);
       if (!cls) return;
-      sortAndDedupeDraft(false);
+      dedupeDraftPreserveOrder();
       cls.students = draftStudents.map(s => ({ ...s }));
       await saveState();
       closeStudentsModal();
       renderClasses();
-      showToast('اسامی دانش‌آموزان ذخیره شد.', 'success');
+      showToast('اسامی دانش‌آموزان با حفظ ترتیب ردیف ذخیره شد.', 'success');
     }
 
     async function handleStudentFileUpload(e) {
@@ -2524,28 +2910,55 @@
       const ext = file.name.split('.').pop().toLowerCase();
       try {
         if (ext === 'txt') {
-          addNamesToDraft((await file.text()).split(/\r?\n/));
+          addNamesToDraft((await file.text()).split(/\r?\n/), { preserveOrder: true });
         } else if (['xlsx', 'xls', 'csv'].includes(ext)) {
           const wb = XLSX.read(await file.arrayBuffer(), { type: 'array' });
           const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1 });
           const names = [];
-          rows.forEach(r => {
-            const c = r.filter(x => typeof x === 'string' && x.trim().length >= 2);
-            if (c.length >= 2) names.push(`${c[0].trim()} ${c[1].trim()}`);
-            else if (c.length === 1) names.push(c[0].trim());
-          });
-          addNamesToDraft(names);
-        } else if (ext === 'pdf') {
-          showToast('در حال استخراج اسامی از PDF سیدا...', 'info');
-          const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
-          let txt = '';
-          for (let i = 1; i <= pdf.numPages; i++) {
-            const p = await pdf.getPage(i);
-            txt += (await p.getTextContent()).items.map(it => it.str).join('\n') + '\n';
+
+          // تشخیص خودکار ستون‌های اکسل سیدا (نام + نام خانوادگی یا نام خانوادگی و نام)
+          let firstCol = -1, lastCol = -1, fullCol = -1, startRow = 0;
+          for (let r = 0; r < Math.min(rows.length, 15); r++) {
+            const cells = (rows[r] || []).map(c => normalizePersianText(c));
+            const flIdx = cells.findIndex(c => c.includes('خانوادگ') && c.includes('نام'));
+            const fIdx = cells.findIndex(c => c === 'نام' || c.includes('نام دانش'));
+            const lIdx = cells.findIndex(c => c === 'نام خانوادگی' || c.includes('فامیل'));
+            if (fIdx !== -1 && lIdx !== -1 && fIdx !== lIdx) {
+              firstCol = fIdx; lastCol = lIdx; startRow = r + 1; break;
+            }
+            if (flIdx !== -1) {
+              fullCol = flIdx; startRow = r + 1; break;
+            }
           }
-          addNamesToDraft(txt.split(/\r?\n/).filter(l => /[\u0600-\u06FF]{3,}/.test(l)));
+
+          for (let r = startRow; r < rows.length; r++) {
+            const row = rows[r] || [];
+            if (firstCol !== -1 && lastCol !== -1) {
+              const fn = normalizePersianText(row[firstCol]);
+              const ln = normalizePersianText(row[lastCol]);
+              if (fn && ln) names.push(`${fn} ${ln}`);
+            } else if (fullCol !== -1) {
+              const val = normalizePersianText(row[fullCol]);
+              if (val.length >= 3 && /[\u0600-\u06FF]/.test(val)) names.push(swapSidaFamilyAndFirstName(val));
+            } else {
+              const c = row.filter(x => typeof x === 'string' && /[\u0600-\u06FF]{2,}/.test(x));
+              if (c.length >= 2) names.push(`${normalizePersianText(c[0])} ${normalizePersianText(c[1])}`);
+              else if (c.length === 1) names.push(normalizePersianText(c[0]));
+            }
+          }
+          addNamesToDraft(names, { preserveOrder: true });
+        } else if (ext === 'pdf') {
+          showToast('در حال استخراج اسامی از PDF سیدا (ردیف ۱ تا آخر)...', 'info');
+          const buf = await file.arrayBuffer();
+          const sidaNames = await extractStudentsFromSidaPdf(buf);
+          if (sidaNames.length > 0) {
+            addNamesToDraft(sidaNames, { preserveOrder: true });
+          } else {
+            showToast('ردیف دانش‌آموزی در این فایل PDF یافت نشد. از استاندارد بودن لیست سیدا مطمئن شوید.', 'warning');
+          }
         }
       } catch (err) {
+        console.error('Upload parse error:', err);
         showToast('خطا در خواندن فایل.', 'error');
       } finally { e.target.value = ''; }
     }
@@ -2561,30 +2974,30 @@
       if (appState.accessPlanLabel) {
         banner.textContent = `✓ حساب شما با مدت «${appState.accessPlanLabel}» فعال است${expStr}.`;
       } else if (appState.subscription.type === 'annual') {
-        banner.textContent = `✓ اشتراک یک‌ساله حرفه‌ای معجزه کاربرگ برای شما فعال است (اعتبار ۳۶۵ روزه)${expStr}.`;
+        banner.textContent = `✓ اشتراک یک‌ساله حرفه‌ای معلم یار برای شما فعال است (اعتبار ۳۶۵ روزه)${expStr}.`;
       } else {
-        banner.textContent = `✓ اشتراک آزمایشی شما فعال است — ۷ روز تست رایگان برای بررسی کامل امکانات معجزه کاربرگ${expStr}.`;
+        banner.textContent = `✓ اشتراک آزمایشی شما فعال است — ۷ روز تست رایگان برای بررسی کامل امکانات معلم یار${expStr}.`;
       }
     }
     function applyDiscountCode() {
       const code = document.getElementById('discountCodeInput').value.trim().toUpperCase();
       const msg = document.getElementById('discountMessage');
       msg.classList.remove('hidden');
-      if (code === 'MOJEZE') {
+      if (code === 'MOALEMYAR' || code === 'MOJEZE') {
         document.getElementById('subFinalPrice').textContent = '۱۲۰,۰۰۰';
         msg.className = 'text-xs font-bold mt-1.5 text-leaf-600';
         msg.textContent = '✓ کد تخفیف ۲۰٪ با موفقیت اعمال شد!';
       } else {
         document.getElementById('subFinalPrice').textContent = '۱۵۰,۰۰۰';
         msg.className = 'text-xs font-bold mt-1.5 text-rose-600';
-        msg.textContent = 'کد تخفیف نامعتبر است. (کد تست: MOJEZE)';
+        msg.textContent = 'کد تخفیف نامعتبر است. (کد تست: MOALEMYAR)';
       }
     }
     async function activateAnnualSubscription() {
       appState.subscription = { type: 'annual', label: 'اشتراک یک‌ساله فعال' };
       await saveState();
       renderSubscription();
-      showToast('اشتراک یک‌ساله معجزه کاربرگ فعال شد!', 'success');
+      showToast('اشتراک یک‌ساله معلم یار فعال شد!', 'success');
     }
 
     function openGuideDetailModal(num) {
@@ -2599,7 +3012,7 @@
     }
 
     function copyStudentGuideText() {
-      const txt = `📌 راهنمای ثبت حضور آنلاین در سامانه معجزه کاربرگ:\n` +
+      const txt = `📌 راهنمای ثبت حضور آنلاین در سامانه معلم یار:\n` +
         `۱. در ساعت شروع کلاس وارد لینک ارسالی شوید.\n` +
         `۲. نام خانوادگی خود را جستجو کرده و دکمه «ثبت حضور من» را بزنید.\n` +
         `۳. در صورت کندی شاد، لینک را در مرورگر کروم (Chrome) باز کنید.\n` +
@@ -2616,7 +3029,7 @@
         return;
       }
       const area = document.getElementById('printArea');
-      area.innerHTML = `<div dir="rtl" style="font-family: Vazirmatn, Tahoma; padding: 20px;"><h1 style="color:#ea580c; font-size:22px; margin-bottom:12px;">راهنمای جامع دبیران — سامانه معجزه کاربرگ</h1><p>۱. از مدیریت کلاس‌ها لیست سیدا یا اکسل را وارد کنید.</p><p>۲. جلسه جدید بسازید و متن + لینک را در شاد یا ایتا بفرستید.</p><p>۳. از بخش جزئیات، حضور را زنده مدیریت کرده و اکسل تفکیکی بگیرید.</p></div>`;
+      area.innerHTML = `<div dir="rtl" style="font-family: Vazirmatn, Tahoma; padding: 20px;"><h1 style="color:#ea580c; font-size:22px; margin-bottom:12px;">راهنمای جامع دبیران — سامانه معلم یار</h1><p>۱. از مدیریت کلاس‌ها لیست سیدا یا اکسل را وارد کنید.</p><p>۲. جلسه جدید بسازید و متن + لینک را در شاد یا ایتا بفرستید.</p><p>۳. از بخش جزئیات، حضور را زنده مدیریت کرده و اکسل تفکیکی بگیرید.</p></div>`;
       window.print();
     }
 
@@ -3209,7 +3622,7 @@
     function exportBackupJSON() {
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' }));
-      a.download = `backup-mojeze-${getTodayJalali().replace(/\//g, '-')}.json`;
+      a.download = `backup-moalemyar-${getTodayJalali().replace(/\//g, '-')}.json`;
       a.click();
       showToast('فایل پشتیبان JSON دانلود شد.', 'success');
     }
