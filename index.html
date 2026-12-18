@@ -1142,17 +1142,12 @@
 
       if (showEitaaLink) {
         const linkWrap = document.createElement('div');
-        linkWrap.className = 'mt-3 pt-2.5 border-t border-slate-200/80 flex flex-col gap-2';
+        linkWrap.className = 'mt-3 pt-2.5 border-t border-slate-200/80';
         linkWrap.innerHTML = `
           <a href="${ADMIN_EITAA_URL}" target="_blank" rel="noopener noreferrer"
              class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-extrabold shadow-sm transition">
             <span>💬 پیام به مدیر در ایتا (@${ADMIN_EITAA_ID})</span>
           </a>
-          <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] font-bold">
-            <a href="${ADMIN_EITAA_URL}" target="_blank" rel="noopener noreferrer" dir="ltr"
-               class="underline hover:opacity-80 break-all">${ADMIN_EITAA_URL}</a>
-            <a href="tel:${ADMIN_PHONE}" dir="ltr" class="underline hover:opacity-80">📞 ${ADMIN_PHONE}</a>
-          </div>
         `;
         box.appendChild(linkWrap);
       }
@@ -2635,31 +2630,42 @@
 
     function joinRtlItems(items, isVisualPage) {
       if (!items || !items.length) return '';
-      // مرتب‌سازی از راست به چپ (x نزولی) و در x برابر، ترتیب نزولی استریم برای حفظ حروف هم‌مختصات مثل «سلمان»
+      // مرتب‌سازی از راست به چپ (x نزولی) و در x برابر، ترتیب نزولی استریم (برای حروف هم‌مختصات مثل «باران» و «سلمان»)
       const sorted = [...items].sort((a, b) => {
-        const dx = Math.round(b.x * 100) - Math.round(a.x * 100);
+        const dx = Math.round(b.x * 20) - Math.round(a.x * 20);
         if (dx !== 0) return dx;
         return (b.idx || 0) - (a.idx || 0);
+      });
+
+      const hasExplicitSpace = sorted.some(it => {
+        const s = String(it.str || '');
+        return s.trim() === '' || s === '\u00A0';
       });
 
       let result = '';
       let prevLeftEdge = null;
 
       for (const it of sorted) {
-        const raw = it.str || '';
-        if (raw.trim() === '') {
+        const raw = String(it.str || '');
+        if (raw.trim() === '' || raw === '\u00A0') {
           if (result && !result.endsWith(' ')) result += ' ';
           prevLeftEdge = it.x;
           continue;
         }
 
-        const decoded = decodeSidaChunk(raw, isVisualPage);
+        // اگر آیتم از getOperatorList آمده (تک‌گلیف یا ActualText)، دیگر نیازی به معکوس‌سازی نیست
+        const decoded = it.isRawGlyph
+          ? decodeSidaChunk(raw, false)
+          : decodeSidaChunk(raw, isVisualPage);
+
         if (!decoded) continue;
 
         const rightEdge = it.x + (it.w || 0);
         if (prevLeftEdge !== null && (it.w || 0) > 0) {
           const gap = prevLeftEdge - rightEdge;
-          const spaceThreshold = Math.max(2.5, (it.fs || 10) * 0.25);
+          const spaceThreshold = hasExplicitSpace
+            ? Math.max(8.5, (it.fs || 10) * 0.85)
+            : Math.max(3.5, (it.fs || 10) * 0.45);
           if (gap > spaceThreshold && result && !result.endsWith(' ') && !decoded.startsWith(' ')) {
             result += ' ';
           }
@@ -2669,6 +2675,169 @@
       }
 
       return normalizePersianText(result);
+    }
+
+    async function extractRawGlyphsFromPage(page) {
+      const OPS = pdfjsLib.OPS;
+      const Util = pdfjsLib.Util;
+      const opList = await page.getOperatorList();
+      const fnArray = opList.fnArray || [];
+      const argsArray = opList.argsArray || [];
+
+      let ctm = [1, 0, 0, 1, 0, 0];
+      const ctmStack = [];
+      let tm = [1, 0, 0, 1, 0, 0];
+      let lm = [1, 0, 0, 1, 0, 0];
+      let fontSize = 12;
+      let leading = 0;
+      let charSpacing = 0;
+      let wordSpacing = 0;
+      let hScale = 1;
+      const mcStack = [];
+      const glyphsOut = [];
+      let streamIdx = 0;
+
+      const emitShowText = (glyphList) => {
+        if (!Array.isArray(glyphList)) return;
+        const activeSpan = [...mcStack].reverse().find(s => s && s.actualText !== null);
+
+        for (const g of glyphList) {
+          if (typeof g === 'number') {
+            const kerningAdv = (-g * fontSize / 1000) * hScale;
+            tm = Util.transform(tm, [1, 0, 0, 1, kerningAdv, 0]);
+            continue;
+          }
+          if (!g || typeof g !== 'object') continue;
+
+          const m = Util.transform(ctm, tm);
+          const x = m[4];
+          const y = m[5];
+          const scaleX = Math.hypot(m[0], m[1]) || 1;
+          const wRaw = ((g.width || 0) * fontSize) / 1000;
+          const wPt = Math.abs(wRaw * hScale * scaleX);
+          const fsPt = Math.abs(fontSize * scaleX);
+
+          let ch = '';
+          if (activeSpan) {
+            if (!activeSpan.used) {
+              ch = activeSpan.actualText;
+              activeSpan.used = true;
+            }
+          } else {
+            ch = typeof g.unicode === 'string' ? g.unicode : '';
+          }
+
+          if (ch) {
+            glyphsOut.push({
+              str: ch === '\u00A0' ? ' ' : ch,
+              x,
+              y,
+              w: wPt,
+              fs: fsPt,
+              idx: streamIdx++,
+              isRawGlyph: true,
+            });
+          }
+
+          const adv = (wRaw + charSpacing + (g.isSpace ? wordSpacing : 0)) * hScale;
+          tm = Util.transform(tm, [1, 0, 0, 1, adv, 0]);
+        }
+      };
+
+      for (let i = 0; i < fnArray.length; i++) {
+        const fn = fnArray[i];
+        const args = argsArray[i];
+
+        switch (fn) {
+          case OPS.save:
+            ctmStack.push([...ctm]);
+            break;
+          case OPS.restore:
+            if (ctmStack.length) ctm = ctmStack.pop();
+            break;
+          case OPS.transform:
+            if (args && args.length >= 6) ctm = Util.transform(ctm, args);
+            break;
+          case OPS.beginText:
+            tm = [1, 0, 0, 1, 0, 0];
+            lm = [1, 0, 0, 1, 0, 0];
+            break;
+          case OPS.setFont:
+            if (args && args.length >= 2) fontSize = Number(args[1]) || 12;
+            break;
+          case OPS.setLeading:
+            if (args) leading = Number(args[0]) || 0;
+            break;
+          case OPS.setCharSpacing:
+            if (args) charSpacing = Number(args[0]) || 0;
+            break;
+          case OPS.setWordSpacing:
+            if (args) wordSpacing = Number(args[0]) || 0;
+            break;
+          case OPS.setHScale:
+            if (args) hScale = (Number(args[0]) || 100) / 100;
+            break;
+          case OPS.setTextMatrix:
+            if (args && args.length >= 6) {
+              tm = [...args];
+              lm = [...args];
+            }
+            break;
+          case OPS.moveText:
+            if (args && args.length >= 2) {
+              lm = Util.transform(lm, [1, 0, 0, 1, args[0], args[1]]);
+              tm = [...lm];
+            }
+            break;
+          case OPS.setLeadingMoveText:
+            if (args && args.length >= 2) {
+              leading = -Number(args[1]);
+              lm = Util.transform(lm, [1, 0, 0, 1, args[0], args[1]]);
+              tm = [...lm];
+            }
+            break;
+          case OPS.nextLine:
+            lm = Util.transform(lm, [1, 0, 0, 1, 0, -leading]);
+            tm = [...lm];
+            break;
+          case OPS.beginMarkedContent:
+            mcStack.push({ actualText: null, used: false });
+            break;
+          case OPS.beginMarkedContentProps: {
+            const props = args && args[1];
+            const act = props && typeof props === 'object'
+              ? (typeof props.ActualText === 'string'
+                  ? props.ActualText
+                  : (typeof props.actualText === 'string' ? props.actualText : null))
+              : null;
+            mcStack.push({ actualText: act, used: false });
+            break;
+          }
+          case OPS.endMarkedContent:
+            if (mcStack.length) mcStack.pop();
+            break;
+          case OPS.showText:
+          case OPS.showSpacedText:
+            if (args) emitShowText(args[0]);
+            break;
+          case OPS.nextLineShowText:
+            lm = Util.transform(lm, [1, 0, 0, 1, 0, -leading]);
+            tm = [...lm];
+            if (args) emitShowText(args[0]);
+            break;
+          case OPS.nextLineSetSpacingShowText:
+            if (args) {
+              wordSpacing = Number(args[0]) || 0;
+              charSpacing = Number(args[1]) || 0;
+              lm = Util.transform(lm, [1, 0, 0, 1, 0, -leading]);
+              tm = [...lm];
+              emitShowText(args[2]);
+            }
+            break;
+        }
+      }
+
+      return glyphsOut;
     }
 
     async function extractStudentsFromSidaPdf(arrayBuffer) {
@@ -2681,17 +2850,27 @@
 
       for (let p = 1; p <= pdf.numPages; p++) {
         const page = await pdf.getPage(p);
-        const tc = await page.getTextContent();
 
-        const pageItems = [];
-        let streamIdx = 0;
-        for (const it of tc.items) {
-          if (typeof it.str !== 'string' || it.str.length === 0) continue;
-          const x = it.transform ? it.transform[4] : 0;
-          const y = it.transform ? it.transform[5] : 0;
-          const w = it.width || 0;
-          const fs = it.transform ? Math.abs(it.transform[0] || it.transform[3] || 10) : 10;
-          pageItems.push({ str: it.str, x, y, w, fs, idx: streamIdx++ });
+        // روش اول (دقیق و بدون تداخل bidi): استخراج گلیف‌های خام از OperatorList
+        let pageItems = [];
+        try {
+          pageItems = await extractRawGlyphsFromPage(page);
+        } catch (opErr) {
+          console.warn('OperatorList fallback to getTextContent:', opErr);
+        }
+
+        // روش پشتیبان در صورت خالی بودن OperatorList
+        if (!pageItems.length) {
+          const tc = await page.getTextContent();
+          let streamIdx = 0;
+          for (const it of tc.items) {
+            if (typeof it.str !== 'string' || it.str.length === 0) continue;
+            const x = it.transform ? it.transform[4] : 0;
+            const y = it.transform ? it.transform[5] : 0;
+            const w = it.width || 0;
+            const fs = it.transform ? Math.abs(it.transform[0] || it.transform[3] || 10) : 10;
+            pageItems.push({ str: it.str, x, y, w, fs, idx: streamIdx++, isRawGlyph: false });
+          }
         }
 
         const isVisualPage = pageItems.some(it => /[\uFE00-\uFE6F\uFB50-\uFDFF\uFE70-\uFEFF]/.test(it.str));
@@ -2708,7 +2887,7 @@
         }
         rows.sort((a, b) => b.y - a.y);
 
-        // تشخیص خودکار محدوده ستون «نام خانوادگی و نام»، «نام پدر»، «کد» و «ردیف» از سطر عنوان جدول
+        // تشخیص خودکار محدوده ستون «نام خانوادگی و نام»، «نام پدر»، «کد» و «ردیف»
         let nameMinX = lastNameMinX;
         let nameMaxX = lastNameMaxX;
         let rowColMinX = lastRowColMinX;
@@ -2798,7 +2977,6 @@
           if (!rowNumCluster) continue;
           const rowNum = Number(rowNumCluster.text);
 
-          // تعیین بازه افقی ستون نام خانوادگی و نام
           let maxX = nameMaxX;
           let minX = nameMinX;
 
@@ -2834,7 +3012,6 @@
         }
       }
 
-      // مرتب‌سازی دقیق بر اساس صفحه و شماره ردیف (ردیف ۱ تا آخر)
       numberedEntries.sort((a, b) => (a.page - b.page) || (a.rowNum - b.rowNum));
       return numberedEntries.map(e => e.name);
     }
