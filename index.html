@@ -541,7 +541,7 @@
             </div>
 
             <!-- نوار فیلترها -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1.15fr_1.15fr_auto] gap-2.5">
               <select id="filterSessionClass" onchange="renderSessionsList()" class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-bold outline-none focus:border-brand-500">
                 <option value="all">همه کلاس‌ها</option>
               </select>
@@ -551,9 +551,35 @@
                 <option value="scheduled">زمان‌بندی شده</option>
                 <option value="ended">پایان یافته</option>
               </select>
-              <input type="text" id="filterDateFrom" oninput="renderSessionsList()" placeholder="از تاریخ... (1405/09/01)" dir="ltr" class="text-right rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs outline-none focus:border-brand-500" />
-              <input type="text" id="filterDateTo" oninput="renderSessionsList()" placeholder="تا تاریخ... (1405/09/30)" dir="ltr" class="text-right rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs outline-none focus:border-brand-500" />
-              <button onclick="resetSessionFilters()" class="px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 text-xs font-bold transition">
+              <div class="relative">
+                <input type="text" id="filterDateFrom" readonly inputmode="none" autocomplete="off"
+                  onclick="openJalaliPicker('filterDateFrom')"
+                  onkeydown="handleReadonlyDateKeydown(event, 'filterDateFrom')"
+                  onpaste="return false;" ondrop="return false;"
+                  placeholder="از تاریخ..." dir="ltr"
+                  class="w-full cursor-pointer select-none text-right rounded-xl border border-slate-200 bg-slate-50 hover:bg-white hover:border-brand-300 pr-8 pl-7 py-2 text-xs font-bold tabular-nums outline-none focus:bg-white focus:border-brand-500 transition" />
+                <button type="button" onclick="openJalaliPicker('filterDateFrom')" title="انتخاب از تاریخ از تقویم" aria-label="انتخاب از تاریخ"
+                  class="absolute right-2.5 top-1/2 -translate-y-1/2 text-brand-600 hover:text-brand-700 transition">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                </button>
+                <button type="button" id="clearFilterDateFrom" onclick="event.stopPropagation();clearJalaliFilterDate('filterDateFrom')" title="پاک کردن از تاریخ" aria-label="پاک کردن از تاریخ"
+                  class="hidden absolute left-1.5 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-slate-200/80 hover:bg-rose-100 text-slate-500 hover:text-rose-600 text-[11px] font-black items-center justify-center transition">×</button>
+              </div>
+              <div class="relative">
+                <input type="text" id="filterDateTo" readonly inputmode="none" autocomplete="off"
+                  onclick="openJalaliPicker('filterDateTo')"
+                  onkeydown="handleReadonlyDateKeydown(event, 'filterDateTo')"
+                  onpaste="return false;" ondrop="return false;"
+                  placeholder="تا تاریخ..." dir="ltr"
+                  class="w-full cursor-pointer select-none text-right rounded-xl border border-slate-200 bg-slate-50 hover:bg-white hover:border-brand-300 pr-8 pl-7 py-2 text-xs font-bold tabular-nums outline-none focus:bg-white focus:border-brand-500 transition" />
+                <button type="button" onclick="openJalaliPicker('filterDateTo')" title="انتخاب تا تاریخ از تقویم" aria-label="انتخاب تا تاریخ"
+                  class="absolute right-2.5 top-1/2 -translate-y-1/2 text-brand-600 hover:text-brand-700 transition">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                </button>
+                <button type="button" id="clearFilterDateTo" onclick="event.stopPropagation();clearJalaliFilterDate('filterDateTo')" title="پاک کردن تا تاریخ" aria-label="پاک کردن تا تاریخ"
+                  class="hidden absolute left-1.5 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-slate-200/80 hover:bg-rose-100 text-slate-500 hover:text-rose-600 text-[11px] font-black items-center justify-center transition">×</button>
+              </div>
+              <button onclick="resetSessionFilters()" class="px-4 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 text-xs font-bold whitespace-nowrap transition">
                 ↻ همه
               </button>
             </div>
@@ -998,7 +1024,58 @@
     </div>
   </div>
 
-  <!-- ناحیه مخفی چاپ PDF -->
+  <!-- ==================== انتخاب‌گر تقویم شمسی (بدون نیاز به تایپ دستی) ==================== -->
+  <div id="jalaliPickerBackdrop" onclick="closeJalaliPicker()" class="fixed inset-0 z-[65] bg-slate-900/25 sm:bg-transparent hidden"></div>
+  <div id="jalaliDatePickerPopover" role="dialog" aria-label="انتخاب تاریخ شمسی"
+    class="fixed z-[66] hidden w-[min(92vw,310px)] bg-white rounded-2xl shadow-2xl border border-slate-200/90 p-3.5 space-y-3 animate-fade">
+    <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-100">
+      <span id="jalaliPickerTitle" class="text-xs font-black text-brand-600">انتخاب تاریخ</span>
+      <button type="button" onclick="closeJalaliPicker()" title="بستن تقویم" aria-label="بستن تقویم"
+        class="w-6 h-6 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-500 text-xs font-bold flex items-center justify-center transition">✕</button>
+    </div>
+
+    <div class="flex items-center justify-between gap-1.5">
+      <button type="button" onclick="shiftJalaliPickerMonth(-1)" title="ماه قبل" aria-label="ماه قبل"
+        class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-brand-50 text-slate-700 hover:text-brand-600 flex items-center justify-center font-black text-base shrink-0 transition">
+        ›
+      </button>
+      <div class="flex items-center gap-1.5 flex-1 min-w-0">
+        <select id="jalaliPickerMonth" onchange="onJalaliPickerHeaderChange()" aria-label="انتخاب ماه"
+          class="flex-1 min-w-0 rounded-xl border border-slate-200 bg-slate-50 px-2 py-1.5 text-xs font-extrabold text-slate-800 outline-none focus:border-brand-500"></select>
+        <select id="jalaliPickerYear" onchange="onJalaliPickerHeaderChange()" aria-label="انتخاب سال"
+          class="w-20 rounded-xl border border-slate-200 bg-slate-50 px-1.5 py-1.5 text-xs font-extrabold text-slate-800 tabular-nums outline-none focus:border-brand-500"></select>
+      </div>
+      <button type="button" onclick="shiftJalaliPickerMonth(1)" title="ماه بعد" aria-label="ماه بعد"
+        class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-brand-50 text-slate-700 hover:text-brand-600 flex items-center justify-center font-black text-base shrink-0 transition">
+        ‹
+      </button>
+    </div>
+
+    <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-extrabold text-slate-400">
+      <span>ش</span>
+      <span>ی</span>
+      <span>د</span>
+      <span>س</span>
+      <span>چ</span>
+      <span>پ</span>
+      <span class="text-rose-500">ج</span>
+    </div>
+
+    <div id="jalaliPickerDays" class="grid grid-cols-7 gap-1 text-center"></div>
+
+    <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
+      <p class="text-[10px] text-slate-400 font-bold flex items-center gap-1">
+        <span class="inline-block w-1.5 h-1.5 rounded-full bg-leaf-500"></span>
+        <span>دارای جلسه</span>
+      </p>
+      <div class="flex items-center gap-1.5">
+        <button type="button" onclick="pickJalaliToday()" class="px-2.5 py-1.5 rounded-lg bg-leaf-50 hover:bg-leaf-100 text-leaf-700 text-[11px] font-extrabold transition">امروز</button>
+        <button type="button" onclick="clearActiveJalaliPicker()" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-[11px] font-extrabold transition">پاک کردن</button>
+      </div>
+    </div>
+  </div>
+
+    <!-- ناحیه مخفی چاپ PDF -->
   <div id="printArea" class="hidden"></div>
 
   <!-- کانتینر Toast -->
@@ -1996,24 +2073,355 @@
       copyText(getSessionUrl(s.token), 'لینک اختصاصی جلسه کپی شد!');
     }
 
+    // ==================== تقویم انتخابی شمسی برای فیلتر تاریخ گزارش جلسات ====================
+    const JALALI_MONTH_NAMES = [
+      'فروردین', 'اردیبهشت', 'خرداد', 'تیر', 'مرداد', 'شهریور',
+      'مهر', 'آبان', 'آذر', 'دی', 'بهمن', 'اسفند'
+    ];
+    let activeJalaliPickerTarget = null;
+    let jalaliPickerViewYear = 1405;
+    let jalaliPickerViewMonth = 9;
+
+    function jalaliToGregorian(jy, jm, jd) {
+      let y = jy + 1595;
+      let days = -355668 + (365 * y) + (Math.floor(y / 33) * 8) + Math.floor(((y % 33) + 3) / 4) + jd + (jm < 7 ? (jm - 1) * 31 : ((jm - 7) * 30) + 186);
+      let gy = 400 * Math.floor(days / 146097);
+      days %= 146097;
+      if (days > 36524) {
+        gy += 100 * Math.floor(--days / 36524);
+        days %= 36524;
+        if (days >= 365) days++;
+      }
+      gy += 4 * Math.floor(days / 1461);
+      days %= 1461;
+      if (days > 365) {
+        gy += Math.floor((days - 1) / 365);
+        days = (days - 1) % 365;
+      }
+      let gd = days + 1;
+      const isGregLeap = (gy % 4 === 0 && gy % 100 !== 0) || (gy % 400 === 0);
+      const salA = [0, 31, isGregLeap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+      let gm = 0;
+      while (gm < 13 && gd > salA[gm]) {
+        gd -= salA[gm];
+        gm++;
+      }
+      return [gy, gm, gd];
+    }
+
+    function isJalaliLeapYear(jy) {
+      const [gy, gm, gd] = jalaliToGregorian(jy, 12, 30);
+      const [ry, rm, rd] = toJalali(gy, gm, gd);
+      return ry === jy && rm === 12 && rd === 30;
+    }
+
+    function getJalaliMonthDays(jy, jm) {
+      if (jm <= 6) return 31;
+      if (jm <= 11) return 30;
+      return isJalaliLeapYear(jy) ? 30 : 29;
+    }
+
+    // خروجی: 0 = شنبه ، 1 = یکشنبه ، ... ، 6 = جمعه
+    function getJalaliWeekdayIndex(jy, jm, jd) {
+      const [gy, gm, gd] = jalaliToGregorian(jy, jm, jd);
+      return (new Date(gy, gm - 1, gd).getDay() + 1) % 7;
+    }
+
+    function formatJalaliParts(jy, jm, jd) {
+      return `${jy}/${String(jm).padStart(2, '0')}/${String(jd).padStart(2, '0')}`;
+    }
+
+    function parseJalaliDateParts(raw) {
+      const norm = normalizeJalaliDate(raw);
+      const m = norm.match(/^(\d{4})\/(\d{2})\/(\d{2})$/);
+      if (!m) return null;
+      const jy = Number(m[1]), jm = Number(m[2]), jd = Number(m[3]);
+      if (jm < 1 || jm > 12 || jd < 1 || jd > 31) return null;
+      return { jy, jm, jd };
+    }
+
+    function handleReadonlyDateKeydown(e, targetId) {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        openJalaliPicker(targetId);
+      } else if (e.key === 'Backspace' || e.key === 'Delete') {
+        e.preventDefault();
+        clearJalaliFilterDate(targetId);
+      } else if (e.key === 'Escape') {
+        closeJalaliPicker();
+      } else if (e.key !== 'Tab') {
+        e.preventDefault();
+      }
+    }
+
+    function syncFilterDateClearButtons() {
+      [
+        ['filterDateFrom', 'clearFilterDateFrom'],
+        ['filterDateTo', 'clearFilterDateTo'],
+      ].forEach(([inputId, btnId]) => {
+        const inp = document.getElementById(inputId);
+        const btn = document.getElementById(btnId);
+        if (!inp || !btn) return;
+        const hasVal = Boolean(inp.value && inp.value.trim());
+        btn.classList.toggle('hidden', !hasVal);
+        btn.classList.toggle('flex', hasVal);
+      });
+    }
+
+    function positionJalaliPicker(anchorEl) {
+      const pop = document.getElementById('jalaliDatePickerPopover');
+      if (!pop || !anchorEl) return;
+
+      if (window.innerWidth < 640) {
+        pop.style.left = '50%';
+        pop.style.top = '50%';
+        pop.style.right = 'auto';
+        pop.style.transform = 'translate(-50%, -50%)';
+        return;
+      }
+
+      pop.style.transform = 'none';
+      const rect = anchorEl.getBoundingClientRect();
+      const popW = 310;
+      const popH = pop.offsetHeight || 340;
+      const margin = 10;
+
+      // تراز به لبه راست فیلد (مطابق RTL)، با جلوگیری از خروج از صفحه
+      let left = rect.right - popW;
+      if (left < margin) left = margin;
+      if (left + popW > window.innerWidth - margin) {
+        left = window.innerWidth - popW - margin;
+      }
+
+      let top = rect.bottom + 6;
+      if (top + popH > window.innerHeight - margin) {
+        const above = rect.top - popH - 6;
+        top = above >= margin ? above : Math.max(margin, window.innerHeight - popH - margin);
+      }
+
+      pop.style.right = 'auto';
+      pop.style.left = `${Math.round(left)}px`;
+      pop.style.top = `${Math.round(top)}px`;
+    }
+
+    function populateJalaliPickerHeader() {
+      const mSel = document.getElementById('jalaliPickerMonth');
+      const ySel = document.getElementById('jalaliPickerYear');
+      if (!mSel || !ySel) return;
+
+      if (mSel.options.length !== 12) {
+        mSel.innerHTML = JALALI_MONTH_NAMES.map((name, idx) =>
+          `<option value="${idx + 1}">${name}</option>`
+        ).join('');
+      }
+
+      const todayParts = parseJalaliDateParts(getTodayJalali()) || { jy: 1405, jm: 9, jd: 27 };
+      let minYear = todayParts.jy - 5;
+      let maxYear = todayParts.jy + 4;
+      (appState.sessions || []).forEach(s => {
+        const p = parseJalaliDateParts(s.date);
+        if (p) {
+          if (p.jy < minYear) minYear = p.jy;
+          if (p.jy > maxYear) maxYear = p.jy;
+        }
+      });
+      if (jalaliPickerViewYear < minYear) minYear = jalaliPickerViewYear;
+      if (jalaliPickerViewYear > maxYear) maxYear = jalaliPickerViewYear;
+
+      let yearOpts = '';
+      for (let y = minYear; y <= maxYear; y++) {
+        yearOpts += `<option value="${y}">${toFa(y)}</option>`;
+      }
+      ySel.innerHTML = yearOpts;
+
+      mSel.value = String(jalaliPickerViewMonth);
+      ySel.value = String(jalaliPickerViewYear);
+    }
+
+    function renderJalaliPickerGrid() {
+      populateJalaliPickerHeader();
+      const grid = document.getElementById('jalaliPickerDays');
+      if (!grid) return;
+
+      const todayStr = getTodayJalali();
+      const fromStr = normalizeJalaliDate(document.getElementById('filterDateFrom')?.value || '');
+      const toStr = normalizeJalaliDate(document.getElementById('filterDateTo')?.value || '');
+      const activeVal = activeJalaliPickerTarget === 'filterDateFrom' ? fromStr : toStr;
+      const otherVal = activeJalaliPickerTarget === 'filterDateFrom' ? toStr : fromStr;
+
+      const clsFilter = document.getElementById('filterSessionClass')?.value || 'all';
+      const sessionDateSet = new Set(
+        (appState.sessions || [])
+          .filter(s => clsFilter === 'all' || s.classId === clsFilter)
+          .map(s => normalizeJalaliDate(s.date))
+          .filter(Boolean)
+      );
+
+      const totalDays = getJalaliMonthDays(jalaliPickerViewYear, jalaliPickerViewMonth);
+      const startCol = getJalaliWeekdayIndex(jalaliPickerViewYear, jalaliPickerViewMonth, 1);
+
+      let html = '';
+      for (let i = 0; i < startCol; i++) {
+        html += `<span class="h-9"></span>`;
+      }
+
+      for (let d = 1; d <= totalDays; d++) {
+        const dStr = formatJalaliParts(jalaliPickerViewYear, jalaliPickerViewMonth, d);
+        const col = (startCol + d - 1) % 7;
+        const isFriday = col === 6;
+        const isToday = dStr === todayStr;
+        const isSelected = dStr === activeVal;
+        const isOtherBound = Boolean(otherVal) && dStr === otherVal;
+        const inRange = Boolean(fromStr && toStr && dStr > fromStr && dStr < toStr);
+        const hasSession = sessionDateSet.has(dStr);
+
+        let cls = 'relative h-9 rounded-xl text-xs font-bold flex flex-col items-center justify-center transition ';
+        if (isSelected) {
+          cls += 'bg-brand-600 text-white font-black shadow-sm';
+        } else if (isOtherBound) {
+          cls += 'bg-brand-100 text-brand-800 ring-2 ring-brand-300 font-extrabold';
+        } else if (inRange) {
+          cls += 'bg-brand-50 text-brand-800 hover:bg-brand-100';
+        } else if (isFriday) {
+          cls += 'text-rose-500 hover:bg-rose-50';
+        } else {
+          cls += 'text-slate-700 hover:bg-brand-50 hover:text-brand-700';
+        }
+
+        if (isToday && !isSelected) {
+          cls += ' ring-2 ring-leaf-500';
+        }
+
+        const dotHtml = hasSession
+          ? `<span class="w-1.5 h-1.5 rounded-full ${isSelected ? 'bg-white' : 'bg-leaf-500'} absolute bottom-1"></span>`
+          : '';
+
+        html += `<button type="button" onclick="selectJalaliPickerDate(${jalaliPickerViewYear},${jalaliPickerViewMonth},${d})" class="${cls}">
+          <span class="${hasSession ? '-translate-y-0.5' : ''}">${toFa(d)}</span>${dotHtml}
+        </button>`;
+      }
+
+      grid.innerHTML = html;
+    }
+
+    function openJalaliPicker(targetId) {
+      const inp = document.getElementById(targetId);
+      const pop = document.getElementById('jalaliDatePickerPopover');
+      const bd = document.getElementById('jalaliPickerBackdrop');
+      if (!inp || !pop || !bd) return;
+
+      activeJalaliPickerTarget = targetId;
+      const titleEl = document.getElementById('jalaliPickerTitle');
+      if (titleEl) {
+        titleEl.textContent = targetId === 'filterDateFrom'
+          ? 'انتخاب تاریخ شروع (از تاریخ)'
+          : 'انتخاب تاریخ پایان (تا تاریخ)';
+      }
+
+      const currentParts = parseJalaliDateParts(inp.value)
+        || (targetId === 'filterDateTo' ? parseJalaliDateParts(document.getElementById('filterDateFrom')?.value) : null)
+        || parseJalaliDateParts(getTodayJalali())
+        || { jy: 1405, jm: 9, jd: 27 };
+
+      jalaliPickerViewYear = currentParts.jy;
+      jalaliPickerViewMonth = currentParts.jm;
+
+      renderJalaliPickerGrid();
+      bd.classList.remove('hidden');
+      pop.classList.remove('hidden');
+      positionJalaliPicker(inp);
+    }
+
+    function closeJalaliPicker() {
+      activeJalaliPickerTarget = null;
+      document.getElementById('jalaliDatePickerPopover')?.classList.add('hidden');
+      document.getElementById('jalaliPickerBackdrop')?.classList.add('hidden');
+    }
+
+    function shiftJalaliPickerMonth(delta) {
+      let m = jalaliPickerViewMonth + delta;
+      let y = jalaliPickerViewYear;
+      if (m < 1) { m = 12; y--; }
+      else if (m > 12) { m = 1; y++; }
+      jalaliPickerViewYear = y;
+      jalaliPickerViewMonth = m;
+      renderJalaliPickerGrid();
+    }
+
+    function onJalaliPickerHeaderChange() {
+      const mSel = document.getElementById('jalaliPickerMonth');
+      const ySel = document.getElementById('jalaliPickerYear');
+      if (mSel) jalaliPickerViewMonth = Number(mSel.value) || jalaliPickerViewMonth;
+      if (ySel) jalaliPickerViewYear = Number(ySel.value) || jalaliPickerViewYear;
+      renderJalaliPickerGrid();
+    }
+
+    function selectJalaliPickerDate(jy, jm, jd) {
+      if (!activeJalaliPickerTarget) return;
+      const picked = formatJalaliParts(jy, jm, jd);
+      const fromEl = document.getElementById('filterDateFrom');
+      const toEl = document.getElementById('filterDateTo');
+      const targetEl = document.getElementById(activeJalaliPickerTarget);
+      if (targetEl) targetEl.value = picked;
+
+      // اصلاح خودکار بازه در صورت ناسازگاری (از تاریخ > تا تاریخ)
+      const fromVal = normalizeJalaliDate(fromEl?.value || '');
+      const toVal = normalizeJalaliDate(toEl?.value || '');
+      if (fromVal && toVal && fromVal > toVal) {
+        if (activeJalaliPickerTarget === 'filterDateFrom' && toEl) {
+          toEl.value = '';
+          showToast('«تا تاریخ» پاک شد چون از «از تاریخ» کوچک‌تر بود.', 'info');
+        } else if (activeJalaliPickerTarget === 'filterDateTo' && fromEl) {
+          fromEl.value = '';
+          showToast('«از تاریخ» پاک شد چون از «تا تاریخ» بزرگ‌تر بود.', 'info');
+        }
+      }
+
+      syncFilterDateClearButtons();
+      closeJalaliPicker();
+      renderSessionsList();
+    }
+
+    function pickJalaliToday() {
+      const parts = parseJalaliDateParts(getTodayJalali());
+      if (parts) selectJalaliPickerDate(parts.jy, parts.jm, parts.jd);
+    }
+
+    function clearActiveJalaliPicker() {
+      if (!activeJalaliPickerTarget) return;
+      const t = activeJalaliPickerTarget;
+      closeJalaliPicker();
+      clearJalaliFilterDate(t);
+    }
+
+    function clearJalaliFilterDate(targetId) {
+      const inp = document.getElementById(targetId);
+      if (inp) inp.value = '';
+      syncFilterDateClearButtons();
+      renderSessionsList();
+    }
+
     function resetSessionFilters() {
+      closeJalaliPicker();
       document.getElementById('filterSessionClass').value = 'all';
       document.getElementById('filterSessionStatus').value = 'all';
       document.getElementById('filterDateFrom').value = '';
       document.getElementById('filterDateTo').value = '';
+      syncFilterDateClearButtons();
       renderSessionsList();
     }
 
     function getFilteredSessions() {
       const clsId = document.getElementById('filterSessionClass').value;
       const statusFilter = document.getElementById('filterSessionStatus').value;
-      const from = toEn(document.getElementById('filterDateFrom').value.trim());
-      const to = toEn(document.getElementById('filterDateTo').value.trim());
+      const from = normalizeJalaliDate(document.getElementById('filterDateFrom').value);
+      const to = normalizeJalaliDate(document.getElementById('filterDateTo').value);
       return appState.sessions.filter(s => {
         if (clsId !== 'all' && s.classId !== clsId) return false;
         if (statusFilter !== 'all' && getSessionLiveStatus(s).code !== statusFilter) return false;
-        if (from && s.date < from) return false;
-        if (to && s.date > to) return false;
+        const sDate = normalizeJalaliDate(s.date);
+        if (from && sDate < from) return false;
+        if (to && sDate > to) return false;
         return true;
       });
     }
@@ -4655,7 +5063,7 @@
       switchAuthTab, handleLogin, handleRegister, sanitizePhoneInput, manualRefreshLiveSession,
       toggleSidebar, toggleQuickGuide, switchView, switchDashboardTab, switchClassTab, switchSupportTab,
       updateSessionTimePreview, handleCreateSession, copySessionShareText, copySessionLinkOnly,
-      resetSessionFilters, renderSessionsList, quickFilterSessions, openRangeReportModal, exportFilteredExcel, exportFilteredCSV, deleteSession,
+      openJalaliPicker, closeJalaliPicker, shiftJalaliPickerMonth, onJalaliPickerHeaderChange, selectJalaliPickerDate, pickJalaliToday, clearActiveJalaliPicker, clearJalaliFilterDate, handleReadonlyDateKeydown, resetSessionFilters, renderSessionsList, quickFilterSessions, openRangeReportModal, exportFilteredExcel, exportFilteredCSV, deleteSession,
       openLiveModal, closeLiveModal, setLiveFilter, setStudentStatus, markAllPresent, extendSessionDeadline, copyAbsentTextForOffice,
       openStudentPreview, exitStudentPreview, showStudentCheckinView, resetStudentTestLock, toggleMultiPhoneMode, handleOpenByCode,
       handleAddClass, deleteClass, openStudentsModal, closeStudentsModal, addBulkStudentsToDraft,
@@ -4699,6 +5107,15 @@
           lastKnownEndedCount = endedCount;
         }
       }, 10000);
+      syncFilterDateClearButtons();
+      document.addEventListener('keydown', (ev) => {
+        if (ev.key === 'Escape' && activeJalaliPickerTarget) closeJalaliPicker();
+      });
+      window.addEventListener('resize', () => {
+        if (activeJalaliPickerTarget) {
+          positionJalaliPicker(document.getElementById(activeJalaliPickerTarget));
+        }
+      });
       initSupabaseClient();
 
       // ۱. اگر لینک دانش‌آموز (?t=TOKEN) باشد، مستقیم بدون نیاز به ورود باز شود
