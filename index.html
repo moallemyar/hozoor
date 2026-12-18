@@ -45,8 +45,10 @@
     };
   </script>
 
-  <!-- SheetJS برای اکسل و CSV -->
+  <!-- SheetJS برای خواندن فایل اکسل و پشتیبان خروجی XLSX -->
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <!-- ExcelJS برای تولید فایل اکسل واقعی (XLSX) با فونت وزیرمتن، راست‌به‌چپ و کادربندی کامل -->
+  <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
   <!-- PDF.js برای استخراج اسامی از PDF لیست بی‌نمره سیدا -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 
@@ -566,8 +568,8 @@
                 <button onclick="openRangeReportModal()" class="px-3.5 py-2 rounded-xl border-2 border-brand-500 text-brand-700 hover:bg-brand-50 text-xs font-extrabold transition">
                   📋 گزارش غایبین
                 </button>
-                <button onclick="exportFilteredCSV()" class="px-3.5 py-2 rounded-xl bg-leaf-600 hover:bg-leaf-700 text-white text-xs font-extrabold shadow-sm transition">
-                  📊 اکسل تفکیکی
+                <button onclick="exportFilteredExcel()" class="px-3.5 py-2 rounded-xl bg-leaf-600 hover:bg-leaf-700 text-white text-xs font-extrabold shadow-sm transition">
+                  📊 اکسل تفکیکی (XLSX)
                 </button>
               </div>
             </div>
@@ -1085,6 +1087,7 @@
     let editingClassId = null;
     let draftStudents = [];
     let isStudentPreviewMode = false;
+    let studentWindowTimer = null;
 
     // ==================== ابزارهای هش رمز و نرمال‌سازی موبایل ====================
     function normalizePhone(raw) {
@@ -1371,13 +1374,22 @@
       }
     }
 
+    function stopStudentWindowTimer() {
+      if (studentWindowTimer) {
+        clearInterval(studentWindowTimer);
+        studentWindowTimer = null;
+      }
+    }
+
     function showAuthPage() {
+      stopStudentWindowTimer();
       document.getElementById('teacherAppShell').classList.add('hidden');
       document.getElementById('studentCheckinPage').classList.add('hidden');
       document.getElementById('authPage').classList.remove('hidden');
     }
 
     async function enterTeacherApp() {
+      stopStudentWindowTimer();
       document.getElementById('authPage').classList.add('hidden');
       document.getElementById('studentCheckinPage').classList.add('hidden');
       document.getElementById('teacherAppShell').classList.remove('hidden');
@@ -1508,8 +1520,8 @@
           title: session.title,
           date: session.date,
           time: session.time,
-          on_time_minutes: session.onTimeMinutes || 10,
-          late_minutes: session.lateMinutes || 10,
+          on_time_minutes: getSessionDurations(session).onTimeMinutes,
+          late_minutes: getSessionDurations(session).lateMinutes,
           allow_multi_phone: !!session.allowMultiPhone,
           records_json: JSON.stringify(session.records || {}),
           updated_at: Date.now(),
@@ -1611,16 +1623,94 @@
       return `${base}?t=${token}`;
     }
 
+    function normalizeJalaliDate(raw) {
+      const s = toEn(String(raw || ''))
+        .replace(/[٠-٩]/g, d => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)))
+        .replace(/-/g, '/')
+        .trim();
+      const m = s.match(/^(\d{4})\/(\d{1,2})\/(\d{1,2})$/);
+      if (!m) return s;
+      return `${m[1]}/${m[2].padStart(2, '0')}/${m[3].padStart(2, '0')}`;
+    }
+
+    function normalizeTimeHHMM(raw) {
+      const s = toEn(String(raw || ''))
+        .replace(/[٠-٩]/g, d => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)))
+        .trim();
+      const m = s.match(/^(\d{1,2}):(\d{1,2})/);
+      if (!m) return s;
+      return `${m[1].padStart(2, '0')}:${m[2].padStart(2, '0')}`;
+    }
+
+    function getSessionDurations(s) {
+      const parseMin = (val, fallback) => {
+        if (val === 0 || val === '0') return 0;
+        if (val === null || val === undefined || val === '') return fallback;
+        const n = Number(val);
+        return Number.isFinite(n) ? Math.max(0, Math.floor(n)) : fallback;
+      };
+      return {
+        onTimeMinutes: parseMin(s?.onTimeMinutes, 10),
+        lateMinutes: parseMin(s?.lateMinutes, 10),
+      };
+    }
+
+    function formatCountdownSeconds(totalSec) {
+      const sec = Math.max(0, Math.floor(Number(totalSec) || 0));
+      const h = Math.floor(sec / 3600);
+      const m = Math.floor((sec % 3600) / 60);
+      const r = sec % 60;
+      if (h > 0) {
+        return toFa(`${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`);
+      }
+      return toFa(`${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`);
+    }
+
     function getSessionLiveStatus(s) {
       const today = getTodayJalali();
-      if (s.date > today) return { code: 'scheduled', label: 'زمان‌بندی شده', cls: 'bg-brand-50 text-brand-700 border border-brand-200' };
-      if (s.date < today) return { code: 'ended', label: 'پایان یافته', cls: 'bg-slate-100 text-slate-600 border border-slate-300' };
-      const nowMin = timeToMinutes(getCurrentTimeHHMM());
-      const startMin = timeToMinutes(s.time);
-      const endMin = startMin + Number(s.onTimeMinutes || 10) + Number(s.lateMinutes || 10);
-      if (nowMin < startMin) return { code: 'scheduled', label: 'زمان‌بندی شده', cls: 'bg-brand-50 text-brand-700 border border-brand-200' };
-      if (nowMin <= endMin) return { code: 'active', label: 'در حال ثبت', cls: 'bg-leaf-50 text-leaf-700 border border-leaf-200' };
-      return { code: 'ended', label: 'پایان یافته', cls: 'bg-slate-100 text-slate-600 border border-slate-300' };
+      const sDate = normalizeJalaliDate(s?.date);
+      const sTime = normalizeTimeHHMM(s?.time);
+      const { onTimeMinutes, lateMinutes } = getSessionDurations(s);
+
+      if (!sDate || !sTime || !sTime.includes(':')) {
+        return { code: 'ended', label: 'پایان یافته', cls: 'bg-slate-100 text-slate-600 border border-slate-300', phase: 'ended', secToStart: 0, secToEnd: 0 };
+      }
+
+      if (sDate > today) {
+        return { code: 'scheduled', label: 'زمان‌بندی شده', cls: 'bg-brand-50 text-brand-700 border border-brand-200', phase: 'scheduled', secToStart: null, secToEnd: null };
+      }
+      if (sDate < today) {
+        return { code: 'ended', label: 'پایان یافته', cls: 'bg-slate-100 text-slate-600 border border-slate-300', phase: 'ended', secToStart: 0, secToEnd: 0 };
+      }
+
+      const now = new Date();
+      const nowSec = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
+      const startSec = timeToMinutes(sTime) * 60;
+      const onTimeEndSec = startSec + (onTimeMinutes * 60) + 59;
+      const endSec = startSec + ((onTimeMinutes + lateMinutes) * 60) + 59;
+
+      if (nowSec < startSec) {
+        return {
+          code: 'scheduled',
+          label: 'زمان‌بندی شده',
+          cls: 'bg-brand-50 text-brand-700 border border-brand-200',
+          phase: 'scheduled',
+          secToStart: startSec - nowSec,
+          secToEnd: endSec - nowSec,
+        };
+      }
+      if (nowSec <= endSec) {
+        const isLateNow = onTimeMinutes === 0 || nowSec > onTimeEndSec;
+        return {
+          code: 'active',
+          label: 'در حال ثبت',
+          cls: 'bg-leaf-50 text-leaf-700 border border-leaf-200',
+          phase: isLateNow ? 'late' : 'present',
+          secToStart: 0,
+          secToEnd: endSec - nowSec,
+        };
+      }
+      return { code: 'ended', label: 'پایان یافته', cls: 'bg-slate-100 text-slate-600 border border-slate-300', phase: 'ended', secToStart: 0, secToEnd: 0 };
     }
 
     function quickFilterSessions(code) {
@@ -1777,9 +1867,11 @@
 
     // ==================== ۱. پنل دبیر و ساخت جلسه ====================
     function updateSessionTimePreview() {
-      const start = document.getElementById('sessionTimeInput').value || getCurrentTimeHHMM();
-      const onTime = parseInt(document.getElementById('sessionOnTimeInput').value, 10) || 10;
-      const late = parseInt(document.getElementById('sessionLateInput').value, 10) || 10;
+      const start = normalizeTimeHHMM(document.getElementById('sessionTimeInput').value || getCurrentTimeHHMM());
+      const onRaw = parseInt(document.getElementById('sessionOnTimeInput').value, 10);
+      const lateRaw = parseInt(document.getElementById('sessionLateInput').value, 10);
+      const onTime = Number.isFinite(onRaw) ? Math.max(1, onRaw) : 10;
+      const late = Number.isFinite(lateRaw) ? Math.max(0, lateRaw) : 0;
       const onTimeEnd = addMinutesToTime(start, onTime);
       const lateEnd = addMinutesToTime(onTimeEnd, late);
       document.getElementById('prevOnTimeRange').textContent = `${toFa(start)} تا ${toFa(onTimeEnd)}`;
@@ -1840,10 +1932,12 @@
       e.preventDefault();
       const classId = document.getElementById('sessionClassSelect').value;
       const title = document.getElementById('sessionTitleInput').value.trim();
-      const date = toEn(document.getElementById('sessionDateInput').value.trim());
-      const time = document.getElementById('sessionTimeInput').value;
-      const onTimeMinutes = parseInt(document.getElementById('sessionOnTimeInput').value, 10) || 10;
-      const lateMinutes = parseInt(document.getElementById('sessionLateInput').value, 10) || 10;
+      const date = normalizeJalaliDate(document.getElementById('sessionDateInput').value);
+      const time = normalizeTimeHHMM(document.getElementById('sessionTimeInput').value);
+      const onRaw = parseInt(document.getElementById('sessionOnTimeInput').value, 10);
+      const lateRaw = parseInt(document.getElementById('sessionLateInput').value, 10);
+      const onTimeMinutes = Number.isFinite(onRaw) ? Math.max(1, onRaw) : 10;
+      const lateMinutes = Number.isFinite(lateRaw) ? Math.max(0, lateRaw) : 0;
       const allowMultiPhone = !!document.getElementById('sessionAllowMultiPhone')?.checked;
       const cls = appState.classes.find(c => c.id === classId);
       if (!cls) return;
@@ -1874,8 +1968,9 @@
 
     function buildSessionShareMessage(s) {
       const cls = appState.classes.find(c => c.id === s.classId);
-      const onTimeEnd = addMinutesToTime(s.time, s.onTimeMinutes || 10);
-      const lateEnd = addMinutesToTime(onTimeEnd, s.lateMinutes || 10);
+      const { onTimeMinutes, lateMinutes } = getSessionDurations(s);
+      const onTimeEnd = addMinutesToTime(s.time, onTimeMinutes);
+      const lateEnd = addMinutesToTime(onTimeEnd, lateMinutes);
       const url = getSessionUrl(s.token);
 
       return `📢 اطلاع‌رسانی ثبت حضور در کلاس\n` +
@@ -2019,26 +2114,433 @@
       document.getElementById('rangeReportModal').classList.remove('hidden');
     }
 
-    function exportFilteredCSV() {
+    function cleanExcelText(val) {
+      return String(val ?? '')
+        .replace(/[،,]+/g, ' - ')
+        .replace(/[\r\n]+/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    async function exportFilteredExcel() {
       const sessions = getFilteredSessions();
       if (sessions.length === 0) return showToast('جلسه‌ای برای خروجی اکسل وجود ندارد.', 'warning');
+
       const statusFa = { present: 'حاضر', late: 'تأخیر', absent: 'غایب' };
-      const rows = [['مدرسه', 'کلاس', 'عنوان جلسه', 'تاریخ شمسی', 'نام دانش‌آموز', 'وضعیت', 'ساعت ثبت', 'ثبت توسط']];
+      const todayStr = getTodayJalali();
+      const teacherName = cleanExcelText(appState.settings.teacherName || currentUser?.fullName || 'دبیر گرامی');
+      const fileName = `گزارش-حضور-و-غیاب-معلم-یار-${todayStr.replace(/\//g, '-')}.xlsx`;
+
+      // آماده‌سازی داده‌های شیت ۱ (تفکیکی جلسات) و شیت ۲ (خلاصه وضعیت دانش‌آموزان)
+      const detailRows = [];
+      const summaryMap = new Map();
+      let totalPresent = 0;
+      let totalLate = 0;
+      let totalAbsent = 0;
+
       sessions.forEach(s => {
         const cls = appState.classes.find(c => c.id === s.classId);
         if (!cls) return;
+        const { onTimeMinutes, lateMinutes } = getSessionDurations(s);
+        const sDate = normalizeJalaliDate(s.date);
+        const sTime = normalizeTimeHHMM(s.time);
+        const lateEnd = addMinutesToTime(sTime, onTimeMinutes + lateMinutes);
+        const timeRange = `${sTime} تا ${lateEnd}`;
+
         cls.students.forEach(st => {
           const r = s.records[st.id] || { status: 'absent', time: '', byTeacher: false };
-          rows.push([cls.school, cls.name, s.title, s.date, st.name, statusFa[r.status], r.time || '-', r.byTeacher ? 'دبیر' : 'دانش‌آموز']);
+          const stCode = (r.status === 'present' || r.status === 'late') ? r.status : 'absent';
+          if (stCode === 'present') totalPresent++;
+          else if (stCode === 'late') totalLate++;
+          else totalAbsent++;
+
+          const method = stCode === 'absent'
+            ? 'ثبت نشده'
+            : (r.byTeacher ? 'ثبت توسط دبیر' : 'ثبت توسط دانش‌آموز');
+
+          detailRows.push({
+            school: cleanExcelText(cls.school),
+            className: cleanExcelText(cls.name),
+            sessionTitle: cleanExcelText(s.title),
+            date: cleanExcelText(sDate),
+            timeRange: cleanExcelText(timeRange),
+            studentName: cleanExcelText(st.name),
+            statusCode: stCode,
+            statusLabel: statusFa[stCode],
+            recordedTime: r.time ? cleanExcelText(r.time) : '-',
+            method,
+          });
+
+          if (!summaryMap.has(st.id)) {
+            summaryMap.set(st.id, {
+              school: cleanExcelText(cls.school),
+              className: cleanExcelText(cls.name),
+              studentName: cleanExcelText(st.name),
+              present: 0,
+              late: 0,
+              absent: 0,
+              absentDates: [],
+            });
+          }
+          const sumObj = summaryMap.get(st.id);
+          if (stCode === 'present') sumObj.present++;
+          else if (stCode === 'late') sumObj.late++;
+          else {
+            sumObj.absent++;
+            sumObj.absentDates.push(cleanExcelText(sDate));
+          }
         });
       });
-      const csv = '\uFEFF' + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
-      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `اکسل-تفکیکی-معلم-یار-${getTodayJalali().replace(/\//g, '-')}.csv`;
-      a.click();
-      showToast('فایل اکسل تفکیکی (CSV فارسی) دانلود شد.', 'success');
+
+      if (detailRows.length === 0) {
+        return showToast('دانش‌آموزی برای ایجاد فایل اکسل یافت نشد.', 'warning');
+      }
+
+      const summaryRows = [...summaryMap.values()];
+      const totalRecords = detailRows.length;
+      const overallPct = totalRecords > 0 ? Math.round(((totalPresent + totalLate) / totalRecords) * 100) : 0;
+
+      // روش اصلی: ساخت فایل XLSX کاملاً قالب‌بندی‌شده با فونت Vazirmatn و کادربندی سطر و ستون
+      if (window.ExcelJS) {
+        try {
+          const wb = new window.ExcelJS.Workbook();
+          wb.creator = 'معلم یار';
+          wb.created = new Date();
+          wb.modified = new Date();
+
+          const thinBorder = {
+            top: { style: 'thin', color: { argb: 'FFCBD5E1' } },
+            left: { style: 'thin', color: { argb: 'FFCBD5E1' } },
+            bottom: { style: 'thin', color: { argb: 'FFCBD5E1' } },
+            right: { style: 'thin', color: { argb: 'FFCBD5E1' } },
+          };
+          const headerBorder = {
+            top: { style: 'medium', color: { argb: 'FF0F766E' } },
+            left: { style: 'thin', color: { argb: 'FFFFFFFF' } },
+            bottom: { style: 'medium', color: { argb: 'FF0F766E' } },
+            right: { style: 'thin', color: { argb: 'FFFFFFFF' } },
+          };
+          const totalBorder = {
+            top: { style: 'medium', color: { argb: 'FF334155' } },
+            left: { style: 'thin', color: { argb: 'FF94A3B8' } },
+            bottom: { style: 'medium', color: { argb: 'FF334155' } },
+            right: { style: 'thin', color: { argb: 'FF94A3B8' } },
+          };
+
+          const styleMergedBanner = (ws, rowNum, colCount, text, bgArgb, fgArgb, fontSize, rowHeight, bold = true) => {
+            ws.mergeCells(rowNum, 1, rowNum, colCount);
+            const row = ws.getRow(rowNum);
+            row.height = rowHeight;
+            for (let c = 1; c <= colCount; c++) {
+              const cell = row.getCell(c);
+              cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: bgArgb } };
+              cell.border = thinBorder;
+              cell.font = { name: 'Vazirmatn', size: fontSize, bold, color: { argb: fgArgb } };
+              cell.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true, readingOrder: 'rtl' };
+            }
+            row.getCell(1).value = text;
+          };
+
+          // ========== شیت ۱: گزارش تفکیکی حضور و غیاب ==========
+          const ws1 = wb.addWorksheet('گزارش تفکیکی', {
+            views: [{ rightToLeft: true, state: 'frozen', ySplit: 3, showGridLines: true }],
+            pageSetup: {
+              paperSize: 9,
+              orientation: 'landscape',
+              fitToPage: true,
+              fitToWidth: 1,
+              fitToHeight: 0,
+              margins: { left: 0.3, right: 0.3, top: 0.4, bottom: 0.4, header: 0.2, footer: 0.2 },
+            },
+          });
+
+          ws1.columns = [
+            { width: 8 },  // ردیف
+            { width: 22 }, // نام مدرسه
+            { width: 16 }, // کلاس
+            { width: 28 }, // عنوان جلسه
+            { width: 14 }, // تاریخ جلسه
+            { width: 16 }, // بازه مجاز
+            { width: 28 }, // نام و نام خانوادگی
+            { width: 13 }, // وضعیت
+            { width: 12 }, // ساعت ثبت
+            { width: 20 }, // روش ثبت
+          ];
+
+          styleMergedBanner(
+            ws1, 1, 10,
+            'گزارش تفکیکی حضور و غیاب — سامانه معلم یار',
+            'FFEA580C', 'FFFFFFFF', 14, 34, true
+          );
+          styleMergedBanner(
+            ws1, 2, 10,
+            `نام دبیر: ${teacherName}  |  تاریخ خروجی: ${todayStr}  |  تعداد جلسات: ${sessions.length}  |  تعداد کل رکوردها: ${totalRecords}  |  میانگین حضور: ${overallPct}%`,
+            'FFFFF7ED', 'FF1E293B', 10, 24, true
+          );
+
+          const headers1 = [
+            'ردیف',
+            'نام مدرسه',
+            'کلاس',
+            'عنوان جلسه',
+            'تاریخ جلسه',
+            'بازه مجاز ثبت',
+            'نام و نام خانوادگی دانش‌آموز',
+            'وضعیت حضور',
+            'ساعت ثبت',
+            'روش ثبت',
+          ];
+          const hRow1 = ws1.getRow(3);
+          hRow1.height = 28;
+          headers1.forEach((h, i) => {
+            const cell = hRow1.getCell(i + 1);
+            cell.value = h;
+            cell.font = { name: 'Vazirmatn', size: 11, bold: true, color: { argb: 'FFFFFFFF' } };
+            cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF047857' } };
+            cell.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true, readingOrder: 'rtl' };
+            cell.border = headerBorder;
+          });
+
+          detailRows.forEach((item, idx) => {
+            const row = ws1.addRow([
+              idx + 1,
+              item.school,
+              item.className,
+              item.sessionTitle,
+              item.date,
+              item.timeRange,
+              item.studentName,
+              item.statusLabel,
+              item.recordedTime,
+              item.method,
+            ]);
+            row.height = 22;
+            const bgArgb = idx % 2 === 0 ? 'FFFFFFFF' : 'FFF8FAFC';
+
+            for (let c = 1; c <= 10; c++) {
+              const cell = row.getCell(c);
+              cell.font = { name: 'Vazirmatn', size: 10, bold: c === 1 || c === 7, color: { argb: 'FF1E293B' } };
+              cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: bgArgb } };
+              cell.border = thinBorder;
+              const isRightAligned = c === 2 || c === 4 || c === 7;
+              cell.alignment = {
+                horizontal: isRightAligned ? 'right' : 'center',
+                vertical: 'middle',
+                wrapText: true,
+                readingOrder: 'rtl',
+              };
+            }
+
+            const statusCell = row.getCell(8);
+            if (item.statusCode === 'present') {
+              statusCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFDCFCE7' } };
+              statusCell.font = { name: 'Vazirmatn', size: 10, bold: true, color: { argb: 'FF166534' } };
+            } else if (item.statusCode === 'late') {
+              statusCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFEF3C7' } };
+              statusCell.font = { name: 'Vazirmatn', size: 10, bold: true, color: { argb: 'FF92400E' } };
+            } else {
+              statusCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFFE4E6' } };
+              statusCell.font = { name: 'Vazirmatn', size: 10, bold: true, color: { argb: 'FF9F1239' } };
+            }
+          });
+
+          const fRow1Num = 4 + detailRows.length;
+          ws1.mergeCells(fRow1Num, 1, fRow1Num, 7);
+          const fRow1 = ws1.getRow(fRow1Num);
+          fRow1.height = 26;
+          for (let c = 1; c <= 10; c++) {
+            const cell = fRow1.getCell(c);
+            cell.border = totalBorder;
+            cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE2E8F0' } };
+            cell.font = { name: 'Vazirmatn', size: 10, bold: true, color: { argb: 'FF0F172A' } };
+            cell.alignment = { horizontal: 'center', vertical: 'middle', readingOrder: 'rtl' };
+          }
+          fRow1.getCell(1).value = `جمع کل رکوردها: ${totalRecords} مورد (میانگین حضور: ${overallPct}%)`;
+          fRow1.getCell(8).value = `حاضر: ${totalPresent}`;
+          fRow1.getCell(8).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFDCFCE7' } };
+          fRow1.getCell(8).font = { name: 'Vazirmatn', size: 10, bold: true, color: { argb: 'FF166534' } };
+          fRow1.getCell(9).value = `تأخیر: ${totalLate}`;
+          fRow1.getCell(9).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFEF3C7' } };
+          fRow1.getCell(9).font = { name: 'Vazirmatn', size: 10, bold: true, color: { argb: 'FF92400E' } };
+          fRow1.getCell(10).value = `غایب: ${totalAbsent}`;
+          fRow1.getCell(10).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFFE4E6' } };
+          fRow1.getCell(10).font = { name: 'Vazirmatn', size: 10, bold: true, color: { argb: 'FF9F1239' } };
+
+          ws1.autoFilter = 'A3:J3';
+
+          // ========== شیت ۲: خلاصه آمار دانش‌آموزان ==========
+          const ws2 = wb.addWorksheet('خلاصه دانش‌آموزان', {
+            views: [{ rightToLeft: true, state: 'frozen', ySplit: 3, showGridLines: true }],
+            pageSetup: {
+              paperSize: 9,
+              orientation: 'landscape',
+              fitToPage: true,
+              fitToWidth: 1,
+              fitToHeight: 0,
+              margins: { left: 0.3, right: 0.3, top: 0.4, bottom: 0.4, header: 0.2, footer: 0.2 },
+            },
+          });
+
+          ws2.columns = [
+            { width: 8 },  // ردیف
+            { width: 22 }, // نام مدرسه
+            { width: 16 }, // کلاس
+            { width: 28 }, // نام و نام خانوادگی
+            { width: 13 }, // حاضر
+            { width: 13 }, // تأخیر
+            { width: 13 }, // غیبت
+            { width: 14 }, // درصد حضور
+            { width: 32 }, // تاریخ‌های غیبت
+          ];
+
+          styleMergedBanner(
+            ws2, 1, 9,
+            'خلاصه آمار حضور و غیاب دانش‌آموزان — سامانه معلم یار',
+            'FF047857', 'FFFFFFFF', 14, 34, true
+          );
+          styleMergedBanner(
+            ws2, 2, 9,
+            `نام دبیر: ${teacherName}  |  تاریخ خروجی: ${todayStr}  |  تعداد دانش‌آموزان: ${summaryRows.length}  |  تعداد جلسات: ${sessions.length}`,
+            'FFECFDF5', 'FF064E3B', 10, 24, true
+          );
+
+          const headers2 = [
+            'ردیف',
+            'نام مدرسه',
+            'کلاس',
+            'نام و نام خانوادگی دانش‌آموز',
+            'تعداد حاضر',
+            'تعداد تأخیر',
+            'تعداد غیبت',
+            'درصد حضور',
+            'تاریخ‌های غیبت',
+          ];
+          const hRow2 = ws2.getRow(3);
+          hRow2.height = 28;
+          headers2.forEach((h, i) => {
+            const cell = hRow2.getCell(i + 1);
+            cell.value = h;
+            cell.font = { name: 'Vazirmatn', size: 11, bold: true, color: { argb: 'FFFFFFFF' } };
+            cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFEA580C' } };
+            cell.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true, readingOrder: 'rtl' };
+            cell.border = {
+              top: { style: 'medium', color: { argb: 'FFC2410C' } },
+              left: { style: 'thin', color: { argb: 'FFFFFFFF' } },
+              bottom: { style: 'medium', color: { argb: 'FFC2410C' } },
+              right: { style: 'thin', color: { argb: 'FFFFFFFF' } },
+            };
+          });
+
+          summaryRows.forEach((item, idx) => {
+            const tot = item.present + item.late + item.absent;
+            const ratio = tot > 0 ? (item.present + item.late) / tot : 0;
+            const row = ws2.addRow([
+              idx + 1,
+              item.school,
+              item.className,
+              item.studentName,
+              item.present,
+              item.late,
+              item.absent,
+              ratio,
+              item.absentDates.length ? item.absentDates.join(' | ') : 'بدون غیبت',
+            ]);
+            row.height = 22;
+            const bgArgb = idx % 2 === 0 ? 'FFFFFFFF' : 'FFF8FAFC';
+
+            for (let c = 1; c <= 9; c++) {
+              const cell = row.getCell(c);
+              cell.font = { name: 'Vazirmatn', size: 10, bold: c === 1 || c === 4, color: { argb: 'FF1E293B' } };
+              cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: bgArgb } };
+              cell.border = thinBorder;
+              cell.alignment = {
+                horizontal: (c === 2 || c === 4 || c === 9) ? 'right' : 'center',
+                vertical: 'middle',
+                wrapText: true,
+                readingOrder: 'rtl',
+              };
+            }
+            if (item.absent > 0) {
+              row.getCell(7).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFFE4E6' } };
+              row.getCell(7).font = { name: 'Vazirmatn', size: 10, bold: true, color: { argb: 'FF9F1239' } };
+            }
+            row.getCell(8).numFmt = '0%';
+          });
+
+          const lastSumRow = 3 + summaryRows.length;
+          const fRow2Num = lastSumRow + 1;
+          ws2.mergeCells(fRow2Num, 1, fRow2Num, 4);
+          const fRow2 = ws2.getRow(fRow2Num);
+          fRow2.height = 26;
+          for (let c = 1; c <= 9; c++) {
+            const cell = fRow2.getCell(c);
+            cell.border = totalBorder;
+            cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE2E8F0' } };
+            cell.font = { name: 'Vazirmatn', size: 10, bold: true, color: { argb: 'FF0F172A' } };
+            cell.alignment = { horizontal: 'center', vertical: 'middle', readingOrder: 'rtl' };
+          }
+          fRow2.getCell(1).value = 'جمع کل آمار کلاس';
+          fRow2.getCell(5).value = { formula: `SUM(E4:E${lastSumRow})`, result: totalPresent };
+          fRow2.getCell(6).value = { formula: `SUM(F4:F${lastSumRow})`, result: totalLate };
+          fRow2.getCell(7).value = { formula: `SUM(G4:G${lastSumRow})`, result: totalAbsent };
+          fRow2.getCell(8).value = {
+            formula: `IF((E${fRow2Num}+F${fRow2Num}+G${fRow2Num})>0,(E${fRow2Num}+F${fRow2Num})/(E${fRow2Num}+F${fRow2Num}+G${fRow2Num}),0)`,
+            result: totalRecords > 0 ? (totalPresent + totalLate) / totalRecords : 0,
+          };
+          fRow2.getCell(8).numFmt = '0%';
+          fRow2.getCell(9).value = '-';
+
+          ws2.autoFilter = 'A3:I3';
+
+          const buffer = await wb.xlsx.writeBuffer();
+          const blob = new Blob([buffer], {
+            type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+          });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = fileName;
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(url), 1500);
+          showToast('فایل اکسل تفکیکی (XLSX) با فونت وزیرمتن دانلود شد.', 'success');
+          return;
+        } catch (excelErr) {
+          console.error('ExcelJS export error, falling back to SheetJS XLSX:', excelErr);
+        }
+      }
+
+      // روش پشتیبان (SheetJS XLSX — همچنان بدون کاما و با ستون‌بندی واقعی)
+      if (window.XLSX) {
+        const aoa1 = [
+          ['گزارش تفکیکی حضور و غیاب — سامانه معلم یار'],
+          [`نام دبیر: ${teacherName} | تاریخ خروجی: ${todayStr} | تعداد جلسات: ${sessions.length} | میانگین حضور: ${overallPct}%`],
+          ['ردیف', 'نام مدرسه', 'کلاس', 'عنوان جلسه', 'تاریخ جلسه', 'بازه مجاز ثبت', 'نام و نام خانوادگی دانش‌آموز', 'وضعیت حضور', 'ساعت ثبت', 'روش ثبت'],
+          ...detailRows.map((it, idx) => [
+            idx + 1, it.school, it.className, it.sessionTitle, it.date,
+            it.timeRange, it.studentName, it.statusLabel, it.recordedTime, it.method,
+          ]),
+        ];
+        const wsFallback = XLSX.utils.aoa_to_sheet(aoa1);
+        wsFallback['!merges'] = [
+          { s: { r: 0, c: 0 }, e: { r: 0, c: 9 } },
+          { s: { r: 1, c: 0 }, e: { r: 1, c: 9 } },
+        ];
+        wsFallback['!cols'] = [
+          { wch: 8 }, { wch: 22 }, { wch: 16 }, { wch: 28 }, { wch: 14 },
+          { wch: 16 }, { wch: 28 }, { wch: 13 }, { wch: 12 }, { wch: 20 },
+        ];
+        const wbFallback = XLSX.utils.book_new();
+        wbFallback.Workbook = { Views: [{ RTL: true }] };
+        XLSX.utils.book_append_sheet(wbFallback, wsFallback, 'گزارش تفکیکی');
+        XLSX.writeFile(wbFallback, fileName);
+        showToast('فایل اکسل تفکیکی (XLSX) دانلود شد.', 'success');
+      } else {
+        showToast('کتابخانه اکسل بارگذاری نشد. اتصال اینترنت را بررسی کنید.', 'error');
+      }
+    }
+
+    function exportFilteredCSV() {
+      return exportFilteredExcel();
     }
 
     function deleteSession(id) {
@@ -2161,17 +2663,28 @@
       const s = appState.sessions.find(x => x.id === currentLiveSessionId);
       if (!s) return;
       const mins = Number(extraMinutes) || 5;
-      const prevEndMin = timeToMinutes(s.time) + Number(s.onTimeMinutes || 10) + Number(s.lateMinutes || 10);
+      const { onTimeMinutes, lateMinutes } = getSessionDurations(s);
       const nowMin = timeToMinutes(getCurrentTimeHHMM());
       const today = getTodayJalali();
+      const sDate = normalizeJalaliDate(s.date);
+      const sTime = normalizeTimeHHMM(s.time);
+      const startMin = timeToMinutes(sTime);
+      const prevEndMin = startMin + onTimeMinutes + lateMinutes;
 
-      // اگر زمان جلسه قبلاً تمام شده، مهلت را از زمان فعلی محاسبه می‌کنیم تا بلافاصله فعال شود
-      if (s.date < today || nowMin > prevEndMin) {
+      // اگر زمان جلسه قبلاً تمام شده یا تاریخ دیگری بوده، مهلت را طوری تنظیم می‌کنیم که همین الان فعال شود
+      if (sDate < today || sDate > today || nowMin > prevEndMin || nowMin < startMin) {
         s.date = today;
-        s.onTimeMinutes = 0;
-        s.lateMinutes = Math.max(1, (nowMin - timeToMinutes(s.time)) + mins);
+        if (sDate !== today || nowMin < startMin) {
+          s.time = getCurrentTimeHHMM();
+          s.onTimeMinutes = 0;
+          s.lateMinutes = mins;
+        } else {
+          s.time = sTime;
+          s.onTimeMinutes = 0;
+          s.lateMinutes = Math.max(1, (nowMin - startMin) + mins);
+        }
       } else {
-        s.lateMinutes = Number(s.lateMinutes || 0) + mins;
+        s.lateMinutes = lateMinutes + mins;
       }
 
       await saveState();
@@ -2207,6 +2720,7 @@
     }
 
     function exitStudentPreview() {
+      stopStudentWindowTimer();
       isStudentPreviewMode = false;
       document.getElementById('studentCheckinPage').classList.add('hidden');
       document.getElementById('teacherAppShell').classList.remove('hidden');
@@ -2214,6 +2728,7 @@
     }
 
     async function showStudentCheckinView(token) {
+      stopStudentWindowTimer();
       document.getElementById('authPage').classList.add('hidden');
       document.getElementById('teacherAppShell').classList.add('hidden');
       document.getElementById('studentCheckinPage').classList.remove('hidden');
@@ -2241,10 +2756,10 @@
               className: d.class_name,
               students: JSON.parse(d.students_json || '[]'),
               title: d.title,
-              date: d.date,
-              time: d.time,
-              onTimeMinutes: d.on_time_minutes || 10,
-              lateMinutes: d.late_minutes || 10,
+              date: normalizeJalaliDate(d.date),
+              time: normalizeTimeHHMM(d.time),
+              onTimeMinutes: (d.on_time_minutes !== null && d.on_time_minutes !== undefined) ? Number(d.on_time_minutes) : 10,
+              lateMinutes: (d.late_minutes !== null && d.late_minutes !== undefined) ? Number(d.late_minutes) : 10,
               allowMultiPhone: Boolean(d.allow_multi_phone),
               records: JSON.parse(d.records_json || '{}'),
             };
@@ -2256,8 +2771,13 @@
         const localSes = appState.sessions.find(s => s.token === token);
         if (localSes) {
           const cls = appState.classes.find(c => c.id === localSes.classId);
+          const { onTimeMinutes, lateMinutes } = getSessionDurations(localSes);
           sessionObj = {
             ...localSes,
+            date: normalizeJalaliDate(localSes.date),
+            time: normalizeTimeHHMM(localSes.time),
+            onTimeMinutes,
+            lateMinutes,
             schoolName: cls ? cls.school : '',
             className: cls ? cls.name : '',
             students: cls ? cls.students : [],
@@ -2279,24 +2799,33 @@
     }
 
     function renderStudentPageContent(sessionObj) {
+      stopStudentWindowTimer();
       const body = document.getElementById('studentPageBody');
-      const onTimeEnd = addMinutesToTime(sessionObj.time, sessionObj.onTimeMinutes || 10);
-      const lateEnd = addMinutesToTime(onTimeEnd, sessionObj.lateMinutes || 10);
+      const { onTimeMinutes, lateMinutes } = getSessionDurations(sessionObj);
+      const sDate = normalizeJalaliDate(sessionObj.date);
+      const sTime = normalizeTimeHHMM(sessionObj.time);
+      sessionObj.date = sDate;
+      sessionObj.time = sTime;
+      sessionObj.onTimeMinutes = onTimeMinutes;
+      sessionObj.lateMinutes = lateMinutes;
+
+      const onTimeEnd = addMinutesToTime(sTime, onTimeMinutes);
+      const lateEnd = addMinutesToTime(onTimeEnd, lateMinutes);
       const statusInfo = getSessionLiveStatus(sessionObj);
       const lockKey = `mojeze_lock_${sessionObj.token}`;
       const lockedName = localStorage.getItem(lockKey);
 
-      let headerHtml = `
+      const headerHtml = `
         <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200/70 space-y-2">
           <div class="flex items-center justify-between gap-2">
             <span class="px-2.5 py-0.5 rounded-lg bg-brand-100 text-brand-700 text-xs font-extrabold">${sessionObj.className}</span>
             <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold ${statusInfo.cls}">${statusInfo.label}</span>
           </div>
           <h2 class="text-base font-black text-slate-800">${sessionObj.title}</h2>
-          <p class="text-xs text-slate-500 font-bold">🏫 مدرسه: ${sessionObj.schoolName} | 📅 تاریخ: ${toFa(sessionObj.date)}</p>
+          <p class="text-xs text-slate-500 font-bold">🏫 مدرسه: ${sessionObj.schoolName} | 📅 تاریخ: ${toFa(sDate)}</p>
           <div class="pt-1.5 border-t border-slate-200/70 text-[11px] font-bold text-slate-600 flex flex-wrap justify-between gap-1">
-            <span>✅ به‌موقع: ${toFa(sessionObj.time)} تا ${toFa(onTimeEnd)}</span>
-            <span>⏳ تأخیر تا: ${toFa(lateEnd)}</span>
+            <span>✅ به‌موقع: ${onTimeMinutes > 0 ? `${toFa(sTime)} تا ${toFa(onTimeEnd)}` : '—'}</span>
+            <span>⏳ مهلت نهایی تا: ${toFa(lateEnd)}</span>
           </div>
         </div>
       `;
@@ -2304,6 +2833,97 @@
       const canUseMultiPhone = Boolean(sessionObj.allowMultiPhone);
       const multiModeKey = `mojeze_multi_phone_${sessionObj.token}`;
       const isMultiPhone = canUseMultiPhone && (localStorage.getItem(multiModeKey) === '1');
+
+      // ۱. اگر قبلاً با این گوشی ثبت شده (و حالت پیاپی روشن نیست)، کارت تأیید ثبت نمایش داده شود
+      if (lockedName && !isMultiPhone) {
+        const allowAnotherNow = canUseMultiPhone && (statusInfo.code === 'active' || isStudentPreviewMode);
+        const multiBannerLocked = allowAnotherNow ? `
+          <div class="flex items-center justify-between gap-2 bg-leaf-50/80 border border-leaf-200/80 rounded-xl px-3 py-2.5 text-[11px]">
+            <span class="font-extrabold text-leaf-800">📱 ثبت اسامی با یک گوشی برای این جلسه فعال است</span>
+            <button type="button" onclick="toggleMultiPhoneMode('${sessionObj.token}')" class="px-2.5 py-1 rounded-lg font-extrabold transition bg-white border border-slate-200 text-slate-700">ثبت نفر بعدی</button>
+          </div>` : '';
+
+        body.innerHTML = headerHtml + multiBannerLocked + `
+          <div class="bg-leaf-50 border-2 border-leaf-300 rounded-2xl p-5 text-center space-y-2.5">
+            <p class="text-3xl">✅</p>
+            <h3 class="text-base font-black text-leaf-800">حضور شما با موفقیت ثبت شد!</h3>
+            <p class="text-xs text-leaf-700 leading-relaxed">نام ثبت‌شده با این گوشی: <strong>${lockedName}</strong></p>
+            <p class="text-[11px] text-slate-500 pt-1">${allowAnotherNow ? 'برای ثبت حضور نفر بعدی با همین گوشی، دکمه «ثبت نفر بعدی» را بزنید.' : 'به دلیل قفل ضدتقلب، هر گوشی فقط یک بار امکان ثبت دارد. در صورت گوشی مشترک به دبیر اطلاع دهید.'}</p>
+            ${allowAnotherNow
+              ? `<button type="button" onclick="resetStudentTestLock('${sessionObj.token}')" class="mt-2 px-4 py-2 rounded-xl bg-brand-600 text-white text-xs font-bold">🔓 ثبت نفر بعدی با این گوشی</button>`
+              : (isStudentPreviewMode ? `<button type="button" onclick="resetStudentTestLock('${sessionObj.token}')" class="mt-2 px-4 py-2 rounded-xl bg-brand-600 text-white text-xs font-bold">🔓 ریست قفل تست</button>` : '')}
+          </div>
+        `;
+        return;
+      }
+
+      // ۲. محدودیت زمانی دقیق: قبل از رسیدن زمان تعیین‌شده توسط معلم، اجازه ثبت حضور وجود ندارد
+      if (statusInfo.code === 'scheduled' && !isStudentPreviewMode) {
+        const countdownHtml = statusInfo.secToStart !== null
+          ? `<div class="bg-white border border-brand-200 rounded-xl px-3.5 py-2 inline-flex items-center gap-2 text-xs font-extrabold text-brand-700">
+               <span>⏱️ زمان باقی‌مانده تا شروع:</span>
+               <span id="studentStartCountdown" class="tabular-nums text-sm">${formatCountdownSeconds(statusInfo.secToStart)}</span>
+             </div>`
+          : '';
+
+        body.innerHTML = headerHtml + `
+          <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-5 text-center space-y-3">
+            <p class="text-3xl">🕒</p>
+            <h3 class="text-sm font-black text-amber-900">زمان ثبت حضور این جلسه هنوز فرا نرسیده است</h3>
+            <p class="text-xs text-amber-800 leading-relaxed">
+              فقط در بازه زمانی تعیین‌شده توسط دبیر (تاریخ <strong>${toFa(sDate)}</strong>، از ساعت <strong>${toFa(sTime)}</strong> تا <strong>${toFa(lateEnd)}</strong>) مجاز به ثبت حضور هستید.
+            </p>
+            ${countdownHtml}
+            <div class="pt-1">
+              <button type="button" onclick="showStudentCheckinView('${sessionObj.token}')" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-extrabold transition">
+                🔄 بررسی مجدد وضعیت
+              </button>
+            </div>
+          </div>
+        `;
+
+        studentWindowTimer = setInterval(() => {
+          const st = getSessionLiveStatus(sessionObj);
+          if (st.code !== 'scheduled') {
+            stopStudentWindowTimer();
+            renderStudentPageContent(sessionObj);
+            return;
+          }
+          const cdEl = document.getElementById('studentStartCountdown');
+          if (cdEl && st.secToStart !== null) cdEl.textContent = formatCountdownSeconds(st.secToStart);
+        }, 1000);
+        return;
+      }
+
+      // ۳. محدودیت زمانی دقیق: پس از پایان زمان تعیین‌شده توسط معلم، اجازه ثبت حضور وجود ندارد
+      if (statusInfo.code === 'ended' && !isStudentPreviewMode) {
+        body.innerHTML = headerHtml + `
+          <div class="bg-rose-50 border-2 border-rose-200 rounded-2xl p-5 text-center space-y-3">
+            <p class="text-3xl">⛔</p>
+            <h3 class="text-sm font-black text-rose-800">مهلت ثبت حضور این جلسه به پایان رسیده است</h3>
+            <p class="text-xs text-rose-700 leading-relaxed">
+              بازه مجاز ثبت حضور (${toFa(sDate)}، از ساعت <strong>${toFa(sTime)}</strong> تا <strong>${toFa(lateEnd)}</strong>) تمام شده است و در خارج از این زمان امکان ثبت حضور وجود ندارد.
+            </p>
+            <button type="button" onclick="showStudentCheckinView('${sessionObj.token}')" class="px-4 py-2 rounded-xl bg-slate-700 hover:bg-slate-800 text-white text-xs font-extrabold transition">
+              🔄 بررسی مجدد (در صورت تمدید مهلت توسط دبیر)
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      const previewTimeNotice = (isStudentPreviewMode && statusInfo.code !== 'active')
+        ? `<div class="bg-amber-50 border border-amber-300 rounded-xl px-3.5 py-2.5 text-[11px] font-bold text-amber-900 leading-relaxed">
+             ⚠️ حالت پیش‌نمایش دبیر: هم‌اکنون خارج از بازه مجاز ثبت حضور (${statusInfo.label}) هستید. در لینک واقعی، دانش‌آموز در این زمان پیام محدودیت زمانی را می‌بیند و اجازه ثبت ندارد.
+           </div>`
+        : '';
+
+      const activeCountdownBar = (!isStudentPreviewMode && statusInfo.code === 'active')
+        ? `<div class="flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-[11px] font-extrabold border ${statusInfo.phase === 'late' ? 'bg-amber-50 border-amber-200 text-amber-900' : 'bg-leaf-50 border-leaf-200 text-leaf-800'}">
+             <span id="studentActivePhaseText">${statusInfo.phase === 'late' ? '⏳ هم‌اکنون ثبت با تأخیر انجام می‌شود' : '✅ در بازه حضور به‌موقع هستید'}</span>
+             <span class="tabular-nums">پایان مهلت: <strong id="studentEndCountdown">${formatCountdownSeconds(statusInfo.secToEnd)}</strong></span>
+           </div>`
+        : '';
 
       const multiToggleHtml = canUseMultiPhone ? `
         <div class="flex items-center justify-between gap-2 bg-leaf-50/80 border border-leaf-200/80 rounded-xl px-3 py-2.5 text-[11px]">
@@ -2314,31 +2934,7 @@
         </div>
       ` : '';
 
-      if (lockedName && !isMultiPhone) {
-        body.innerHTML = headerHtml + multiToggleHtml + `
-          <div class="bg-leaf-50 border-2 border-leaf-300 rounded-2xl p-5 text-center space-y-2.5">
-            <p class="text-3xl">✅</p>
-            <h3 class="text-base font-black text-leaf-800">حضور شما با موفقیت ثبت شد!</h3>
-            <p class="text-xs text-leaf-700 leading-relaxed">نام ثبت‌شده با این گوشی: <strong>${lockedName}</strong></p>
-            <p class="text-[11px] text-slate-500 pt-1">${canUseMultiPhone ? 'برای ثبت حضور نفر بعدی با همین گوشی، دکمه «ثبت نفر بعدی» را بزنید.' : 'به دلیل قفل ضدتقلب، هر گوشی فقط یک بار امکان ثبت دارد. در صورت گوشی مشترک به دبیر اطلاع دهید.'}</p>
-            ${canUseMultiPhone ? `<button type="button" onclick="resetStudentTestLock('${sessionObj.token}')" class="mt-2 px-4 py-2 rounded-xl bg-brand-600 text-white text-xs font-bold">🔓 ثبت نفر بعدی با این گوشی</button>` : (isStudentPreviewMode ? `<button type="button" onclick="resetStudentTestLock('${sessionObj.token}')" class="mt-2 px-4 py-2 rounded-xl bg-brand-600 text-white text-xs font-bold">🔓 ریست قفل تست</button>` : '')}
-          </div>
-        `;
-        return;
-      }
-
-      if (statusInfo.code === 'ended' && !isStudentPreviewMode) {
-        body.innerHTML = headerHtml + `
-          <div class="bg-slate-100 border border-slate-300 rounded-2xl p-5 text-center space-y-2">
-            <p class="text-2xl">⌛</p>
-            <h3 class="text-sm font-black text-slate-800">مهلت ثبت حضور این جلسه به پایان رسیده است</h3>
-            <p class="text-xs text-slate-600 leading-relaxed">زمان حضور به‌موقع و مهلت تأخیر این جلسه تمام شده است. در صورت نیاز به ثبت دستی، با دبیر خود هماهنگ کنید.</p>
-          </div>
-        `;
-        return;
-      }
-
-      body.innerHTML = headerHtml + multiToggleHtml + `
+      body.innerHTML = headerHtml + previewTimeNotice + activeCountdownBar + multiToggleHtml + `
         <div class="space-y-3">
           <div>
             <label for="studentSearchInput" class="block text-xs font-bold text-slate-600 mb-1.5">نام و نام خانوادگی را بنویسید:</label>
@@ -2394,33 +2990,86 @@
 
       document.getElementById('studentSearchInput').oninput = renderList;
       renderList();
+
+      // اگر صفحه در بازه فعال باز مانده و زمان تمام شود، فوراً فرم بسته می‌شود
+      if (!isStudentPreviewMode && statusInfo.code === 'active') {
+        studentWindowTimer = setInterval(() => {
+          const st = getSessionLiveStatus(sessionObj);
+          if (st.code !== 'active') {
+            stopStudentWindowTimer();
+            renderStudentPageContent(sessionObj);
+            return;
+          }
+          const cdEl = document.getElementById('studentEndCountdown');
+          const phEl = document.getElementById('studentActivePhaseText');
+          if (cdEl && st.secToEnd !== null) cdEl.textContent = formatCountdownSeconds(st.secToEnd);
+          if (phEl) phEl.textContent = st.phase === 'late' ? '⏳ هم‌اکنون ثبت با تأخیر انجام می‌شود' : '✅ در بازه حضور به‌موقع هستید';
+        }, 1000);
+      }
     }
 
     async function submitStudentCheckin(sessionObj, stuId, btnEl = null) {
       const stu = sessionObj.students.find(x => x.id === stuId);
       if (!stu) return;
 
+      // بررسی مجدد بازه زمانی روی کلاینت قبل از ارسال
+      if (!isStudentPreviewMode) {
+        const preCheck = getSessionLiveStatus(sessionObj);
+        if (preCheck.code !== 'active') {
+          showToast(
+            preCheck.code === 'scheduled'
+              ? 'زمان ثبت حضور هنوز فرا نرسیده است.'
+              : 'مهلت ثبت حضور این جلسه به پایان رسیده است.',
+            'error'
+          );
+          renderStudentPageContent(sessionObj);
+          return;
+        }
+      }
+
       if (btnEl) {
         btnEl.disabled = true;
         btnEl.textContent = 'در حال ثبت...';
       }
 
-      const nowMin = timeToMinutes(getCurrentTimeHHMM());
-      const startMin = timeToMinutes(sessionObj.time);
-      const onTimeEndMin = startMin + Number(sessionObj.onTimeMinutes || 10);
-      const isLate = nowMin > onTimeEndMin;
-      const status = isLate ? 'late' : 'present';
       const nowTime = getCurrentTimeHHMM();
+      let status = 'present';
+      let isLate = false;
 
       if (isCloudEnabled && db) {
         try {
           const { data: latest, error: fetchErr } = await db
             .from('mojeze_sessions')
-            .select('records_json')
+            .select('date, time, on_time_minutes, late_minutes, allow_multi_phone, records_json')
             .eq('token', sessionObj.token)
             .maybeSingle();
 
           if (fetchErr) throw fetchErr;
+
+          if (latest) {
+            sessionObj.date = normalizeJalaliDate(latest.date);
+            sessionObj.time = normalizeTimeHHMM(latest.time);
+            sessionObj.onTimeMinutes = (latest.on_time_minutes !== null && latest.on_time_minutes !== undefined) ? Number(latest.on_time_minutes) : 10;
+            sessionObj.lateMinutes = (latest.late_minutes !== null && latest.late_minutes !== undefined) ? Number(latest.late_minutes) : 10;
+            sessionObj.allowMultiPhone = Boolean(latest.allow_multi_phone);
+          }
+
+          // بررسی قطعی بازه زمانی بر اساس آخرین تنظیمات دبیر در سرور
+          const liveCheck = getSessionLiveStatus(sessionObj);
+          if (!isStudentPreviewMode && liveCheck.code !== 'active') {
+            if (btnEl) { btnEl.disabled = false; btnEl.textContent = '✓ ثبت حضور من'; }
+            showToast(
+              liveCheck.code === 'scheduled'
+                ? 'زمان ثبت حضور این جلسه هنوز فرا نرسیده است.'
+                : 'مهلت ثبت حضور این جلسه به پایان رسیده است.',
+              'error'
+            );
+            renderStudentPageContent(sessionObj);
+            return;
+          }
+
+          isLate = liveCheck.phase === 'late' || (getSessionDurations(sessionObj).onTimeMinutes === 0);
+          status = isLate ? 'late' : 'present';
 
           const mergedRecords = latest?.records_json ? JSON.parse(latest.records_json) : (sessionObj.records || {});
           mergedRecords[stuId] = { status, time: nowTime, byTeacher: false };
@@ -2433,11 +3082,14 @@
 
           if (updErr) throw updErr;
         } catch (e) {
-          if (btnEl) { btnEl.disabled = false; btnEl.textContent = 'ثبت حضور من'; }
+          if (btnEl) { btnEl.disabled = false; btnEl.textContent = '✓ ثبت حضور من'; }
           showToast('خطا در اتصال به سرور! لطفاً دوباره تلاش کنید.', 'error');
           return;
         }
       } else {
+        const localCheck = getSessionLiveStatus(sessionObj);
+        isLate = localCheck.phase === 'late' || (getSessionDurations(sessionObj).onTimeMinutes === 0);
+        status = isLate ? 'late' : 'present';
         sessionObj.records = sessionObj.records || {};
         sessionObj.records[stuId] = { status, time: nowTime, byTeacher: false };
       }
@@ -2456,7 +3108,7 @@
     function resetStudentTestLock(token) {
       localStorage.removeItem(`mojeze_lock_${token}`);
       showStudentCheckinView(token);
-      showToast('قفل تست برای این جلسه ریست شد.', 'info');
+      showToast('قفل ثبت برای این جلسه ریست شد.', 'info');
     }
 
     function toggleMultiPhoneMode(token) {
@@ -4003,9 +4655,9 @@
       switchAuthTab, handleLogin, handleRegister, sanitizePhoneInput, manualRefreshLiveSession,
       toggleSidebar, toggleQuickGuide, switchView, switchDashboardTab, switchClassTab, switchSupportTab,
       updateSessionTimePreview, handleCreateSession, copySessionShareText, copySessionLinkOnly,
-      resetSessionFilters, renderSessionsList, quickFilterSessions, openRangeReportModal, exportFilteredCSV, deleteSession,
+      resetSessionFilters, renderSessionsList, quickFilterSessions, openRangeReportModal, exportFilteredExcel, exportFilteredCSV, deleteSession,
       openLiveModal, closeLiveModal, setLiveFilter, setStudentStatus, markAllPresent, extendSessionDeadline, copyAbsentTextForOffice,
-      openStudentPreview, exitStudentPreview, resetStudentTestLock, toggleMultiPhoneMode, handleOpenByCode,
+      openStudentPreview, exitStudentPreview, showStudentCheckinView, resetStudentTestLock, toggleMultiPhoneMode, handleOpenByCode,
       handleAddClass, deleteClass, openStudentsModal, closeStudentsModal, addBulkStudentsToDraft,
       sortAndDedupeDraft, saveDraftStudents, handleStudentFileUpload,
       updateDraftName: (i, val) => { draftStudents[i].name = val.trim(); },
