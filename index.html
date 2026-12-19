@@ -122,7 +122,7 @@
     </div>
   </div>
 
-  <!-- ==================== ۱.۵. صفحه ورود و ثبت‌نام دبیران ==================== -->
+  <!-- ==================== ۱.۵. صفحه ورود و ثبت‌نام (دبیران + دانش‌آموزان) ==================== -->
   <div id="authPage" class="hidden relative min-h-screen flex flex-col items-center justify-center py-8 px-4 bg-gradient-to-br from-brand-50 via-slate-50 to-leaf-50">
     <!-- لوگوی ثابت گوشه بالا-راست سایت -->
     <div class="hidden sm:flex items-center gap-2.5 fixed top-4 right-4 z-30 bg-white/90 backdrop-blur-md border border-brand-200/80 rounded-2xl px-3 py-2 shadow-md">
@@ -141,11 +141,21 @@
           <img alt="لوگوی معلم یار" class="site-brand-logo w-full h-full object-cover" />
         </div>
         <h1 class="text-2xl font-black text-brand-600">معلم یار</h1>
-        <p class="text-xs font-bold text-leaf-700">سامانه حضور و غیاب آنلاین و هوشمند دبیران</p>
+        <p class="text-xs font-bold text-leaf-700">سامانه حضور و غیاب آنلاین و هوشمند دبیران و دانش‌آموزان</p>
       </div>
 
-      <!-- کارت ورود / ثبت‌نام -->
-      <div class="bg-white rounded-3xl shadow-xl shadow-slate-200/70 border border-slate-100 p-6 space-y-5">
+      <!-- انتخاب نقش: پنل دبیران / پنل دانش‌آموزان -->
+      <div class="bg-white p-1.5 rounded-2xl shadow-md border border-slate-200/80 grid grid-cols-2 gap-1.5">
+        <button type="button" data-action="switchAuthRole" data-arg="teacher" id="authRoleTeacherBtn" class="py-3 rounded-xl text-sm font-black transition bg-gradient-to-l from-brand-500 to-brand-600 text-white shadow-sm">
+          👨‍🏫 پنل دبیران
+        </button>
+        <button type="button" data-action="switchAuthRole" data-arg="student" id="authRoleStudentBtn" class="py-3 rounded-xl text-sm font-black transition text-slate-600 hover:bg-leaf-50 hover:text-leaf-700">
+          🎓 پنل دانش‌آموزان
+        </button>
+      </div>
+
+      <!-- ====== کارت ورود / ثبت‌نام دبیران ====== -->
+      <div id="teacherAuthPanel" class="bg-white rounded-3xl shadow-xl shadow-slate-200/70 border border-slate-100 p-6 space-y-5">
         <!-- تب‌ها -->
         <div class="bg-brand-50/80 p-1.5 rounded-2xl border border-brand-200/70 grid grid-cols-2 gap-1.5">
           <button type="button" data-action="switchAuthTab" data-arg="login" id="authTabLogin" class="py-2.5 rounded-xl text-sm font-extrabold transition bg-white text-brand-600 shadow-sm">
@@ -159,7 +169,7 @@
         <!-- پیام خطا / وضعیت -->
         <div id="authAlert" class="hidden rounded-xl px-4 py-3 text-xs font-bold"></div>
 
-        <!-- فرم ورود -->
+        <!-- فرم ورود دبیر -->
         <form id="loginForm" data-submit="handleLogin" class="space-y-4">
           <div>
             <label class="block text-xs font-bold text-slate-600 mb-1.5">شماره موبایل (نام کاربری)</label>
@@ -175,7 +185,7 @@
           </button>
         </form>
 
-        <!-- فرم ثبت‌نام -->
+        <!-- فرم ثبت‌نام دبیر -->
         <form id="registerForm" data-submit="handleRegister" class="hidden space-y-3.5">
           <div>
             <label class="block text-xs font-bold text-slate-600 mb-1.5">نام و نام خانوادگی *</label>
@@ -200,14 +210,71 @@
         </form>
       </div>
 
+      <!-- ====== کارت ورود / ثبت‌نام دانش‌آموزان (بخش مستقل با کد ملی) ====== -->
+      <div id="studentAuthPanel" class="hidden bg-white rounded-3xl shadow-xl shadow-slate-200/70 border border-leaf-200/80 p-6 space-y-5">
+        <div class="bg-leaf-50/90 p-1.5 rounded-2xl border border-leaf-200/80 grid grid-cols-2 gap-1.5">
+          <button type="button" data-action="switchStudentAuthTab" data-arg="login" id="stuAuthTabLogin" class="py-2.5 rounded-xl text-sm font-extrabold transition bg-white text-leaf-700 shadow-sm">
+            ورود دانش‌آموز
+          </button>
+          <button type="button" data-action="switchStudentAuthTab" data-arg="register" id="stuAuthTabRegister" class="py-2.5 rounded-xl text-sm font-extrabold transition text-slate-600 hover:text-leaf-700">
+            ثبت‌نام دانش‌آموز جدید
+          </button>
+        </div>
+
+        <div id="studentAuthAlert" class="hidden rounded-xl px-4 py-3 text-xs font-bold"></div>
+
+        <!-- فرم ورود دانش‌آموز -->
+        <form id="studentLoginForm" data-submit="handleStudentLogin" class="space-y-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1.5">کد ملی ۱۰ رقمی (نام کاربری)</label>
+            <input type="tel" id="stuLoginNationalId" required dir="ltr" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" title="کد ملی باید دقیقاً ۱۰ رقم باشد" data-national-id="1" placeholder="مثلاً: 1234567890" class="w-full text-right rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none focus:bg-white focus:border-leaf-500" />
+            <p class="text-[11px] text-slate-400 mt-1">حتی با گوشی مشترک والدین یا خواهر و برادر، هر دانش‌آموز با کد ملی خودش وارد می‌شود.</p>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1.5">رمز عبور</label>
+            <input type="password" id="stuLoginPassword" required minlength="6" placeholder="••••••" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none focus:bg-white focus:border-leaf-500" />
+          </div>
+          <button type="submit" id="stuLoginSubmitBtn" class="w-full py-3.5 rounded-xl bg-gradient-to-l from-leaf-500 to-leaf-600 hover:opacity-95 text-white font-extrabold text-sm shadow-md shadow-leaf-500/25 transition">
+            ورود به پنل دانش‌آموز
+          </button>
+        </form>
+
+        <!-- فرم ثبت‌نام دانش‌آموز جدید -->
+        <form id="studentRegisterForm" data-submit="handleStudentRegister" class="hidden space-y-3.5">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1.5">کد عضویت کلاس (دریافتی از دبیر) *</label>
+            <div class="flex gap-2">
+              <input type="text" id="stuRegJoinCode" required dir="ltr" maxlength="12" data-input="lookupJoinCodePreview" placeholder="مثلاً: k7m2p9" class="flex-1 text-left rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm font-bold uppercase outline-none focus:bg-white focus:border-leaf-500" />
+              <button type="button" data-action="lookupJoinCodeNow" class="px-3.5 py-2.5 rounded-xl bg-leaf-50 hover:bg-leaf-100 border border-leaf-200 text-leaf-700 text-xs font-extrabold shrink-0 transition">بررسی کلاس</button>
+            </div>
+            <div id="stuRegClassPreview" class="hidden mt-2 rounded-xl px-3.5 py-2.5 text-xs font-bold"></div>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1.5">نام و نام خانوادگی کامل *</label>
+            <input type="text" id="stuRegFullName" required placeholder="مثلاً: علی محمدی" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm outline-none focus:bg-white focus:border-leaf-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1.5">کد ملی ۱۰ رقمی *</label>
+            <input type="tel" id="stuRegNationalId" required dir="ltr" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" title="کد ملی باید دقیقاً ۱۰ رقم باشد" data-national-id="1" placeholder="مثلاً: 1234567890" class="w-full text-right rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm outline-none focus:bg-white focus:border-leaf-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1.5">رمز عبور دلخواه (حداقل ۶ کاراکتر) *</label>
+            <input type="password" id="stuRegPassword" required minlength="6" placeholder="حداقل ۶ کاراکتر" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm outline-none focus:bg-white focus:border-leaf-500" />
+          </div>
+          <button type="submit" id="stuRegSubmitBtn" class="w-full py-3.5 rounded-xl bg-gradient-to-l from-brand-500 to-brand-600 hover:opacity-95 text-white font-extrabold text-sm shadow-md shadow-brand-500/25 transition">
+            ثبت‌نام و ارسال درخواست تأیید به دبیر
+          </button>
+        </form>
+      </div>
+
       <!-- ورود سریع با کد جلسه (مناسب استفاده با یک گوشی برای جلسه دبیر دیگر) -->
       <div class="bg-white rounded-3xl shadow-md border border-slate-200/80 p-5 space-y-3">
         <div class="flex items-center justify-between">
-          <h2 class="text-sm font-black text-slate-800">📱 حضور و غیاب با یک گوشی (کد جلسه)</h2>
-          <span class="text-[11px] font-bold text-leaf-700 bg-leaf-50 px-2.5 py-0.5 rounded-full">بدون نیاز به حساب</span>
+          <h2 class="text-sm font-black text-slate-800">📱 ورود سریع با کد جلسه</h2>
+          <span class="text-[11px] font-bold text-leaf-700 bg-leaf-50 px-2.5 py-0.5 rounded-full">لینک حضور و غیاب</span>
         </div>
         <p class="text-xs text-slate-500 leading-relaxed">
-          اگر جلسه توسط دبیر دیگری ساخته شده، کد ۶ حرفی یا لینک جلسه را وارد کنید تا با همین گوشی حضور و غیاب انجام شود:
+          کد ۶ حرفی یا لینک جلسه ارسالی دبیر را وارد کنید تا مستقیم صفحه ثبت حضور جلسه باز شود:
         </p>
         <form data-submit="handleOpenByCode" class="flex gap-2">
           <input type="text" id="quickSessionCodeInput" required dir="ltr" placeholder="کد جلسه (مثلاً: a8k3m2) یا لینک" class="flex-1 text-left rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs outline-none focus:bg-white focus:border-brand-500" />
@@ -218,9 +285,119 @@
       </div>
 
       <p class="text-center text-[11px] text-slate-400 font-medium">
-        اطلاعات هر دبیر به‌صورت اختصاصی و همگام روی سرور ابری ذخیره می‌شود.
+        اطلاعات دبیران و دانش‌آموزان به‌صورت رمزنگاری‌شده و همگام روی سرور ابری ذخیره می‌شود.
       </p>
     </div>
+  </div>
+
+  <!-- ==================== ۱.۷. پنل سبک و کارنامه حضور و غیاب دانش‌آموز ==================== -->
+  <div id="studentDashboardPage" class="hidden min-h-screen bg-gradient-to-b from-leaf-50/60 via-slate-50 to-brand-50/40 pb-10">
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200/80 px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-10 h-10 rounded-full overflow-hidden ring-2 ring-leaf-300 shadow-sm shrink-0 bg-[#071a33]">
+          <img alt="لوگوی معلم یار" class="site-brand-logo w-full h-full object-cover" />
+        </div>
+        <div class="min-w-0">
+          <h2 id="stuDashStudentName" class="text-sm sm:text-base font-black text-slate-800 truncate">پنل دانش‌آموز</h2>
+          <p id="stuDashNationalId" class="text-[11px] font-bold text-leaf-700 truncate">کد ملی: ...</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button type="button" data-action="refreshStudentDashboard" class="px-3 py-1.5 rounded-xl bg-leaf-50 hover:bg-leaf-100 border border-leaf-200 text-leaf-700 text-xs font-extrabold transition">🔄 بروزرسانی</button>
+        <button type="button" data-action="toggleStudentPwBox" class="px-3 py-1.5 rounded-xl bg-brand-50 hover:bg-brand-100 border border-brand-200 text-brand-700 text-xs font-extrabold transition">🔑 رمز</button>
+        <button type="button" data-action="handleStudentLogout" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-600 text-xs font-extrabold transition">خروج</button>
+      </div>
+    </header>
+
+    <main class="max-w-4xl mx-auto p-4 sm:p-6 space-y-5 animate-fade">
+      <!-- باکس تغییر رمز عبور دانش‌آموز (بازشونده) -->
+      <div id="stuChangePwBox" class="hidden bg-white rounded-2xl p-5 shadow-sm border-2 border-brand-200 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-black text-brand-700">🔑 تغییر رمز عبور حساب دانش‌آموزی</h3>
+          <button type="button" data-action="toggleStudentPwBox" class="text-xs font-bold text-slate-400 hover:text-slate-600">✕ بستن</button>
+        </div>
+        <form data-submit="handleStudentChangePassword" class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">رمز عبور جدید (حداقل ۶ کاراکتر)</label>
+            <input type="password" id="stuNewPw1" required minlength="6" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm outline-none focus:bg-white focus:border-brand-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">تکرار رمز جدید</label>
+            <input type="password" id="stuNewPw2" required minlength="6" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm outline-none focus:bg-white focus:border-brand-500" />
+          </div>
+          <button type="submit" class="py-2.5 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-extrabold transition">ذخیره رمز جدید</button>
+        </form>
+      </div>
+
+      <!-- ۴ کارت آمار کارنامه حضور و غیاب -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 border-t-4 border-t-leaf-500">
+          <p class="text-[11px] font-bold text-slate-400">درصد حضور من</p>
+          <p id="stuStatPct" class="text-2xl font-black text-leaf-600 mt-1">۰٪</p>
+        </div>
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 border-t-4 border-t-leaf-600">
+          <p class="text-[11px] font-bold text-slate-400">حاضر به‌موقع</p>
+          <p id="stuStatPresent" class="text-2xl font-black text-slate-800 mt-1">۰</p>
+        </div>
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 border-t-4 border-t-brand-500">
+          <p class="text-[11px] font-bold text-slate-400">تأخیر</p>
+          <p id="stuStatLate" class="text-2xl font-black text-brand-600 mt-1">۰</p>
+        </div>
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 border-t-4 border-t-rose-500">
+          <p class="text-[11px] font-bold text-slate-400">غیبت</p>
+          <p id="stuStatAbsent" class="text-2xl font-black text-rose-600 mt-1">۰</p>
+        </div>
+      </div>
+
+      <!-- بخش ۱: جلسات فعال امروز (ثبت حضور تک‌کلیکی بدون نیاز به لینک) -->
+      <div class="bg-white rounded-2xl p-5 shadow-sm border-2 border-leaf-200 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="text-sm sm:text-base font-black text-leaf-800 flex items-center gap-2">
+            <span>🟢</span>
+            <span>جلسات فعال و در حال ثبت امروز</span>
+          </h3>
+          <span id="stuDashServerClock" class="text-[11px] font-bold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-lg"></span>
+        </div>
+        <div id="stuDashActiveSessions" class="space-y-2.5">
+          <p class="text-center text-xs text-slate-400 py-4">در حال بارگذاری...</p>
+        </div>
+      </div>
+
+      <!-- بخش ۲: کلاس‌های من + عضویت در کلاس جدید -->
+      <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-100 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-sm sm:text-base font-black text-slate-800">🏫 کلاس‌های من</h3>
+          <span class="text-[11px] font-bold text-slate-500">پس از تأیید دبیر، امکان ثبت حضور در جلسات کلاس فعال می‌شود</span>
+        </div>
+
+        <form data-submit="handleStudentJoinClass" class="bg-brand-50/70 border border-brand-200/80 rounded-2xl p-3.5 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+          <span class="text-xs font-extrabold text-brand-800 shrink-0">+ عضویت در کلاس جدید:</span>
+          <input type="text" id="stuDashJoinCodeInput" required dir="ltr" maxlength="12" placeholder="کد ۶ حرفی کلاس (مثلاً: k7m2p9)" class="flex-1 text-left rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold uppercase outline-none focus:border-brand-500" />
+          <button type="submit" id="stuDashJoinBtn" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-extrabold shrink-0 transition">ارسال درخواست عضویت</button>
+        </form>
+
+        <div id="stuDashEnrollmentsList" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+      </div>
+
+      <!-- بخش ۳: کارنامه و تاریخچه جلسات -->
+      <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-100 space-y-3">
+        <h3 class="text-sm sm:text-base font-black text-slate-800">📋 کارنامه حضور و غیاب من</h3>
+        <div class="overflow-x-auto">
+          <table class="w-full text-right text-xs sm:text-sm border border-slate-200 rounded-xl overflow-hidden">
+            <thead class="bg-slate-50 text-slate-600 text-xs font-extrabold">
+              <tr>
+                <th class="py-2.5 px-3">تاریخ</th>
+                <th class="py-2.5 px-3">کلاس</th>
+                <th class="py-2.5 px-3">عنوان جلسه</th>
+                <th class="py-2.5 px-3 text-center">وضعیت</th>
+                <th class="py-2.5 px-3 text-center">ساعت ثبت</th>
+              </tr>
+            </thead>
+            <tbody id="stuDashHistoryBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </main>
   </div>
 
   <!-- ==================== ۲. پنل کامل دبیر ==================== -->
@@ -337,6 +514,10 @@
         </div>
 
         <div class="flex items-center gap-2 sm:gap-3">
+          <button type="button" data-action="openPendingEnrollmentsFromTopBar" id="topLeftPendingStudentsWrap" class="hidden items-center gap-1.5 bg-leaf-50 hover:bg-leaf-100 border border-leaf-300 rounded-xl px-2.5 py-1.5 text-xs font-extrabold text-leaf-800 shadow-xs transition">
+            <span>🎓</span>
+            <span id="topLeftPendingStudentsLabel">درخواست دانش‌آموز</span>
+          </button>
           <div id="topLeftTicketAlertWrap" class="hidden items-center gap-1 bg-brand-50 border border-brand-300 rounded-xl px-2.5 py-1.5 text-xs font-extrabold text-brand-700 shadow-xs">
             <button type="button" data-action="openTicketsFromTopBar" id="topLeftTicketBtn" class="flex items-center gap-1.5 hover:underline">
               <span>📩</span>
@@ -547,11 +728,23 @@
                 <span>⏳ مهلت با تأخیر: تا ساعت <strong id="prevLateEnd">--:--</strong></span>
               </div>
 
-              <!-- گزینه فعال‌سازی ثبت اسامی با یک گوشی برای این جلسه -->
+              <!-- گزینه الزام حساب تأییدشده دانش‌آموز (ضد تقلب پیشرفته) -->
+              <div class="bg-leaf-50/80 border border-leaf-300/80 rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+                <label for="sessionRequireApproved" class="flex items-center gap-2.5 cursor-pointer select-none">
+                  <input type="checkbox" id="sessionRequireApproved" checked class="w-4 h-4 accent-leaf-600 rounded cursor-pointer" />
+                  <div>
+                    <span class="text-xs sm:text-sm font-extrabold text-slate-800 block">فقط دانش‌آموزان ثبت‌نام‌شده و تأییدشده این کلاس مجاز به ثبت حضور باشند</span>
+                    <span class="text-[11px] text-leaf-700 font-bold">ثبت حضور تک‌کلیکی با کد ملی، بدون نمایش لیست کل کلاس (مناسب گوشی مشترک خانوادگی)</span>
+                  </div>
+                </label>
+                <span class="text-[11px] font-extrabold text-leaf-700 bg-white px-2.5 py-1 rounded-lg border border-leaf-200 shrink-0">🛡️ ضدتقلب پیشرفته</span>
+              </div>
+
+              <!-- گزینه فعال‌سازی ثبت اسامی با یک گوشی (برای حالت بدون حساب کاربری) -->
               <div class="bg-brand-50/60 border border-brand-200/80 rounded-xl px-4 py-3 flex items-center justify-between gap-3">
                 <label for="sessionAllowMultiPhone" class="flex items-center gap-2.5 cursor-pointer select-none">
                   <input type="checkbox" id="sessionAllowMultiPhone" class="w-4 h-4 accent-brand-600 rounded cursor-pointer" />
-                  <span class="text-xs sm:text-sm font-extrabold text-slate-800">امکان ثبت اسامی با یک گوشی برای این جلسه فعال باشد</span>
+                  <span class="text-xs sm:text-sm font-extrabold text-slate-800">امکان ثبت اسامی با یک گوشی برای این جلسه فعال باشد (در حالت بدون حساب)</span>
                 </label>
                 <span class="text-[11px] font-bold text-brand-700 bg-white px-2.5 py-1 rounded-lg border border-brand-200 shrink-0">نمایش به دانش‌آموز</span>
               </div>
@@ -1020,6 +1213,42 @@
     </div>
   </div>
 
+  <!-- ==================== مودال تأیید دانش‌آموزان ثبت‌نام‌شده کلاس ==================== -->
+  <div id="classEnrollmentsModal" class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs hidden flex items-center justify-center p-3 sm:p-5">
+    <div class="bg-white w-full max-w-3xl max-h-[92vh] rounded-2xl shadow-2xl flex flex-col overflow-hidden animate-fade">
+      <div class="p-4 sm:p-5 bg-gradient-to-l from-leaf-600 to-leaf-500 text-white flex items-center justify-between gap-3">
+        <div>
+          <h3 id="enrollModalTitle" class="text-base sm:text-lg font-black">🎓 تأیید دانش‌آموزان کلاس</h3>
+          <p id="enrollModalSubtitle" class="text-xs text-leaf-100 mt-0.5"></p>
+        </div>
+        <button type="button" data-action="closeClassEnrollmentsModal" class="p-2 rounded-xl bg-white/15 hover:bg-white/25">✕</button>
+      </div>
+
+      <!-- نوار کد عضویت و ارسال لینک -->
+      <div class="px-5 py-3 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2.5">
+        <div class="flex items-center gap-2 text-xs font-extrabold text-slate-700">
+          <span>کد عضویت کلاس:</span>
+          <code id="enrollModalJoinCode" class="px-2.5 py-1 rounded-lg bg-brand-50 border border-brand-200 text-brand-700 font-black tracking-wider" dir="ltr">------</code>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button type="button" data-action="copyActiveClassJoinLink" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 text-xs font-bold transition">🔗 کپی لینک ثبت‌نام</button>
+          <button type="button" data-action="copyActiveClassJoinMessage" class="px-3 py-1.5 rounded-xl bg-leaf-600 hover:bg-leaf-700 text-white text-xs font-bold transition">💬 کپی متن + لینک شاد/ایتا</button>
+          <button type="button" data-action="refreshActiveClassEnrollments" class="px-3 py-1.5 rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-700 text-xs font-bold transition">🔄 بروزرسانی</button>
+        </div>
+      </div>
+
+      <!-- بنر نمایش رمز موقت پس از بازنشانی -->
+      <div id="enrollTempPwBanner" class="hidden mx-5 mt-4 p-3.5 rounded-xl bg-amber-50 border-2 border-amber-300 flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-amber-900">
+        <span id="enrollTempPwText"></span>
+        <button type="button" data-action="copyEnrollTempPw" class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-extrabold transition">📋 کپی رمز موقت</button>
+      </div>
+
+      <div id="classEnrollmentsBody" class="p-5 overflow-y-auto flex-1 space-y-5 bg-slate-50/40">
+        <p class="text-center text-xs text-slate-400 py-8">در حال بارگذاری درخواست‌ها...</p>
+      </div>
+    </div>
+  </div>
+
   <!-- ==================== مودال گزارش جامع غایبین بازه انتخابی ==================== -->
   <div id="rangeReportModal" class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs hidden flex items-center justify-center p-3 sm:p-5">
     <div class="bg-white w-full max-w-3xl max-h-[88vh] rounded-2xl shadow-2xl flex flex-col overflow-hidden animate-fade">
@@ -1251,6 +1480,7 @@
     }
 
     const AUTH_KEY = 'mojeze_auth_session_v3';
+    const STUDENT_AUTH_KEY = 'mojeze_student_session_v1';
     const STORAGE_PREFIX = 'mojeze_state_v2_';
     const DEVICE_SEED_KEY = 'mojeze_device_seed_v1';
 
@@ -1258,7 +1488,16 @@
     let isCloudEnabled = false;
     let currentUser = null; // { phone, fullName, schoolName, isAdmin, isApproved }
     let currentAuthToken = null;
+    let currentStudent = null; // { nationalId, fullName }
+    let currentStudentToken = null;
+    let pendingCheckinTokenAfterAuth = null;
     let serverTimeSync = null; // { serverDate, serverNowSec, syncedAtMs }
+    let teacherEnrollmentsCache = [];
+    let teacherPendingByClass = {};
+    let teacherPendingTotal = 0;
+    let activeEnrollClassId = null;
+    let lastResetTempPw = '';
+    let lastJoinCodeLookupTimer = null;
 
     function escapeHtml(val) {
       return String(val ?? '')
@@ -1295,6 +1534,51 @@
       currentAuthToken = null;
       localStorage.removeItem(AUTH_KEY);
       localStorage.removeItem('mojeze_auth_user_v2');
+    }
+
+    function saveStudentSession(student, studentToken) {
+      currentStudent = student;
+      currentStudentToken = studentToken;
+      localStorage.setItem(STUDENT_AUTH_KEY, JSON.stringify({ student, studentToken }));
+    }
+
+    function clearStudentSession() {
+      currentStudent = null;
+      currentStudentToken = null;
+      localStorage.removeItem(STUDENT_AUTH_KEY);
+    }
+
+    function loadSavedStudentSession() {
+      try {
+        const raw = localStorage.getItem(STUDENT_AUTH_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed?.student?.nationalId && parsed?.studentToken) {
+            currentStudent = parsed.student;
+            currentStudentToken = parsed.studentToken;
+            return true;
+          }
+        }
+      } catch (e) {}
+      return false;
+    }
+
+    function normalizeNationalId(raw) {
+      return toEn(String(raw || ''))
+        .replace(/[٠-٩]/g, d => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)))
+        .replace(/\D/g, '')
+        .slice(0, 10);
+    }
+
+    function isValidNationalId(nid) {
+      return /^\d{10}$/.test(String(nid || ''));
+    }
+
+    function sanitizeNationalIdInput(el) {
+      if (!el) return;
+      const digits = normalizeNationalId(el.value);
+      if (el.value !== digits) el.value = digits;
+      el.setCustomValidity('');
     }
 
     function handleUnauthorizedSession(msg = 'نشست کاربری شما منقضی شده است. لطفاً دوباره وارد شوید.') {
@@ -1558,17 +1842,67 @@
       }
     }
 
-    function showAuthPage() {
+    function switchAuthRole(role) {
+      const isTeacher = role === 'teacher';
+      document.getElementById('teacherAuthPanel')?.classList.toggle('hidden', !isTeacher);
+      document.getElementById('studentAuthPanel')?.classList.toggle('hidden', isTeacher);
+      const tBtn = document.getElementById('authRoleTeacherBtn');
+      const sBtn = document.getElementById('authRoleStudentBtn');
+      if (tBtn) {
+        tBtn.className = isTeacher
+          ? 'py-3 rounded-xl text-sm font-black transition bg-gradient-to-l from-brand-500 to-brand-600 text-white shadow-sm'
+          : 'py-3 rounded-xl text-sm font-black transition text-slate-600 hover:bg-brand-50 hover:text-brand-700';
+      }
+      if (sBtn) {
+        sBtn.className = !isTeacher
+          ? 'py-3 rounded-xl text-sm font-black transition bg-gradient-to-l from-leaf-500 to-leaf-600 text-white shadow-sm'
+          : 'py-3 rounded-xl text-sm font-black transition text-slate-600 hover:bg-leaf-50 hover:text-leaf-700';
+      }
+    }
+
+    function showStudentAuthAlert(msg, type = 'error') {
+      const box = document.getElementById('studentAuthAlert');
+      if (!box) return;
+      box.textContent = msg;
+      box.className = type === 'success'
+        ? 'rounded-xl px-4 py-3 text-xs font-bold bg-leaf-50 text-leaf-800 border border-leaf-300 leading-relaxed'
+        : 'rounded-xl px-4 py-3 text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200 leading-relaxed';
+      box.classList.remove('hidden');
+    }
+
+    function switchStudentAuthTab(tab) {
+      const isLogin = tab === 'login';
+      document.getElementById('studentLoginForm')?.classList.toggle('hidden', !isLogin);
+      document.getElementById('studentRegisterForm')?.classList.toggle('hidden', isLogin);
+      document.getElementById('studentAuthAlert')?.classList.add('hidden');
+      const lBtn = document.getElementById('stuAuthTabLogin');
+      const rBtn = document.getElementById('stuAuthTabRegister');
+      if (lBtn) {
+        lBtn.className = isLogin
+          ? 'py-2.5 rounded-xl text-sm font-extrabold transition bg-white text-leaf-700 shadow-sm'
+          : 'py-2.5 rounded-xl text-sm font-extrabold transition text-slate-600 hover:text-leaf-700';
+      }
+      if (rBtn) {
+        rBtn.className = !isLogin
+          ? 'py-2.5 rounded-xl text-sm font-extrabold transition bg-white text-brand-600 shadow-sm'
+          : 'py-2.5 rounded-xl text-sm font-extrabold transition text-slate-600 hover:text-leaf-700';
+      }
+    }
+
+    function showAuthPage(defaultRole = 'teacher') {
       stopStudentWindowTimer();
       document.getElementById('teacherAppShell').classList.add('hidden');
       document.getElementById('studentCheckinPage').classList.add('hidden');
+      document.getElementById('studentDashboardPage').classList.add('hidden');
       document.getElementById('authPage').classList.remove('hidden');
+      switchAuthRole(defaultRole);
     }
 
     async function enterTeacherApp() {
       stopStudentWindowTimer();
       document.getElementById('authPage').classList.add('hidden');
       document.getElementById('studentCheckinPage').classList.add('hidden');
+      document.getElementById('studentDashboardPage').classList.add('hidden');
       document.getElementById('teacherAppShell').classList.remove('hidden');
 
       loadState();
@@ -1617,6 +1951,8 @@
         }
 
         setSyncBadge('ok', '🛡️ همگام‌سازی امن آنلاین فعال (RLS)');
+        await syncMyClassesToCloud();
+        await refreshTeacherEnrollmentsSummary();
         updateTopLeftTicketAlert();
         applyProfileUI();
         renderDashboard();
@@ -1676,6 +2012,7 @@
             on_time_minutes: getSessionDurations(session).onTimeMinutes,
             late_minutes: getSessionDurations(session).lateMinutes,
             allow_multi_phone: !!session.allowMultiPhone,
+            require_approved_student: !!session.requireApprovedStudent,
             records_json: JSON.stringify(session.records || {}),
           },
         });
@@ -2119,6 +2456,7 @@
       const onTimeMinutes = Number.isFinite(onRaw) ? Math.max(1, onRaw) : 10;
       const lateMinutes = Number.isFinite(lateRaw) ? Math.max(0, lateRaw) : 0;
       const allowMultiPhone = !!document.getElementById('sessionAllowMultiPhone')?.checked;
+      const requireApprovedStudent = !!document.getElementById('sessionRequireApproved')?.checked;
       const cls = appState.classes.find(c => c.id === classId);
       if (!cls) return;
 
@@ -2126,7 +2464,7 @@
       cls.students.forEach(s => records[s.id] = { status: 'absent', time: '', byTeacher: false });
 
       const token = generateToken6();
-      const ses = { id: generateId('ses'), token, classId, title, date, time, onTimeMinutes, lateMinutes, allowMultiPhone, records };
+      const ses = { id: generateId('ses'), token, classId, title, date, time, onTimeMinutes, lateMinutes, allowMultiPhone, requireApprovedStudent, records };
       appState.sessions.unshift(ses);
       await saveState();
       await syncSessionToCloud(ses);
@@ -2161,6 +2499,7 @@
         `مهلت با تأخیر: تا ساعت ${toFa(lateEnd)}\n` +
         `🔗 لینک ثبت حضور:\n${url}\n` +
         `💡 در صورت کندی یا اختلال در شاد، لینک بالا را کپی کرده و در مرورگر کروم (Chrome) باز کنید.\n` +
+        (s.requireApprovedStudent ? `🛡️ ورود با کد ملی تأییدشده توسط دبیر الزامی است.\n` : '') +
         `✨ سامانه حضور و غیاب آنلاین معلم یار`;
     }
 
@@ -2868,6 +3207,7 @@
               <div class="space-y-1">
                 <div class="flex flex-wrap items-center gap-2">
                   <span class="px-2.5 py-0.5 rounded-lg bg-brand-50 text-brand-700 text-xs font-extrabold">${escapeHtml(cls ? cls.name : 'کلاس حذف‌شده')}</span>
+                  ${s.requireApprovedStudent ? `<span class="px-2 py-0.5 rounded-lg bg-leaf-50 text-leaf-700 border border-leaf-200 text-[10px] font-extrabold">🛡️ فقط تأییدشدگان</span>` : ''}
                   <h4 class="text-sm font-extrabold text-slate-800">${escapeHtml(s.title)}</h4>
                 </div>
                 <p class="text-xs text-slate-500">🕒 ${escapeHtml(toFa(s.date))} | ${escapeHtml(toFa(s.time))} <span class="text-slate-300 mx-1">•</span> کد لینک: <code class="text-brand-600 font-bold">${escapeHtml(s.token)}</code></p>
@@ -3533,10 +3873,14 @@
       renderDashboard();
     }
 
+    let lastStudentCheckinSessionObj = null;
+
     async function showStudentCheckinView(token) {
       stopStudentWindowTimer();
+      loadSavedStudentSession();
       document.getElementById('authPage').classList.add('hidden');
       document.getElementById('teacherAppShell').classList.add('hidden');
+      document.getElementById('studentDashboardPage').classList.add('hidden');
       document.getElementById('studentCheckinPage').classList.remove('hidden');
       document.getElementById('studentPreviewBar').classList.toggle('hidden', !isStudentPreviewMode);
 
@@ -3551,6 +3895,7 @@
           const { data, error } = await db.rpc('rpc_get_student_session', {
             p_token: token,
             p_device_fp: deviceFp,
+            p_student_token: currentStudentToken || '',
           });
 
           if (!error && data?.ok && data.session) {
@@ -3566,6 +3911,7 @@
               date: normalizeJalaliDate(data.session.date),
               time: normalizeTimeHHMM(data.session.time),
               serverLockedName: data.lockedName || null,
+              studentAuth: data.studentAuth || { loggedIn: false },
             };
           }
         } catch (e) {}
@@ -3584,8 +3930,10 @@
             lateMinutes,
             schoolName: cls ? cls.school : '',
             className: cls ? cls.name : '',
+            classJoinCode: cls ? (cls.joinCode || '') : '',
             students: cls ? cls.students : [],
             serverLockedName: null,
+            studentAuth: { loggedIn: false },
           };
         }
       }
@@ -3600,6 +3948,7 @@
         return;
       }
 
+      lastStudentCheckinSessionObj = sessionObj;
       renderStudentPageContent(sessionObj);
     }
 
@@ -3618,9 +3967,8 @@
       const lateEnd = addMinutesToTime(onTimeEnd, lateMinutes);
       const useSrvTime = !isStudentPreviewMode && Boolean(serverTimeSync);
       const statusInfo = getSessionLiveStatus(sessionObj, useSrvTime);
-      const lockKey = `mojeze_lock_${sessionObj.token}`;
-      const lockedName = sessionObj.serverLockedName || localStorage.getItem(lockKey);
       const safeTok = escapeHtml(sessionObj.token);
+      const reqApproved = Boolean(sessionObj.requireApprovedStudent);
 
       const headerHtml = `
         <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200/70 space-y-2">
@@ -3637,11 +3985,201 @@
         </div>
       `;
 
+      // ==================== مسیر الف: جلسه ویژه دانش‌آموزان ثبت‌نام‌شده و تأییدشده ====================
+      if (reqApproved) {
+        const sAuth = sessionObj.studentAuth || { loggedIn: false };
+        const safeJoinCode = escapeHtml(sessionObj.classJoinCode || '');
+
+        if (isStudentPreviewMode) {
+          body.innerHTML = headerHtml + `
+            <div class="bg-leaf-50 border-2 border-leaf-300 rounded-2xl p-4 space-y-3 text-center">
+              <p class="text-2xl">🛡️</p>
+              <h3 class="text-sm font-black text-leaf-800">حالت پیش‌نمایش (الزام حساب تأییدشده دانش‌آموز)</h3>
+              <p class="text-xs text-leaf-700 leading-relaxed">
+                در این جلسه، لیست اسامی کل کلاس مخفی است و هر دانش‌آموز فقط پس از ورود با <strong>کد ملی تأییدشده توسط شما</strong> دکمه تک‌کلیکی «✓ ثبت حضور من» را می‌بیند.
+              </p>
+              ${safeJoinCode ? `<p class="text-[11px] font-bold text-slate-600">کد عضویت این کلاس: <code class="px-2 py-0.5 rounded bg-white border border-slate-200 text-brand-700 font-black" dir="ltr">${safeJoinCode}</code></p>` : ''}
+            </div>
+          `;
+          return;
+        }
+
+        // الف-۱: دانش‌آموز هنوز وارد حساب نشده است
+        if (!sAuth.loggedIn) {
+          body.innerHTML = headerHtml + `
+            <div class="bg-leaf-50/70 border border-leaf-200 rounded-2xl p-4 space-y-3.5">
+              <div class="text-center space-y-1">
+                <p class="text-xs font-black text-leaf-800">🛡️ ورود با حساب دانش‌آموزی برای ثبت حضور</p>
+                <p class="text-[11px] text-slate-600 leading-relaxed">برای ثبت حضور در این کلاس، با کد ملی و رمز عبور خود وارد شوید.</p>
+              </div>
+              <div id="inlineStuLoginAlert" class="hidden rounded-xl px-3 py-2 text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200"></div>
+              <form data-submit="handleInlineStudentLogin" class="space-y-3">
+                <div>
+                  <label class="block text-xs font-bold text-slate-600 mb-1">کد ملی ۱۰ رقمی</label>
+                  <input type="tel" id="inlineStuNationalId" required dir="ltr" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" data-national-id="1" placeholder="1234567890" class="w-full text-right rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-leaf-500" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-600 mb-1">رمز عبور</label>
+                  <input type="password" id="inlineStuPassword" required minlength="6" placeholder="••••••" class="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-leaf-500" />
+                </div>
+                <button type="submit" id="inlineStuLoginBtn" class="w-full py-3 rounded-xl bg-leaf-600 hover:bg-leaf-700 text-white text-xs font-extrabold transition">ورود و ادامه ثبت حضور</button>
+              </form>
+              <div class="pt-2 border-t border-leaf-200/70 text-center">
+                <button type="button" data-action="goToStudentRegisterFromSession" data-arg="${safeJoinCode}" data-arg2="${safeTok}" class="text-xs font-extrabold text-brand-600 hover:underline">
+                  هنوز ثبت‌نام نکرده‌اید؟ ثبت‌نام در این کلاس ←
+                </button>
+              </div>
+            </div>
+          `;
+          return;
+        }
+
+        const stuBarHtml = `
+          <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-100/90 border border-slate-200 rounded-xl px-3 py-2 text-[11px]">
+            <span class="font-extrabold text-slate-700">🎓 ${escapeHtml(sAuth.linkedStudentName || sAuth.fullName)} (${escapeHtml(toFa(sAuth.nationalId))})</span>
+            <div class="flex items-center gap-1.5">
+              <button type="button" data-action="openStudentDashboardFromCheckin" class="px-2 py-1 rounded-lg bg-white border border-slate-200 text-leaf-700 font-bold hover:bg-leaf-50 transition">پنل من</button>
+              <button type="button" data-action="switchStudentAccountInCheckin" data-arg="${safeTok}" class="px-2 py-1 rounded-lg bg-white border border-rose-200 text-rose-600 font-bold hover:bg-rose-50 transition">تغییر حساب</button>
+            </div>
+          </div>
+        `;
+
+        // الف-۲: وضعیت عضویت دانش‌آموز در این کلاس
+        if (sAuth.enrollmentStatus === 'none') {
+          body.innerHTML = headerHtml + stuBarHtml + `
+            <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-5 text-center space-y-3">
+              <p class="text-3xl">🏫</p>
+              <h3 class="text-sm font-black text-amber-900">شما هنوز در این کلاس عضو نشده‌اید</h3>
+              <p class="text-xs text-amber-800 leading-relaxed">برای ثبت حضور، ابتدا درخواست عضویت خود را برای دبیر این کلاس ارسال کنید تا نام شما تأیید شود.</p>
+              ${safeJoinCode
+                ? `<button type="button" data-action="requestJoinFromCheckin" data-arg="${safeJoinCode}" data-arg2="${safeTok}" class="px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-extrabold transition">+ ارسال درخواست عضویت در این کلاس</button>`
+                : `<p class="text-[11px] text-rose-600 font-bold">کد عضویت کلاس را از دبیر خود دریافت کنید.</p>`}
+            </div>
+          `;
+          return;
+        }
+
+        if (sAuth.enrollmentStatus === 'pending') {
+          body.innerHTML = headerHtml + stuBarHtml + `
+            <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-5 text-center space-y-3">
+              <p class="text-3xl">⏳</p>
+              <h3 class="text-sm font-black text-amber-900">حساب شما هنوز توسط دبیر تأیید نشده است</h3>
+              <p class="text-xs text-amber-800 leading-relaxed">درخواست ثبت‌نام شما برای دبیر این کلاس ارسال شده است. به محض تأیید دبیر، امکان ثبت حضور شما فعال می‌شود.</p>
+              <button type="button" data-action="showStudentCheckinView" data-arg="${safeTok}" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-extrabold transition">🔄 بررسی مجدد وضعیت تأیید</button>
+            </div>
+          `;
+          return;
+        }
+
+        if (sAuth.enrollmentStatus === 'rejected') {
+          body.innerHTML = headerHtml + stuBarHtml + `
+            <div class="bg-rose-50 border-2 border-rose-200 rounded-2xl p-5 text-center space-y-2.5">
+              <p class="text-3xl">🚫</p>
+              <h3 class="text-sm font-black text-rose-800">درخواست عضویت شما در این کلاس رد شده است</h3>
+              <p class="text-xs text-rose-700 leading-relaxed">لطفاً برای بررسی مجدد و تأیید نام خود با دبیر کلاس هماهنگ کنید.</p>
+            </div>
+          `;
+          return;
+        }
+
+        // الف-۳: دانش‌آموز تأییدشده است — اگر قبلاً حضورش ثبت شده
+        if (sAuth.myStatus === 'present' || sAuth.myStatus === 'late') {
+          const isLateRec = sAuth.myStatus === 'late';
+          body.innerHTML = headerHtml + stuBarHtml + `
+            <div class="bg-leaf-50 border-2 border-leaf-300 rounded-2xl p-5 text-center space-y-2.5">
+              <p class="text-3xl">✅</p>
+              <h3 class="text-base font-black text-leaf-800">حضور شما با موفقیت ثبت شد!</h3>
+              <p class="text-xs text-leaf-700 leading-relaxed">
+                دانش‌آموز: <strong>${escapeHtml(sAuth.linkedStudentName || sAuth.fullName)}</strong><br />
+                وضعیت: <strong>${isLateRec ? 'حاضر با تأخیر ⏳' : 'حاضر به‌موقع ✅'}</strong> ${sAuth.myTime ? `— ساعت ${escapeHtml(toFa(sAuth.myTime))}` : ''}
+              </p>
+              <p class="text-[11px] text-slate-500 pt-1">در صورت گوشی مشترک، نفر بعدی می‌تواند با دکمه «تغییر حساب» در بالا با کد ملی خودش وارد شود.</p>
+            </div>
+          `;
+          return;
+        }
+
+        // الف-۴: بررسی زمان سروری برای دانش‌آموز تأییدشده
+        if (statusInfo.code === 'scheduled') {
+          const countdownHtml = statusInfo.secToStart !== null
+            ? `<div class="bg-white border border-brand-200 rounded-xl px-3.5 py-2 inline-flex items-center gap-2 text-xs font-extrabold text-brand-700">
+                 <span>⏱️ زمان باقی‌مانده تا شروع:</span>
+                 <span id="studentStartCountdown" class="tabular-nums text-sm">${formatCountdownSeconds(statusInfo.secToStart)}</span>
+               </div>`
+            : '';
+          body.innerHTML = headerHtml + stuBarHtml + `
+            <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-5 text-center space-y-3">
+              <p class="text-3xl">🕒</p>
+              <h3 class="text-sm font-black text-amber-900">زمان ثبت حضور این جلسه هنوز فرا نرسیده است</h3>
+              <p class="text-xs text-amber-800 leading-relaxed">بازه مجاز: <strong>${escapeHtml(toFa(sDate))}</strong>، ساعت <strong>${escapeHtml(toFa(sTime))}</strong> تا <strong>${escapeHtml(toFa(lateEnd))}</strong> به وقت سرور.</p>
+              ${countdownHtml}
+              <div><button type="button" data-action="showStudentCheckinView" data-arg="${safeTok}" class="px-4 py-2 rounded-xl bg-brand-600 text-white text-xs font-extrabold">🔄 بررسی مجدد</button></div>
+            </div>
+          `;
+          studentWindowTimer = setInterval(() => {
+            const st = getSessionLiveStatus(sessionObj, useSrvTime);
+            if (st.code !== 'scheduled') {
+              stopStudentWindowTimer();
+              showStudentCheckinView(sessionObj.token);
+              return;
+            }
+            const cdEl = document.getElementById('studentStartCountdown');
+            if (cdEl && st.secToStart !== null) cdEl.textContent = formatCountdownSeconds(st.secToStart);
+          }, 1000);
+          return;
+        }
+
+        if (statusInfo.code === 'ended') {
+          body.innerHTML = headerHtml + stuBarHtml + `
+            <div class="bg-rose-50 border-2 border-rose-200 rounded-2xl p-5 text-center space-y-3">
+              <p class="text-3xl">⛔</p>
+              <h3 class="text-sm font-black text-rose-800">مهلت ثبت حضور این جلسه به پایان رسیده است</h3>
+              <p class="text-xs text-rose-700 leading-relaxed">بازه مجاز ثبت حضور (${escapeHtml(toFa(sDate))}، ساعت <strong>${escapeHtml(toFa(sTime))}</strong> تا <strong>${escapeHtml(toFa(lateEnd))}</strong>) تمام شده است.</p>
+              <button type="button" data-action="showStudentCheckinView" data-arg="${safeTok}" class="px-4 py-2 rounded-xl bg-slate-700 text-white text-xs font-extrabold">🔄 بررسی مجدد</button>
+            </div>
+          `;
+          return;
+        }
+
+        // الف-۵: زمان فعال + دانش‌آموز تأییدشده -> دکمه تک‌کلیکی ثبت حضور بدون نمایش لیست کل کلاس!
+        body.innerHTML = headerHtml + stuBarHtml + `
+          <div class="flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-[11px] font-extrabold border ${statusInfo.phase === 'late' ? 'bg-amber-50 border-amber-200 text-amber-900' : 'bg-leaf-50 border-leaf-200 text-leaf-800'}">
+            <span id="studentActivePhaseText">${statusInfo.phase === 'late' ? '⏳ هم‌اکنون ثبت با تأخیر انجام می‌شود' : '✅ در بازه حضور به‌موقع هستید'}</span>
+            <span class="tabular-nums">پایان مهلت: <strong id="studentEndCountdown">${formatCountdownSeconds(statusInfo.secToEnd)}</strong></span>
+          </div>
+          <div class="bg-white border-2 border-leaf-300 rounded-2xl p-5 text-center space-y-3.5 shadow-sm">
+            <div class="space-y-1">
+              <span class="inline-block px-2.5 py-0.5 rounded-full bg-leaf-100 text-leaf-700 text-[11px] font-extrabold">✓ عضویت شما تأیید شده است</span>
+              <h3 class="text-lg font-black text-slate-800">${escapeHtml(sAuth.linkedStudentName || sAuth.fullName)}</h3>
+            </div>
+            <button type="button" id="verifiedOneClickCheckinBtn" data-action="submitVerifiedStudentCheckin" class="w-full py-3.5 rounded-2xl bg-gradient-to-l from-leaf-500 to-leaf-600 hover:opacity-95 text-white text-sm font-black shadow-md shadow-leaf-500/25 transition">
+              ✓ ثبت حضور من در این جلسه
+            </button>
+          </div>
+        `;
+
+        studentWindowTimer = setInterval(() => {
+          const st = getSessionLiveStatus(sessionObj, useSrvTime);
+          if (st.code !== 'active') {
+            stopStudentWindowTimer();
+            renderStudentPageContent(sessionObj);
+            return;
+          }
+          const cdEl = document.getElementById('studentEndCountdown');
+          const phEl = document.getElementById('studentActivePhaseText');
+          if (cdEl && st.secToEnd !== null) cdEl.textContent = formatCountdownSeconds(st.secToEnd);
+          if (phEl) phEl.textContent = st.phase === 'late' ? '⏳ هم‌اکنون ثبت با تأخیر انجام می‌شود' : '✅ در بازه حضور به‌موقع هستید';
+        }, 1000);
+        return;
+      }
+
+      // ==================== مسیر ب: جلسه کلاسیک (بدون نیاز به حساب دانش‌آموزی) ====================
+      const lockKey = `mojeze_lock_${sessionObj.token}`;
+      const lockedName = sessionObj.serverLockedName || localStorage.getItem(lockKey);
       const canUseMultiPhone = Boolean(sessionObj.allowMultiPhone);
       const multiModeKey = `mojeze_multi_phone_${sessionObj.token}`;
       const isMultiPhone = canUseMultiPhone && (localStorage.getItem(multiModeKey) === '1');
 
-      // ۱. اگر قبلاً با این گوشی ثبت شده (از سرور یا حافظه محلی) و حالت پیاپی روشن نیست
       if (lockedName && !isMultiPhone) {
         const allowAnotherNow = canUseMultiPhone && (statusInfo.code === 'active' || isStudentPreviewMode);
         const multiBannerLocked = allowAnotherNow ? `
@@ -3664,7 +4202,6 @@
         return;
       }
 
-      // ۲. محدودیت زمانی دقیق (بر اساس ساعت سرور تهران): قبل از شروع جلسه
       if (statusInfo.code === 'scheduled' && !isStudentPreviewMode) {
         const countdownHtml = statusInfo.secToStart !== null
           ? `<div class="bg-white border border-brand-200 rounded-xl px-3.5 py-2 inline-flex items-center gap-2 text-xs font-extrabold text-brand-700">
@@ -3702,7 +4239,6 @@
         return;
       }
 
-      // ۳. محدودیت زمانی دقیق (بر اساس ساعت سرور تهران): پس از پایان مهلت
       if (statusInfo.code === 'ended' && !isStudentPreviewMode) {
         body.innerHTML = headerHtml + `
           <div class="bg-rose-50 border-2 border-rose-200 rounded-2xl p-5 text-center space-y-3">
@@ -3814,9 +4350,22 @@
       }
     }
 
+    async function submitVerifiedStudentCheckin() {
+      if (!lastStudentCheckinSessionObj) return;
+      const btn = document.getElementById('verifiedOneClickCheckinBtn');
+      await submitStudentCheckin(
+        lastStudentCheckinSessionObj,
+        lastStudentCheckinSessionObj.studentAuth?.linkedStudentId || '',
+        btn
+      );
+    }
+
     async function submitStudentCheckin(sessionObj, stuId, btnEl = null) {
-      const stu = (sessionObj.students || []).find(x => x.id === stuId);
-      if (!stu) return;
+      const reqApproved = Boolean(sessionObj.requireApprovedStudent);
+      const stu = reqApproved
+        ? { id: stuId, name: sessionObj.studentAuth?.linkedStudentName || sessionObj.studentAuth?.fullName || '' }
+        : (sessionObj.students || []).find(x => x.id === stuId);
+      if (!reqApproved && !stu) return;
 
       if (btnEl) {
         btnEl.disabled = true;
@@ -3828,19 +4377,23 @@
           const deviceFp = await getDeviceFingerprint();
           const { data, error } = await db.rpc('rpc_student_checkin', {
             p_token: sessionObj.token,
-            p_student_id: stuId,
+            p_student_id: stuId || '',
             p_device_fp: deviceFp,
+            p_student_token: currentStudentToken || '',
           });
 
           if (error) throw error;
 
           if (!data?.ok) {
-            if (btnEl) { btnEl.disabled = false; btnEl.textContent = '✓ ثبت حضور من'; }
+            if (btnEl) {
+              btnEl.disabled = false;
+              btnEl.textContent = reqApproved ? '✓ ثبت حضور من در این جلسه' : '✓ ثبت حضور من';
+            }
             if (data?.code === 'DEVICE_LOCKED' && data?.lockedName) {
               sessionObj.serverLockedName = data.lockedName;
               localStorage.setItem(`mojeze_lock_${sessionObj.token}`, data.lockedName);
               renderStudentPageContent(sessionObj);
-            } else if (data?.code === 'SCHEDULED' || data?.code === 'ENDED') {
+            } else if (['SCHEDULED', 'ENDED', 'STUDENT_AUTH_REQUIRED', 'NOT_APPROVED', 'NOT_ENROLLED', 'ALREADY_CHECKED_IN'].includes(data?.code)) {
               await showStudentCheckinView(sessionObj.token);
             }
             showToast(data?.error || 'امکان ثبت حضور وجود ندارد.', 'error');
@@ -3848,20 +4401,35 @@
           }
 
           const isLate = data.status === 'late';
+          const finalName = data.studentName || stu.name || 'شما';
+          const finalStuId = data.studentId || stuId;
           const localSes = appState.sessions.find(s => s.token === sessionObj.token);
-          if (localSes) {
-            localSes.records[stuId] = { status: data.status, time: data.time, byTeacher: false };
+          if (localSes && finalStuId) {
+            localSes.records[finalStuId] = { status: data.status, time: data.time, byTeacher: false };
             localStorage.setItem(getStorageKey(), JSON.stringify(appState));
           }
 
-          if (!sessionObj.allowMultiPhone) {
-            sessionObj.serverLockedName = stu.name;
+          if (reqApproved) {
+            sessionObj.studentAuth = {
+              ...(sessionObj.studentAuth || {}),
+              myStatus: data.status,
+              myTime: data.time,
+              linkedStudentName: finalName,
+            };
+          } else {
+            if (!sessionObj.allowMultiPhone) {
+              sessionObj.serverLockedName = finalName;
+            }
+            localStorage.setItem(`mojeze_lock_${sessionObj.token}`, finalName);
           }
-          localStorage.setItem(`mojeze_lock_${sessionObj.token}`, stu.name);
-          showToast(`حضور «${stu.name}» ثبت شد (${isLate ? 'با تأخیر' : 'به‌موقع'})`, isLate ? 'warning' : 'success');
+
+          showToast(`حضور «${finalName}» ثبت شد (${isLate ? 'با تأخیر' : 'به‌موقع'})`, isLate ? 'warning' : 'success');
           renderStudentPageContent(sessionObj);
         } catch (e) {
-          if (btnEl) { btnEl.disabled = false; btnEl.textContent = '✓ ثبت حضور من'; }
+          if (btnEl) {
+            btnEl.disabled = false;
+            btnEl.textContent = reqApproved ? '✓ ثبت حضور من در این جلسه' : '✓ ثبت حضور من';
+          }
           showToast('خطا در اتصال به سرور! لطفاً دوباره تلاش کنید.', 'error');
         }
       }
@@ -3898,7 +4466,846 @@
       await showStudentCheckinView(token);
     }
 
-    // ==================== ۲. مدیریت کلاس‌ها ====================
+    // ==================== ۲. مدیریت کلاس‌ها + سیستم عضویت و تأیید دانش‌آموزان ====================
+    function getClassJoinUrl(joinCode) {
+      const base = `${window.location.origin}${window.location.pathname}`;
+      return `${base}?join=${encodeURIComponent(joinCode || '')}`;
+    }
+
+    async function syncMyClassesToCloud() {
+      if (!isCloudEnabled || !db || !currentAuthToken) return;
+      try {
+        const { data, error } = await db.rpc('rpc_sync_my_classes', {
+          p_auth_token: currentAuthToken,
+          p_classes: appState.classes || [],
+        });
+        if (!error && data?.ok) {
+          const codes = data.joinCodes || {};
+          let changed = false;
+          (appState.classes || []).forEach(c => {
+            if (codes[c.id] && c.joinCode !== codes[c.id]) {
+              c.joinCode = codes[c.id];
+              changed = true;
+            }
+          });
+          if (changed) {
+            localStorage.setItem(getStorageKey(), JSON.stringify(appState));
+          }
+          if (typeof data.pendingCount === 'number') {
+            teacherPendingTotal = data.pendingCount;
+            updateTopLeftPendingStudentsAlert();
+          }
+        }
+      } catch (e) {
+        console.warn('syncMyClassesToCloud:', e);
+      }
+    }
+
+    function updateTopLeftPendingStudentsAlert() {
+      const btn = document.getElementById('topLeftPendingStudentsWrap');
+      const lbl = document.getElementById('topLeftPendingStudentsLabel');
+      if (!btn || !lbl) return;
+      if (teacherPendingTotal > 0) {
+        lbl.textContent = `درخواست دانش‌آموز (${toFa(teacherPendingTotal)})`;
+        btn.classList.remove('hidden');
+        btn.classList.add('flex');
+      } else {
+        btn.classList.add('hidden');
+        btn.classList.remove('flex');
+      }
+    }
+
+    async function refreshTeacherEnrollmentsSummary() {
+      if (!isCloudEnabled || !db || !currentAuthToken) return;
+      try {
+        const { data, error } = await db.rpc('rpc_get_class_enrollments', {
+          p_auth_token: currentAuthToken,
+          p_class_id: '',
+        });
+        if (!error && data?.ok) {
+          teacherEnrollmentsCache = data.enrollments || [];
+          teacherPendingByClass = data.pendingByClass || {};
+          teacherPendingTotal = Number(data.pendingTotal || 0);
+          updateTopLeftPendingStudentsAlert();
+          if (!document.getElementById('view-classes')?.classList.contains('hidden')) {
+            renderClasses();
+          }
+        }
+      } catch (e) {
+        console.warn('refreshTeacherEnrollmentsSummary:', e);
+      }
+    }
+
+    async function openPendingEnrollmentsFromTopBar() {
+      switchView('classes');
+      switchClassTab('list');
+      await refreshTeacherEnrollmentsSummary();
+      const firstPendingClassId = Object.keys(teacherPendingByClass).find(cid => teacherPendingByClass[cid] > 0);
+      if (firstPendingClassId) {
+        await openClassEnrollmentsModal(firstPendingClassId);
+      }
+    }
+
+    function copyClassJoinLink(classId) {
+      const c = appState.classes.find(x => x.id === classId);
+      if (!c?.joinCode) return showToast('کد عضویت کلاس هنوز همگام‌سازی نشده است. یک لحظه صبر کنید.', 'warning');
+      copyText(getClassJoinUrl(c.joinCode), 'لینک ثبت‌نام دانش‌آموزان کلاس کپی شد!');
+    }
+
+    function copyClassJoinMessage(classId) {
+      const c = appState.classes.find(x => x.id === classId);
+      if (!c?.joinCode) return showToast('کد عضویت کلاس هنوز همگام‌سازی نشده است.', 'warning');
+      const url = getClassJoinUrl(c.joinCode);
+      const msg = `🎓 ثبت‌نام دانش‌آموزان در سامانه حضور و غیاب معلم یار\n` +
+        `🏫 مدرسه: ${c.school}\n` +
+        `📚 کلاس: ${c.name}\n` +
+        `🔑 کد عضویت کلاس: ${c.joinCode}\n` +
+        `🔗 لینک مستقیم ثبت‌نام:\n${url}\n` +
+        `📌 لطفاً با کد ملی ۱۰ رقمی و نام و نام خانوادگی کامل خود ثبت‌نام کنید تا پس از تأیید دبیر بتوانید در جلسات ثبت حضور بزنید.`;
+      copyText(msg, 'متن و لینک دعوت ثبت‌نام کلاس برای شاد و ایتا کپی شد!');
+    }
+
+    function normalizeFaMatchTokens(str) {
+      return normalizePersianText(str)
+        .replace(/[^\u0600-\u06FF\s]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim()
+        .split(' ')
+        .filter(Boolean);
+    }
+
+    function findBestSidaMatch(studentName, classStudents, usedIdsSet) {
+      const targetTokens = normalizeFaMatchTokens(studentName);
+      if (!targetTokens.length || !classStudents?.length) return '';
+      const targetStr = targetTokens.join(' ');
+      const targetRev = [...targetTokens].reverse().join(' ');
+
+      let bestId = '';
+      let bestScore = 0;
+
+      for (const stu of classStudents) {
+        if (usedIdsSet.has(stu.id)) continue;
+        const candTokens = normalizeFaMatchTokens(stu.name);
+        if (!candTokens.length) continue;
+        const candStr = candTokens.join(' ');
+        if (candStr === targetStr || candStr === targetRev) return stu.id;
+
+        const overlap = targetTokens.filter(t => candTokens.includes(t)).length;
+        const score = overlap / Math.max(targetTokens.length, candTokens.length);
+        if (overlap >= 2 && score > bestScore) {
+          bestScore = score;
+          bestId = stu.id;
+        }
+      }
+      return bestScore >= 0.5 ? bestId : '';
+    }
+
+    async function openClassEnrollmentsModal(classId) {
+      const cls = appState.classes.find(c => c.id === classId);
+      if (!cls) return;
+      activeEnrollClassId = classId;
+      if (!cls.joinCode) await syncMyClassesToCloud();
+
+      document.getElementById('enrollModalTitle').textContent = `🎓 دانش‌آموزان ثبت‌نام‌شده — ${cls.name}`;
+      document.getElementById('enrollModalSubtitle').textContent = `${cls.school} | تطبیق هوشمند با لیست سیدا، تأیید عضویت و بازنشانی رمز`;
+      document.getElementById('enrollModalJoinCode').textContent = cls.joinCode || '------';
+      document.getElementById('enrollTempPwBanner').classList.add('hidden');
+      document.getElementById('classEnrollmentsModal').classList.remove('hidden');
+      await refreshActiveClassEnrollments();
+    }
+
+    function closeClassEnrollmentsModal() {
+      activeEnrollClassId = null;
+      document.getElementById('classEnrollmentsModal')?.classList.add('hidden');
+      renderClasses();
+    }
+
+    async function refreshActiveClassEnrollments() {
+      if (!activeEnrollClassId || !isCloudEnabled || !db || !currentAuthToken) return;
+      const body = document.getElementById('classEnrollmentsBody');
+      body.innerHTML = `<p class="text-center text-xs text-slate-400 py-8">در حال بارگذاری لیست درخواست‌ها...</p>`;
+
+      try {
+        const { data, error } = await db.rpc('rpc_get_class_enrollments', {
+          p_auth_token: currentAuthToken,
+          p_class_id: activeEnrollClassId,
+        });
+
+        if (error || !data?.ok) {
+          body.innerHTML = `<p class="text-center text-xs text-rose-600 font-bold py-6">خطا در دریافت لیست: ${escapeHtml(error?.message || data?.error || 'مطمئن شوید supabase-security-v2.sql اجرا شده است.')}</p>`;
+          return;
+        }
+
+        teacherPendingByClass = data.pendingByClass || {};
+        teacherPendingTotal = Number(data.pendingTotal || 0);
+        updateTopLeftPendingStudentsAlert();
+
+        const items = data.enrollments || [];
+        renderClassEnrollmentsBody(items);
+      } catch (e) {
+        body.innerHTML = `<p class="text-center text-xs text-rose-600 font-bold py-6">خطا در ارتباط با سرور.</p>`;
+      }
+    }
+
+    function renderClassEnrollmentsBody(items) {
+      const body = document.getElementById('classEnrollmentsBody');
+      const cls = appState.classes.find(c => c.id === activeEnrollClassId);
+      if (!body || !cls) return;
+
+      const pending = items.filter(x => x.status === 'pending');
+      const approved = items.filter(x => x.status === 'approved');
+      const rejected = items.filter(x => x.status === 'rejected');
+
+      const alreadyLinkedIds = new Set(approved.map(a => a.linkedStudentId).filter(Boolean));
+      const usedForAutoMatch = new Set(alreadyLinkedIds);
+
+      const pendingHtml = pending.length === 0
+        ? `<p class="text-center text-xs text-slate-400 py-4 bg-white rounded-xl border border-slate-200">در حال حاضر درخواست جدیدی در انتظار تأیید نیست.</p>`
+        : pending.map(enr => {
+            const eid = escapeHtml(enr.id);
+            const autoMatchId = findBestSidaMatch(enr.studentName, cls.students || [], usedForAutoMatch);
+            if (autoMatchId) usedForAutoMatch.add(autoMatchId);
+
+            const availableSida = (cls.students || []).filter(s => !alreadyLinkedIds.has(s.id));
+            const optsHtml = `<option value="">+ افزودن «${escapeHtml(enr.studentName)}» به عنوان دانش‌آموز جدید</option>` +
+              availableSida.map(s => `<option value="${escapeHtml(s.id)}" ${s.id === autoMatchId ? 'selected' : ''}>🔗 اتصال به لیست سیدا: ${escapeHtml(s.name)}</option>`).join('');
+
+            return `
+              <div class="bg-white rounded-xl p-3.5 border-2 border-amber-200 space-y-2.5 shadow-xs">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <p class="text-sm font-black text-slate-800">${escapeHtml(enr.studentName)}</p>
+                    <p class="text-[11px] font-bold text-slate-500">کد ملی: ${escapeHtml(toFa(enr.nationalId))}</p>
+                  </div>
+                  <div class="flex items-center gap-1.5">
+                    <button type="button" data-action="approveClassEnrollment" data-arg="${eid}" class="px-3.5 py-1.5 rounded-xl bg-leaf-600 hover:bg-leaf-700 text-white text-xs font-extrabold transition">✓ تأیید</button>
+                    <button type="button" data-action="rejectClassEnrollment" data-arg="${eid}" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-600 text-xs font-extrabold transition">✕ رد</button>
+                  </div>
+                </div>
+                <div class="pt-1.5 border-t border-slate-100">
+                  <label class="block text-[11px] font-bold text-slate-500 mb-1">تطبیق با نام موجود در لیست سیدا (جلوگیری از تکراری):</label>
+                  <select id="enrMatchSelect_${eid}" data-enr-pending="${eid}" data-enr-name="${escapeHtml(enr.studentName)}" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-bold text-slate-800 outline-none focus:border-leaf-500">
+                    ${optsHtml}
+                  </select>
+                </div>
+              </div>
+            `;
+          }).join('');
+
+      const approvedHtml = approved.length === 0
+        ? `<p class="text-center text-xs text-slate-400 py-4 bg-white rounded-xl border border-slate-200">هنوز دانش‌آموزی برای این کلاس تأیید نشده است.</p>`
+        : approved.map(enr => {
+            const eid = escapeHtml(enr.id);
+            const nid = escapeHtml(enr.nationalId);
+            const sName = escapeHtml(enr.linkedStudentName || enr.studentName);
+            return `
+              <div class="bg-white rounded-xl p-3.5 border border-leaf-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                <div class="space-y-0.5">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-sm font-extrabold text-slate-800">${sName}</span>
+                    <span class="px-2 py-0.5 rounded-full bg-leaf-100 text-leaf-700 text-[10px] font-extrabold">✓ تأییدشده</span>
+                  </div>
+                  <p class="text-[11px] font-bold text-slate-500">کد ملی: ${escapeHtml(toFa(enr.nationalId))}${enr.linkedStudentName && enr.linkedStudentName !== enr.studentName ? ` • نام ثبت‌نامی: ${escapeHtml(enr.studentName)}` : ''}</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <button type="button" data-action="resetStudentPasswordByTeacher" data-arg="${nid}" data-arg2="${sName}" class="px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 text-xs font-bold transition">🔑 بازنشانی رمز</button>
+                  <button type="button" data-action="removeClassEnrollment" data-arg="${eid}" class="px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-600 text-xs font-bold transition">حذف</button>
+                </div>
+              </div>
+            `;
+          }).join('');
+
+      const rejectedHtml = rejected.length === 0 ? '' : `
+        <div class="space-y-2.5">
+          <h4 class="text-xs font-black text-rose-700">درخواست‌های ردشده (${toFa(rejected.length)})</h4>
+          <div class="space-y-2">
+            ${rejected.map(enr => {
+              const eid = escapeHtml(enr.id);
+              return `
+                <div class="bg-rose-50/40 rounded-xl p-3 border border-rose-200 flex items-center justify-between gap-2">
+                  <div>
+                    <p class="text-xs font-extrabold text-slate-800">${escapeHtml(enr.studentName)}</p>
+                    <p class="text-[11px] text-slate-500 font-bold">کد ملی: ${escapeHtml(toFa(enr.nationalId))}</p>
+                  </div>
+                  <div class="flex items-center gap-1.5">
+                    <button type="button" data-action="approveRejectedEnrollment" data-arg="${eid}" data-arg2="${escapeHtml(enr.studentName)}" class="px-2.5 py-1 rounded-lg bg-leaf-600 text-white text-[11px] font-bold">تأیید</button>
+                    <button type="button" data-action="removeClassEnrollment" data-arg="${eid}" class="px-2.5 py-1 rounded-lg bg-white border border-rose-200 text-rose-600 text-[11px] font-bold">حذف</button>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+
+      body.innerHTML = `
+        <div class="space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h4 class="text-xs sm:text-sm font-black text-amber-800">⏳ درخواست‌های در انتظار تأیید (${toFa(pending.length)})</h4>
+            ${pending.length > 1 ? `<button type="button" data-action="approveAllPendingEnrollments" class="px-3.5 py-1.5 rounded-xl bg-leaf-600 hover:bg-leaf-700 text-white text-xs font-extrabold shadow-sm transition">✓ تأیید همه (${toFa(pending.length)} نفر)</button>` : ''}
+          </div>
+          <div class="space-y-2.5">${pendingHtml}</div>
+        </div>
+
+        <div class="space-y-2.5 pt-2 border-t border-slate-200">
+          <h4 class="text-xs sm:text-sm font-black text-leaf-800">✅ دانش‌آموزان تأییدشده کلاس (${toFa(approved.length)})</h4>
+          <div class="space-y-2">${approvedHtml}</div>
+        </div>
+
+        ${rejectedHtml}
+      `;
+    }
+
+    async function approveClassEnrollment(enrId, customFallbackName = '') {
+      if (!isCloudEnabled || !db || !currentAuthToken) return;
+      const cls = appState.classes.find(c => c.id === activeEnrollClassId);
+      if (!cls) return;
+
+      const sel = document.getElementById(`enrMatchSelect_${enrId}`);
+      const linkedId = sel ? sel.value : '';
+      let linkedName = customFallbackName || sel?.dataset?.enrName || '';
+      if (linkedId) {
+        const matched = (cls.students || []).find(s => s.id === linkedId);
+        if (matched) linkedName = matched.name;
+      }
+
+      const { data, error } = await db.rpc('rpc_teacher_review_enrollment', {
+        p_auth_token: currentAuthToken,
+        p_enrollment_id: enrId,
+        p_action: 'approve',
+        p_linked_student_id: linkedId,
+        p_linked_student_name: linkedName,
+      });
+
+      if (error || !data?.ok) {
+        showToast(data?.error || 'خطا در تأیید دانش‌آموز.', 'error');
+        return;
+      }
+
+      if (data.linkedStudentId && !(cls.students || []).some(s => s.id === data.linkedStudentId)) {
+        cls.students.push({ id: data.linkedStudentId, name: data.linkedStudentName || linkedName });
+        await saveState();
+      }
+      await refreshActiveClassEnrollments();
+      showToast(`دانش‌آموز «${data.linkedStudentName || linkedName}» تأیید شد.`, 'success');
+    }
+
+    async function approveAllPendingEnrollments() {
+      const selects = [...document.querySelectorAll('select[data-enr-pending]')];
+      if (!selects.length) return;
+      const cls = appState.classes.find(c => c.id === activeEnrollClassId);
+      if (!cls) return;
+
+      let okCount = 0;
+      let addedNew = false;
+      const usedIds = new Set();
+
+      for (const sel of selects) {
+        const enrId = sel.dataset.enrPending;
+        let linkedId = sel.value || '';
+        if (linkedId && usedIds.has(linkedId)) linkedId = '';
+        if (linkedId) usedIds.add(linkedId);
+
+        let linkedName = sel.dataset.enrName || '';
+        if (linkedId) {
+          const matched = (cls.students || []).find(s => s.id === linkedId);
+          if (matched) linkedName = matched.name;
+        }
+
+        const { data, error } = await db.rpc('rpc_teacher_review_enrollment', {
+          p_auth_token: currentAuthToken,
+          p_enrollment_id: enrId,
+          p_action: 'approve',
+          p_linked_student_id: linkedId,
+          p_linked_student_name: linkedName,
+        });
+        if (!error && data?.ok) {
+          okCount++;
+          if (data.linkedStudentId && !(cls.students || []).some(s => s.id === data.linkedStudentId)) {
+            cls.students.push({ id: data.linkedStudentId, name: data.linkedStudentName || linkedName });
+            addedNew = true;
+          }
+        }
+      }
+
+      if (addedNew) await saveState();
+      await refreshActiveClassEnrollments();
+      showToast(`${toFa(okCount)} دانش‌آموز با موفقیت تأیید شدند.`, 'success');
+    }
+
+    async function rejectClassEnrollment(enrId) {
+      if (!isCloudEnabled || !db || !currentAuthToken) return;
+      const { data, error } = await db.rpc('rpc_teacher_review_enrollment', {
+        p_auth_token: currentAuthToken,
+        p_enrollment_id: enrId,
+        p_action: 'reject',
+      });
+      if (error || !data?.ok) return showToast(data?.error || 'خطا در رد درخواست.', 'error');
+      await refreshActiveClassEnrollments();
+      showToast('درخواست رد شد.', 'info');
+    }
+
+    async function removeClassEnrollment(enrId) {
+      openConfirmModal('حذف عضویت دانش‌آموز', 'آیا از حذف عضویت این دانش‌آموز از این کلاس اطمینان دارید؟', async () => {
+        const { data, error } = await db.rpc('rpc_teacher_review_enrollment', {
+          p_auth_token: currentAuthToken,
+          p_enrollment_id: enrId,
+          p_action: 'remove',
+        });
+        if (error || !data?.ok) return showToast(data?.error || 'خطا در حذف عضویت.', 'error');
+        await refreshActiveClassEnrollments();
+        showToast('عضویت دانش‌آموز حذف شد.', 'info');
+      });
+    }
+
+    async function resetStudentPasswordByTeacher(nationalId, studentName) {
+      if (!activeEnrollClassId || !isCloudEnabled || !db || !currentAuthToken) return;
+      openConfirmModal(
+        'بازنشانی رمز عبور دانش‌آموز',
+        `آیا می‌خواهید برای «${studentName}» یک رمز موقت ۶ رقمی جدید بسازید؟`,
+        async () => {
+          const { data, error } = await db.rpc('rpc_teacher_reset_student_password', {
+            p_auth_token: currentAuthToken,
+            p_class_id: activeEnrollClassId,
+            p_national_id: nationalId,
+          });
+          if (error || !data?.ok) {
+            return showToast(data?.error || 'خطا در بازنشانی رمز عبور.', 'error');
+          }
+          lastResetTempPw = data.tempPassword;
+          const banner = document.getElementById('enrollTempPwBanner');
+          const txt = document.getElementById('enrollTempPwText');
+          if (txt) txt.textContent = `🔑 رمز موقت جدید برای «${studentName}» (کد ملی ${toFa(nationalId)}): ${data.tempPassword}`;
+          if (banner) banner.classList.remove('hidden');
+          showToast('رمز موقت جدید ساخته شد و آماده کپی است.', 'success');
+        }
+      );
+    }
+
+    function copyEnrollTempPw() {
+      if (lastResetTempPw) copyText(lastResetTempPw, 'رمز موقت دانش‌آموز کپی شد!');
+    }
+
+    // ==================== پنل ثبت‌نام، ورود و داشبورد دانش‌آموز ====================
+    function lookupJoinCodePreview() {
+      if (lastJoinCodeLookupTimer) clearTimeout(lastJoinCodeLookupTimer);
+      lastJoinCodeLookupTimer = setTimeout(() => {
+        const val = (document.getElementById('stuRegJoinCode')?.value || '').trim();
+        if (val.length >= 6) lookupJoinCodeNow(true);
+      }, 350);
+    }
+
+    async function lookupJoinCodeNow(silent = false) {
+      const codeEl = document.getElementById('stuRegJoinCode');
+      const box = document.getElementById('stuRegClassPreview');
+      if (!codeEl || !box) return;
+      const code = codeEl.value.trim().toLowerCase();
+      if (!code) {
+        box.classList.add('hidden');
+        return;
+      }
+      if (!isCloudEnabled || !db) return;
+
+      const { data, error } = await db.rpc('rpc_get_class_by_join_code', { p_join_code: code });
+      if (error || !data?.ok || !data.classInfo) {
+        if (!silent) {
+          box.textContent = data?.error || 'کلاسی با این کد عضویت یافت نشد.';
+          box.className = 'mt-2 rounded-xl px-3.5 py-2.5 text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200';
+          box.classList.remove('hidden');
+        }
+        return;
+      }
+      const info = data.classInfo;
+      box.textContent = `✅ کلاس یافت شد: ${info.schoolName} — ${info.className} (دبیر: ${info.teacherName})`;
+      box.className = 'mt-2 rounded-xl px-3.5 py-2.5 text-xs font-bold bg-leaf-50 text-leaf-800 border border-leaf-300';
+      box.classList.remove('hidden');
+    }
+
+    async function handleStudentRegister(e) {
+      e.preventDefault();
+      const joinCode = (document.getElementById('stuRegJoinCode').value || '').trim().toLowerCase();
+      const fullName = (document.getElementById('stuRegFullName').value || '').trim();
+      const nationalId = normalizeNationalId(document.getElementById('stuRegNationalId').value);
+      const password = document.getElementById('stuRegPassword').value;
+      const btn = document.getElementById('stuRegSubmitBtn');
+
+      if (!isValidNationalId(nationalId)) {
+        return showStudentAuthAlert('کد ملی باید دقیقاً ۱۰ رقم باشد.');
+      }
+      if (!isCloudEnabled || !db) {
+        return showStudentAuthAlert('اتصال به سرور برقرار نیست.');
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'در حال ثبت‌نام...';
+
+      try {
+        const { data, error } = await db.rpc('rpc_student_register', {
+          p_national_id: nationalId,
+          p_full_name: fullName,
+          p_password: password,
+          p_join_code: joinCode,
+        });
+
+        if (error) {
+          showStudentAuthAlert('خطا در ارتباط با سرور (' + (error.message || 'RPC') + '). مطمئن شوید supabase-security-v2.sql اجرا شده است.');
+          return;
+        }
+        if (!data?.ok) {
+          showStudentAuthAlert(data?.error || 'خطا در ثبت‌نام دانش‌آموز.');
+          return;
+        }
+
+        document.getElementById('studentRegisterForm').reset();
+        saveStudentSession(data.student, data.studentToken);
+        showToast(`ثبت‌نام انجام شد! درخواست شما برای کلاس «${data.className}» ارسال گردید.`, 'success');
+
+        if (pendingCheckinTokenAfterAuth) {
+          const tok = pendingCheckinTokenAfterAuth;
+          pendingCheckinTokenAfterAuth = null;
+          await showStudentCheckinView(tok);
+        } else {
+          await enterStudentDashboard();
+        }
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'ثبت‌نام و ارسال درخواست تأیید به دبیر';
+      }
+    }
+
+    async function handleStudentLogin(e) {
+      e.preventDefault();
+      const nationalId = normalizeNationalId(document.getElementById('stuLoginNationalId').value);
+      const password = document.getElementById('stuLoginPassword').value;
+      const btn = document.getElementById('stuLoginSubmitBtn');
+
+      if (!isValidNationalId(nationalId)) {
+        return showStudentAuthAlert('کد ملی باید دقیقاً ۱۰ رقم باشد.');
+      }
+      if (!isCloudEnabled || !db) {
+        return showStudentAuthAlert('اتصال به سرور برقرار نیست.');
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'در حال بررسی...';
+
+      try {
+        const { data, error } = await db.rpc('rpc_student_login', {
+          p_national_id: nationalId,
+          p_password: password,
+        });
+        if (error || !data?.ok) {
+          showStudentAuthAlert(data?.error || 'کد ملی یا رمز عبور اشتباه است.');
+          return;
+        }
+
+        document.getElementById('stuLoginPassword').value = '';
+        saveStudentSession(data.student, data.studentToken);
+        showToast(`خوش آمدید ${data.student.fullName}!`, 'success');
+
+        if (pendingCheckinTokenAfterAuth) {
+          const tok = pendingCheckinTokenAfterAuth;
+          pendingCheckinTokenAfterAuth = null;
+          await showStudentCheckinView(tok);
+        } else {
+          await enterStudentDashboard();
+        }
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'ورود به پنل دانش‌آموز';
+      }
+    }
+
+    async function handleInlineStudentLogin(e) {
+      e.preventDefault();
+      const nationalId = normalizeNationalId(document.getElementById('inlineStuNationalId').value);
+      const password = document.getElementById('inlineStuPassword').value;
+      const btn = document.getElementById('inlineStuLoginBtn');
+      const alertEl = document.getElementById('inlineStuLoginAlert');
+
+      if (!isValidNationalId(nationalId)) {
+        if (alertEl) { alertEl.textContent = 'کد ملی باید دقیقاً ۱۰ رقم باشد.'; alertEl.classList.remove('hidden'); }
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'در حال ورود...';
+
+      try {
+        const { data, error } = await db.rpc('rpc_student_login', {
+          p_national_id: nationalId,
+          p_password: password,
+        });
+        if (error || !data?.ok) {
+          if (alertEl) { alertEl.textContent = data?.error || 'کد ملی یا رمز عبور اشتباه است.'; alertEl.classList.remove('hidden'); }
+          return;
+        }
+        saveStudentSession(data.student, data.studentToken);
+        showToast(`خوش آمدید ${data.student.fullName}!`, 'success');
+        if (lastStudentCheckinSessionObj?.token) {
+          await showStudentCheckinView(lastStudentCheckinSessionObj.token);
+        }
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'ورود و ادامه ثبت حضور';
+      }
+    }
+
+    function goToStudentRegisterFromSession(joinCode, sessionToken) {
+      pendingCheckinTokenAfterAuth = sessionToken || null;
+      showAuthPage('student');
+      switchStudentAuthTab('register');
+      if (joinCode) {
+        const inp = document.getElementById('stuRegJoinCode');
+        if (inp) inp.value = joinCode;
+        lookupJoinCodeNow(true);
+      }
+    }
+
+    async function requestJoinFromCheckin(joinCode, sessionToken) {
+      if (!currentStudentToken || !joinCode) return;
+      const { data, error } = await db.rpc('rpc_student_join_class', {
+        p_student_token: currentStudentToken,
+        p_join_code: joinCode,
+      });
+      if (error || !data?.ok) {
+        return showToast(data?.error || 'خطا در ارسال درخواست عضویت.', 'error');
+      }
+      showToast(`درخواست عضویت در کلاس «${data.className}» ارسال شد!`, 'success');
+      await showStudentCheckinView(sessionToken);
+    }
+
+    async function switchStudentAccountInCheckin(sessionToken) {
+      const tok = currentStudentToken;
+      clearStudentSession();
+      if (isCloudEnabled && db && tok) {
+        try { await db.rpc('rpc_student_logout', { p_student_token: tok }); } catch (e) {}
+      }
+      await showStudentCheckinView(sessionToken);
+      showToast('از حساب قبلی خارج شدید. اکنون نفر بعدی می‌تواند وارد شود.', 'info');
+    }
+
+    async function openStudentDashboardFromCheckin() {
+      await enterStudentDashboard();
+    }
+
+    async function enterStudentDashboard(prefillJoinCode = '') {
+      stopStudentWindowTimer();
+      document.getElementById('authPage').classList.add('hidden');
+      document.getElementById('teacherAppShell').classList.add('hidden');
+      document.getElementById('studentCheckinPage').classList.add('hidden');
+      document.getElementById('studentDashboardPage').classList.remove('hidden');
+
+      if (prefillJoinCode) {
+        const jInp = document.getElementById('stuDashJoinCodeInput');
+        if (jInp) jInp.value = prefillJoinCode;
+      }
+      await refreshStudentDashboard();
+    }
+
+    async function refreshStudentDashboard() {
+      if (!isCloudEnabled || !db || !currentStudentToken) {
+        clearStudentSession();
+        showAuthPage('student');
+        return;
+      }
+
+      try {
+        const { data, error } = await db.rpc('rpc_student_get_dashboard', {
+          p_student_token: currentStudentToken,
+        });
+
+        if (error || !data?.ok) {
+          if (data?.code === 'UNAUTHORIZED') {
+            clearStudentSession();
+            showAuthPage('student');
+            showStudentAuthAlert(data?.error || 'نشست شما منقضی شده است.');
+          } else {
+            showToast('خطا در بارگذاری پنل دانش‌آموز.', 'error');
+          }
+          return;
+        }
+
+        if (data.student) {
+          saveStudentSession(data.student, currentStudentToken);
+          document.getElementById('stuDashStudentName').textContent = data.student.fullName;
+          document.getElementById('stuDashNationalId').textContent = `کد ملی: ${toFa(data.student.nationalId)}`;
+        }
+
+        if (data.serverDate && typeof data.serverNowSec === 'number') {
+          serverTimeSync = {
+            serverDate: normalizeJalaliDate(data.serverDate),
+            serverNowSec: Number(data.serverNowSec),
+            syncedAtMs: Date.now(),
+          };
+          const clk = document.getElementById('stuDashServerClock');
+          if (clk) clk.textContent = `📅 ${toFa(data.serverDate)} | 🕒 ${toFa(data.serverTime)}`;
+        }
+
+        const st = data.stats || { total: 0, present: 0, late: 0, absent: 0, pct: 0 };
+        document.getElementById('stuStatPct').textContent = `${toFa(st.pct)}٪`;
+        document.getElementById('stuStatPresent').textContent = toFa(st.present);
+        document.getElementById('stuStatLate').textContent = toFa(st.late);
+        document.getElementById('stuStatAbsent').textContent = toFa(st.absent);
+
+        // کلاس‌های من
+        const enrollments = data.enrollments || [];
+        const enrEl = document.getElementById('stuDashEnrollmentsList');
+        if (enrollments.length === 0) {
+          enrEl.innerHTML = `<p class="col-span-full text-center text-xs text-slate-400 py-4">هنوز در کلاسی عضو نشده‌اید. کد کلاس را از دبیر خود گرفته و بالا وارد کنید.</p>`;
+        } else {
+          enrEl.innerHTML = enrollments.map(e => {
+            const badge = e.status === 'approved'
+              ? `<span class="px-2 py-0.5 rounded-full bg-leaf-600 text-white text-[10px] font-extrabold">✓ تأییدشده</span>`
+              : e.status === 'rejected'
+                ? `<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[10px] font-extrabold">✕ ردشده</span>`
+                : `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-extrabold">⏳ در انتظار تأیید دبیر</span>`;
+            return `
+              <div class="p-3.5 rounded-xl border ${e.status === 'approved' ? 'bg-leaf-50/40 border-leaf-200' : 'bg-slate-50 border-slate-200'} space-y-1">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-sm font-extrabold text-slate-800">${escapeHtml(e.className)}</span>
+                  ${badge}
+                </div>
+                <p class="text-[11px] font-bold text-slate-500">🏫 ${escapeHtml(e.schoolName)} • 👨‍🏫 دبیر: ${escapeHtml(e.teacherName)}</p>
+              </div>
+            `;
+          }).join('');
+        }
+
+        // جلسات فعال امروز
+        const sessions = data.sessions || [];
+        const activeToday = sessions.filter(s => getSessionLiveStatus(s, true).code === 'active');
+        const activeEl = document.getElementById('stuDashActiveSessions');
+
+        if (activeToday.length === 0) {
+          activeEl.innerHTML = `<p class="text-center text-xs text-slate-400 py-4">هم‌اکنون جلسه فعالی برای کلاس‌های تأییدشده شما باز نیست.</p>`;
+        } else {
+          activeEl.innerHTML = activeToday.map(s => {
+            const liveSt = getSessionLiveStatus(s, true);
+            const checkedIn = s.myStatus === 'present' || s.myStatus === 'late';
+            const tok = escapeHtml(s.token);
+            const stuId = escapeHtml(s.linkedStudentId || '');
+            return `
+              <div class="p-4 rounded-2xl border-2 ${checkedIn ? 'bg-leaf-50/60 border-leaf-300' : 'bg-brand-50/50 border-brand-300'} flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="space-y-1">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="px-2 py-0.5 rounded-lg bg-white border border-slate-200 text-brand-700 text-[11px] font-extrabold">${escapeHtml(s.className)}</span>
+                    <span class="text-sm font-black text-slate-800">${escapeHtml(s.title)}</span>
+                  </div>
+                  <p class="text-[11px] font-bold text-slate-500">🏫 ${escapeHtml(s.schoolName)} • شروع: ${escapeHtml(toFa(s.time))} • ${liveSt.phase === 'late' ? '⏳ بازه با تأخیر' : '✅ بازه حضور به‌موقع'}</p>
+                </div>
+                <div class="shrink-0">
+                  ${checkedIn
+                    ? `<span class="inline-flex items-center gap-1 px-3.5 py-2 rounded-xl bg-leaf-600 text-white text-xs font-extrabold">✅ ثبت شد (${s.myStatus === 'late' ? 'تأخیر' : 'به‌موقع'} ${s.myTime ? toFa(s.myTime) : ''})</span>`
+                    : `<button type="button" data-action="checkinFromStudentDashboard" data-arg="${tok}" data-arg2="${stuId}" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-leaf-600 hover:bg-leaf-700 text-white text-xs font-black shadow-sm transition">✓ ثبت حضور من</button>`
+                  }
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+
+        // کارنامه و تاریخچه جلسات
+        const histEl = document.getElementById('stuDashHistoryBody');
+        if (sessions.length === 0) {
+          histEl.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-xs text-slate-400">هنوز جلسه‌ای برای کلاس‌های تأییدشده شما ثبت نشده است.</td></tr>`;
+        } else {
+          histEl.innerHTML = sessions.map(s => {
+            const stBadge = s.myStatus === 'present'
+              ? `<span class="px-2 py-0.5 rounded-lg bg-leaf-100 text-leaf-700 text-[11px] font-extrabold">حاضر</span>`
+              : s.myStatus === 'late'
+                ? `<span class="px-2 py-0.5 rounded-lg bg-amber-100 text-amber-800 text-[11px] font-extrabold">تأخیر</span>`
+                : `<span class="px-2 py-0.5 rounded-lg bg-rose-100 text-rose-700 text-[11px] font-extrabold">غایب</span>`;
+            return `
+              <tr class="hover:bg-slate-50/70">
+                <td class="py-2.5 px-3 font-bold text-slate-600 tabular-nums">${escapeHtml(toFa(s.date))}</td>
+                <td class="py-2.5 px-3 font-bold text-slate-700">${escapeHtml(s.className)}</td>
+                <td class="py-2.5 px-3 font-bold text-slate-800">${escapeHtml(s.title)}</td>
+                <td class="py-2.5 px-3 text-center">${stBadge}</td>
+                <td class="py-2.5 px-3 text-center text-slate-500 font-bold tabular-nums">${s.myTime ? escapeHtml(toFa(s.myTime)) : '—'}</td>
+              </tr>
+            `;
+          }).join('');
+        }
+      } catch (e) {
+        showToast('خطا در بروزرسانی داشبورد دانش‌آموز.', 'error');
+      }
+    }
+
+    async function checkinFromStudentDashboard(token, stuId, btnEl) {
+      if (!isCloudEnabled || !db || !currentStudentToken) return;
+      if (btnEl) { btnEl.disabled = true; btnEl.textContent = 'در حال ثبت...'; }
+      try {
+        const deviceFp = await getDeviceFingerprint();
+        const { data, error } = await db.rpc('rpc_student_checkin', {
+          p_token: token,
+          p_student_id: stuId || '',
+          p_device_fp: deviceFp,
+          p_student_token: currentStudentToken,
+        });
+        if (error || !data?.ok) {
+          if (btnEl) { btnEl.disabled = false; btnEl.textContent = '✓ ثبت حضور من'; }
+          showToast(data?.error || 'امکان ثبت حضور وجود ندارد.', 'error');
+          return;
+        }
+        showToast(`حضور شما ثبت شد (${data.status === 'late' ? 'با تأخیر' : 'به‌موقع'})`, data.status === 'late' ? 'warning' : 'success');
+        await refreshStudentDashboard();
+      } catch (e) {
+        if (btnEl) { btnEl.disabled = false; btnEl.textContent = '✓ ثبت حضور من'; }
+        showToast('خطا در اتصال به سرور.', 'error');
+      }
+    }
+
+    async function handleStudentJoinClass(e) {
+      e.preventDefault();
+      const inp = document.getElementById('stuDashJoinCodeInput');
+      const code = (inp?.value || '').trim().toLowerCase();
+      if (!code || !currentStudentToken) return;
+
+      const { data, error } = await db.rpc('rpc_student_join_class', {
+        p_student_token: currentStudentToken,
+        p_join_code: code,
+      });
+      if (error || !data?.ok) {
+        return showToast(data?.error || 'خطا در عضویت در کلاس.', 'error');
+      }
+      inp.value = '';
+      showToast(`درخواست عضویت در کلاس «${data.className}» ارسال شد و در انتظار تأیید دبیر است.`, 'success');
+      await refreshStudentDashboard();
+    }
+
+    function toggleStudentPwBox() {
+      document.getElementById('stuChangePwBox')?.classList.toggle('hidden');
+    }
+
+    async function handleStudentChangePassword(e) {
+      e.preventDefault();
+      const p1 = document.getElementById('stuNewPw1').value;
+      const p2 = document.getElementById('stuNewPw2').value;
+      if (p1 !== p2) return showToast('رمز عبور جدید و تکرار آن یکسان نیستند.', 'error');
+      const { data, error } = await db.rpc('rpc_student_change_password', {
+        p_student_token: currentStudentToken,
+        p_new_password: p1,
+      });
+      if (error || !data?.ok) return showToast(data?.error || 'خطا در تغییر رمز عبور.', 'error');
+      document.getElementById('stuNewPw1').value = '';
+      document.getElementById('stuNewPw2').value = '';
+      toggleStudentPwBox();
+      showToast('رمز عبور حساب دانش‌آموزی با موفقیت تغییر کرد.', 'success');
+    }
+
+    function handleStudentLogout() {
+      openConfirmModal('خروج از پنل دانش‌آموز', 'آیا می‌خواهید از حساب دانش‌آموزی خود خارج شوید؟', async () => {
+        const tok = currentStudentToken;
+        clearStudentSession();
+        if (isCloudEnabled && db && tok) {
+          try { await db.rpc('rpc_student_logout', { p_student_token: tok }); } catch (e) {}
+        }
+        showAuthPage('student');
+        showToast('از حساب دانش‌آموزی خارج شدید.', 'info');
+      });
+    }
+
     function renderClasses() {
       document.getElementById('clsCountBadge').textContent = toFa(appState.classes.length);
       const container = document.getElementById('classesListContainer');
@@ -3912,15 +5319,32 @@
       }
       container.innerHTML = appState.classes.map(c => {
         const cid = escapeHtml(c.id);
+        const pendingCnt = Number(teacherPendingByClass[c.id] || 0);
+        const jCode = escapeHtml(c.joinCode || '...');
         return `
-        <div class="border border-slate-200 rounded-2xl p-4 bg-slate-50/50 border-t-4 border-t-brand-500 flex flex-col justify-between gap-4">
-          <div>
-            <p class="text-xs text-slate-400 font-bold">${escapeHtml(c.school)}</p>
-            <h4 class="text-base font-extrabold text-slate-800 mt-0.5">${escapeHtml(c.name)}</h4>
-            <p class="text-xs text-leaf-700 font-bold mt-1.5">${toFa(c.students.length)} دانش‌آموز</p>
+        <div class="border border-slate-200 rounded-2xl p-4 bg-slate-50/50 border-t-4 border-t-brand-500 flex flex-col justify-between gap-3.5">
+          <div class="space-y-1.5">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <p class="text-xs text-slate-400 font-bold">${escapeHtml(c.school)}</p>
+                <h4 class="text-base font-extrabold text-slate-800 mt-0.5">${escapeHtml(c.name)}</h4>
+              </div>
+              ${pendingCnt > 0 ? `<span class="px-2.5 py-1 rounded-full bg-amber-100 border border-amber-300 text-amber-900 text-[11px] font-black animate-pulse">⏳ ${toFa(pendingCnt)} منتظر تأیید</span>` : ''}
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span class="text-leaf-700 font-bold">${toFa(c.students.length)} دانش‌آموز در لیست</span>
+              <span class="text-slate-500 font-bold">کد عضویت: <code class="px-1.5 py-0.5 rounded bg-white border border-slate-200 text-brand-700 font-black" dir="ltr">${jCode}</code></span>
+            </div>
           </div>
+
+          <div class="flex flex-wrap gap-1.5 pt-2 border-t border-slate-200/70">
+            <button type="button" data-action="openClassEnrollmentsModal" data-arg="${cid}" class="flex-1 py-2 px-3 rounded-xl ${pendingCnt > 0 ? 'bg-amber-500 hover:bg-amber-600 text-white' : 'bg-leaf-600 hover:bg-leaf-700 text-white'} text-xs font-extrabold transition">🎓 تأیید دانش‌آموزان${pendingCnt > 0 ? ` (${toFa(pendingCnt)})` : ''}</button>
+            <button type="button" data-action="copyClassJoinLink" data-arg="${cid}" title="کپی لینک ثبت‌نام کلاس" class="px-2.5 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 text-xs font-bold transition">🔗 لینک ثبت‌نام</button>
+            <button type="button" data-action="copyClassJoinMessage" data-arg="${cid}" title="کپی متن دعوت شاد/ایتا" class="px-2.5 py-2 rounded-xl bg-leaf-50 border border-leaf-200 hover:bg-leaf-100 text-leaf-700 text-xs font-bold transition">💬 دعوت</button>
+          </div>
+
           <div class="flex gap-2">
-            <button type="button" data-action="openStudentsModal" data-arg="${cid}" class="flex-1 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold">مدیریت اسامی دانش‌آموزان</button>
+            <button type="button" data-action="openStudentsModal" data-arg="${cid}" class="flex-1 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold">مدیریت اسامی (سیدا / دستی)</button>
             <button type="button" data-action="deleteClass" data-arg="${cid}" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold">حذف</button>
           </div>
         </div>
@@ -3932,16 +5356,18 @@
       e.preventDefault();
       appState.classes.push({
         id: generateId('cls'),
+        joinCode: generateToken6(),
         school: document.getElementById('newSchoolName').value.trim(),
         name: document.getElementById('newClassName').value.trim(),
         students: [],
       });
       await saveState();
+      await syncMyClassesToCloud();
       document.getElementById('newSchoolName').value = '';
       document.getElementById('newClassName').value = '';
       switchClassTab('list');
       renderClasses();
-      showToast('کلاس جدید ثبت شد!', 'success');
+      showToast('کلاس جدید ثبت شد و کد عضویت آن آماده اشتراک‌گذاری است!', 'success');
     }
 
     function deleteClass(id) {
@@ -3949,6 +5375,8 @@
         appState.classes = appState.classes.filter(c => c.id !== id);
         appState.sessions = appState.sessions.filter(s => s.classId !== id);
         await saveState();
+        await syncMyClassesToCloud();
+        await refreshTeacherEnrollmentsSummary();
         renderClasses();
         showToast('کلاس حذف شد.', 'info');
       });
@@ -4617,6 +6045,7 @@
       dedupeDraftPreserveOrder();
       cls.students = draftStudents.map(s => ({ ...s }));
       await saveState();
+      await syncMyClassesToCloud();
       closeStudentsModal();
       renderClasses();
       showToast('اسامی دانش‌آموزان با حفظ ترتیب ردیف ذخیره شد.', 'success');
@@ -5392,7 +6821,7 @@
         { id: generateId('stu'), name: 'علی حسینی' },
         { id: generateId('stu'), name: 'ماهان جعفری' },
       ];
-      appState.classes.push({ id: c1, school: 'دبیرستان شهید بهشتی', name: 'نهم الف', students });
+      appState.classes.push({ id: c1, joinCode: generateToken6(), school: 'دبیرستان شهید بهشتی', name: 'نهم الف', students });
 
       const records = {};
       students.forEach(st => records[st.id] = { status: 'absent', time: '', byTeacher: false });
@@ -5409,6 +6838,7 @@
       };
       appState.sessions.unshift(ses);
       await saveState();
+      await syncMyClassesToCloud();
       await syncSessionToCloud(ses);
       switchView('dashboard');
       switchDashboardTab('list');
@@ -5490,6 +6920,33 @@
         deleteAdminFeedback: (el) => deleteAdminFeedback(el.dataset.arg),
         closeUserTicket: (el) => closeUserTicket(el.dataset.arg),
         setUserApprovalStatus: (el) => setUserApprovalStatus(el.dataset.arg, el.dataset.arg2 === 'true'),
+        switchAuthRole: (el) => switchAuthRole(el.dataset.arg),
+        switchStudentAuthTab: (el) => switchStudentAuthTab(el.dataset.arg),
+        lookupJoinCodeNow: () => lookupJoinCodeNow(false),
+        refreshStudentDashboard: () => refreshStudentDashboard(),
+        toggleStudentPwBox: () => toggleStudentPwBox(),
+        handleStudentLogout: () => handleStudentLogout(),
+        checkinFromStudentDashboard: (el) => checkinFromStudentDashboard(el.dataset.arg, el.dataset.arg2, el),
+        submitVerifiedStudentCheckin: () => submitVerifiedStudentCheckin(),
+        goToStudentRegisterFromSession: (el) => goToStudentRegisterFromSession(el.dataset.arg, el.dataset.arg2),
+        requestJoinFromCheckin: (el) => requestJoinFromCheckin(el.dataset.arg, el.dataset.arg2),
+        switchStudentAccountInCheckin: (el) => switchStudentAccountInCheckin(el.dataset.arg),
+        openStudentDashboardFromCheckin: () => openStudentDashboardFromCheckin(),
+        openPendingEnrollmentsFromTopBar: () => openPendingEnrollmentsFromTopBar(),
+        openClassEnrollmentsModal: (el) => openClassEnrollmentsModal(el.dataset.arg),
+        closeClassEnrollmentsModal: () => closeClassEnrollmentsModal(),
+        copyClassJoinLink: (el) => copyClassJoinLink(el.dataset.arg),
+        copyClassJoinMessage: (el) => copyClassJoinMessage(el.dataset.arg),
+        copyActiveClassJoinLink: () => copyClassJoinLink(activeEnrollClassId),
+        copyActiveClassJoinMessage: () => copyClassJoinMessage(activeEnrollClassId),
+        refreshActiveClassEnrollments: () => refreshActiveClassEnrollments(),
+        copyEnrollTempPw: () => copyEnrollTempPw(),
+        approveClassEnrollment: (el) => approveClassEnrollment(el.dataset.arg),
+        approveRejectedEnrollment: (el) => approveClassEnrollment(el.dataset.arg, el.dataset.arg2),
+        approveAllPendingEnrollments: () => approveAllPendingEnrollments(),
+        rejectClassEnrollment: (el) => rejectClassEnrollment(el.dataset.arg),
+        removeClassEnrollment: (el) => removeClassEnrollment(el.dataset.arg),
+        resetStudentPasswordByTeacher: (el) => resetStudentPasswordByTeacher(el.dataset.arg, el.dataset.arg2),
       };
 
       const submitHandlers = {
@@ -5502,6 +6959,11 @@
         handleAddFeedback,
         handleSaveProfile,
         handleChangePassword,
+        handleStudentLogin,
+        handleStudentRegister,
+        handleInlineStudentLogin,
+        handleStudentJoinClass,
+        handleStudentChangePassword,
       };
 
       document.addEventListener('click', (ev) => {
@@ -5522,7 +6984,9 @@
       document.addEventListener('input', (ev) => {
         const el = ev.target;
         if (el.matches('[data-phone-input]')) sanitizePhoneInput(el);
+        if (el.matches('[data-national-id]')) sanitizeNationalIdInput(el);
         if (el.dataset?.input === 'updateSessionTimePreview') updateSessionTimePreview();
+        if (el.dataset?.input === 'lookupJoinCodePreview') lookupJoinCodePreview();
       });
 
       document.addEventListener('change', (ev) => {
@@ -5556,6 +7020,9 @@
           } else {
             el.setCustomValidity('شماره موبایل باید با 091 شروع شود و حداکثر ۱۱ رقم باشد');
           }
+        }
+        if (el.matches('[data-national-id]')) {
+          el.setCustomValidity(el.value ? 'کد ملی باید دقیقاً ۱۰ رقم باشد' : 'لطفاً کد ملی ۱۰ رقمی را وارد کنید');
         }
       }, true);
 
@@ -5621,14 +7088,31 @@
       });
       initSupabaseClient();
 
-      // ۱. اگر لینک دانش‌آموز (?t=TOKEN) باشد، مستقیم بدون نیاز به ورود باز شود
+      // ۱. بررسی لینک حضور و غیاب (?t=TOKEN) یا لینک عضویت دانش‌آموز در کلاس (?join=CODE)
       const params = new URLSearchParams(window.location.search);
       const hashMatch = window.location.hash.match(/t=([a-z0-9]+)/i);
+      const joinHashMatch = window.location.hash.match(/join=([a-z0-9]+)/i);
       const token = params.get('t') || (hashMatch ? hashMatch[1] : null);
+      const joinCode = (params.get('join') || (joinHashMatch ? joinHashMatch[1] : '')).trim().toLowerCase();
+
+      loadSavedStudentSession();
 
       if (token) {
         isStudentPreviewMode = false;
         showStudentCheckinView(token);
+        return;
+      }
+
+      if (joinCode) {
+        if (currentStudent && currentStudentToken) {
+          await enterStudentDashboard(joinCode);
+          return;
+        }
+        showAuthPage('student');
+        switchStudentAuthTab('register');
+        const jInp = document.getElementById('stuRegJoinCode');
+        if (jInp) jInp.value = joinCode;
+        await lookupJoinCodeNow(false);
         return;
       }
 
@@ -5646,7 +7130,13 @@
         }
       } catch (e) {}
 
-      showAuthPage();
+      // ۳. بررسی وضعیت نشست امن دانش‌آموز
+      if (currentStudent && currentStudentToken) {
+        await enterStudentDashboard();
+        return;
+      }
+
+      showAuthPage('teacher');
     });
   </script>
 </body>
