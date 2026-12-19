@@ -479,7 +479,18 @@
               <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 <div>
                   <label class="block text-xs font-bold text-slate-600 mb-1.5">تاریخ شمسی *</label>
-                  <input type="text" id="sessionDateInput" required dir="ltr" class="w-full text-right rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm focus:bg-white focus:border-brand-500 outline-none" />
+                  <div class="relative">
+                    <input type="text" id="sessionDateInput" required readonly inputmode="none" autocomplete="off"
+                      data-action="openJalaliPicker" data-arg="sessionDateInput"
+                      data-keydown-date="sessionDateInput"
+                      data-nopaste="1"
+                      placeholder="انتخاب تاریخ..." dir="ltr"
+                      class="w-full cursor-pointer select-none text-right rounded-xl border border-slate-200 bg-slate-50 hover:bg-white hover:border-brand-300 pr-9 pl-3.5 py-2.5 text-sm font-bold tabular-nums outline-none focus:bg-white focus:border-brand-500 transition" />
+                    <button type="button" data-action="openJalaliPicker" data-arg="sessionDateInput" title="انتخاب تاریخ جلسه از تقویم" aria-label="انتخاب تاریخ جلسه"
+                      class="absolute right-3 top-1/2 -translate-y-1/2 text-brand-600 hover:text-brand-700 transition">
+                      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                    </button>
+                  </div>
                 </div>
                 <div>
                   <label class="block text-xs font-bold text-slate-600 mb-1.5">ساعت شروع *</label>
@@ -1070,7 +1081,7 @@
       </p>
       <div class="flex items-center gap-1.5">
         <button type="button" data-action="pickJalaliToday" class="px-2.5 py-1.5 rounded-lg bg-leaf-50 hover:bg-leaf-100 text-leaf-700 text-[11px] font-extrabold transition">امروز</button>
-        <button type="button" data-action="clearActiveJalaliPicker" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-[11px] font-extrabold transition">پاک کردن</button>
+        <button type="button" id="jalaliPickerClearBtn" data-action="clearActiveJalaliPicker" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-[11px] font-extrabold transition">پاک کردن</button>
       </div>
     </div>
   </div>
@@ -1966,6 +1977,11 @@
       const classId = document.getElementById('sessionClassSelect').value;
       const title = document.getElementById('sessionTitleInput').value.trim();
       const date = normalizeJalaliDate(document.getElementById('sessionDateInput').value);
+      if (!parseJalaliDateParts(date)) {
+        showToast('لطفاً تاریخ جلسه را از روی تقویم انتخاب کنید.', 'warning');
+        openJalaliPicker('sessionDateInput');
+        return;
+      }
       const time = normalizeTimeHHMM(document.getElementById('sessionTimeInput').value);
       const onRaw = parseInt(document.getElementById('sessionOnTimeInput').value, 10);
       const lateRaw = parseInt(document.getElementById('sessionLateInput').value, 10);
@@ -2102,7 +2118,7 @@
         openJalaliPicker(targetId);
       } else if (e.key === 'Backspace' || e.key === 'Delete') {
         e.preventDefault();
-        clearJalaliFilterDate(targetId);
+        if (targetId !== 'sessionDateInput') clearJalaliFilterDate(targetId);
       } else if (e.key === 'Escape') {
         closeJalaliPicker();
       } else if (e.key !== 'Tab') {
@@ -2200,12 +2216,17 @@
       if (!grid) return;
 
       const todayStr = getTodayJalali();
-      const fromStr = normalizeJalaliDate(document.getElementById('filterDateFrom')?.value || '');
-      const toStr = normalizeJalaliDate(document.getElementById('filterDateTo')?.value || '');
-      const activeVal = activeJalaliPickerTarget === 'filterDateFrom' ? fromStr : toStr;
-      const otherVal = activeJalaliPickerTarget === 'filterDateFrom' ? toStr : fromStr;
+      const isRangeFilter = activeJalaliPickerTarget === 'filterDateFrom' || activeJalaliPickerTarget === 'filterDateTo';
+      const fromStr = isRangeFilter ? normalizeJalaliDate(document.getElementById('filterDateFrom')?.value || '') : '';
+      const toStr = isRangeFilter ? normalizeJalaliDate(document.getElementById('filterDateTo')?.value || '') : '';
+      const activeVal = activeJalaliPickerTarget === 'sessionDateInput'
+        ? normalizeJalaliDate(document.getElementById('sessionDateInput')?.value || '')
+        : (activeJalaliPickerTarget === 'filterDateFrom' ? fromStr : toStr);
+      const otherVal = isRangeFilter ? (activeJalaliPickerTarget === 'filterDateFrom' ? toStr : fromStr) : '';
 
-      const clsFilter = document.getElementById('filterSessionClass')?.value || 'all';
+      const clsFilter = activeJalaliPickerTarget === 'sessionDateInput'
+        ? (document.getElementById('sessionClassSelect')?.value || 'all')
+        : (document.getElementById('filterSessionClass')?.value || 'all');
       const sessionDateSet = new Set(
         (appState.sessions || [])
           .filter(s => clsFilter === 'all' || s.classId === clsFilter)
@@ -2228,7 +2249,7 @@
         const isToday = dStr === todayStr;
         const isSelected = dStr === activeVal;
         const isOtherBound = Boolean(otherVal) && dStr === otherVal;
-        const inRange = Boolean(fromStr && toStr && dStr > fromStr && dStr < toStr);
+        const inRange = Boolean(isRangeFilter && fromStr && toStr && dStr > fromStr && dStr < toStr);
         const hasSession = sessionDateSet.has(dStr);
 
         let cls = 'relative h-9 rounded-xl text-xs font-bold flex flex-col items-center justify-center transition ';
@@ -2269,9 +2290,16 @@
       activeJalaliPickerTarget = targetId;
       const titleEl = document.getElementById('jalaliPickerTitle');
       if (titleEl) {
-        titleEl.textContent = targetId === 'filterDateFrom'
-          ? 'انتخاب تاریخ شروع (از تاریخ)'
-          : 'انتخاب تاریخ پایان (تا تاریخ)';
+        titleEl.textContent = targetId === 'sessionDateInput'
+          ? 'انتخاب تاریخ جلسه (شمسی)'
+          : (targetId === 'filterDateFrom'
+            ? 'انتخاب تاریخ شروع (از تاریخ)'
+            : 'انتخاب تاریخ پایان (تا تاریخ)');
+      }
+
+      const clearBtn = document.getElementById('jalaliPickerClearBtn');
+      if (clearBtn) {
+        clearBtn.classList.toggle('hidden', targetId === 'sessionDateInput');
       }
 
       const currentParts = parseJalaliDateParts(inp.value)
@@ -2314,28 +2342,32 @@
 
     function selectJalaliPickerDate(jy, jm, jd) {
       if (!activeJalaliPickerTarget) return;
+      const targetId = activeJalaliPickerTarget;
       const picked = formatJalaliParts(jy, jm, jd);
-      const fromEl = document.getElementById('filterDateFrom');
-      const toEl = document.getElementById('filterDateTo');
-      const targetEl = document.getElementById(activeJalaliPickerTarget);
+      const targetEl = document.getElementById(targetId);
       if (targetEl) targetEl.value = picked;
 
-      // اصلاح خودکار بازه در صورت ناسازگاری (از تاریخ > تا تاریخ)
-      const fromVal = normalizeJalaliDate(fromEl?.value || '');
-      const toVal = normalizeJalaliDate(toEl?.value || '');
-      if (fromVal && toVal && fromVal > toVal) {
-        if (activeJalaliPickerTarget === 'filterDateFrom' && toEl) {
-          toEl.value = '';
-          showToast('«تا تاریخ» پاک شد چون از «از تاریخ» کوچک‌تر بود.', 'info');
-        } else if (activeJalaliPickerTarget === 'filterDateTo' && fromEl) {
-          fromEl.value = '';
-          showToast('«از تاریخ» پاک شد چون از «تا تاریخ» بزرگ‌تر بود.', 'info');
+      if (targetId === 'filterDateFrom' || targetId === 'filterDateTo') {
+        const fromEl = document.getElementById('filterDateFrom');
+        const toEl = document.getElementById('filterDateTo');
+        // اصلاح خودکار بازه در صورت ناسازگاری (از تاریخ > تا تاریخ)
+        const fromVal = normalizeJalaliDate(fromEl?.value || '');
+        const toVal = normalizeJalaliDate(toEl?.value || '');
+        if (fromVal && toVal && fromVal > toVal) {
+          if (targetId === 'filterDateFrom' && toEl) {
+            toEl.value = '';
+            showToast('«تا تاریخ» پاک شد چون از «از تاریخ» کوچک‌تر بود.', 'info');
+          } else if (targetId === 'filterDateTo' && fromEl) {
+            fromEl.value = '';
+            showToast('«از تاریخ» پاک شد چون از «تا تاریخ» بزرگ‌تر بود.', 'info');
+          }
         }
+        syncFilterDateClearButtons();
+        closeJalaliPicker();
+        renderSessionsList();
+      } else {
+        closeJalaliPicker();
       }
-
-      syncFilterDateClearButtons();
-      closeJalaliPicker();
-      renderSessionsList();
     }
 
     function pickJalaliToday() {
@@ -2347,10 +2379,11 @@
       if (!activeJalaliPickerTarget) return;
       const t = activeJalaliPickerTarget;
       closeJalaliPicker();
-      clearJalaliFilterDate(t);
+      if (t !== 'sessionDateInput') clearJalaliFilterDate(t);
     }
 
     function clearJalaliFilterDate(targetId) {
+      if (targetId === 'sessionDateInput') return;
       const inp = document.getElementById(targetId);
       if (inp) inp.value = '';
       syncFilterDateClearButtons();
