@@ -244,7 +244,7 @@
           <div>
             <label class="block text-xs font-bold text-slate-600 mb-1.5">کد عضویت کلاس (دریافتی از دبیر) *</label>
             <div class="flex gap-2">
-              <input type="text" id="stuRegJoinCode" required dir="ltr" maxlength="12" data-input="lookupJoinCodePreview" placeholder="مثلاً: k7m2p9" class="flex-1 text-left rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm font-bold uppercase outline-none focus:bg-white focus:border-leaf-500" />
+              <input type="text" id="stuRegJoinCode" required dir="ltr" maxlength="16" data-input="lookupJoinCodePreview" placeholder="مثلاً: k7m2p9" class="flex-1 text-left rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm font-bold uppercase outline-none focus:bg-white focus:border-leaf-500" />
               <button type="button" data-action="lookupJoinCodeNow" class="px-3.5 py-2.5 rounded-xl bg-leaf-50 hover:bg-leaf-100 border border-leaf-200 text-leaf-700 text-xs font-extrabold shrink-0 transition">بررسی کلاس</button>
             </div>
             <div id="stuRegClassPreview" class="hidden mt-2 rounded-xl px-3.5 py-2.5 text-xs font-bold"></div>
@@ -340,19 +340,51 @@
         </form>
       </div>
 
+      <!-- باکس اجباری تغییر رمز موقت (تا پیش از تغییر رمز، هیچ داده‌ای از پنل نمایش داده نمی‌شود) -->
+      <div id="stuForcePwChangeBox" class="hidden bg-white rounded-3xl p-6 shadow-lg border-2 border-amber-300 space-y-4 max-w-lg mx-auto">
+        <div class="text-center space-y-1.5">
+          <p class="text-3xl">🔐</p>
+          <h3 class="text-base font-black text-amber-900">تغییر اجباری رمز عبور موقت</h3>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            رمز عبور شما بازنشانی شده است. برای حفظ امنیت حساب و جلوگیری از دسترسی دیگران، ابتدا باید رمز موقت را به یک رمز دلخواه جدید تغییر دهید.
+          </p>
+        </div>
+        <form data-submit="handleStudentForceChangePassword" class="space-y-3.5">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">رمز عبور موقت (فعلی) *</label>
+            <input type="password" id="stuForceCurPw" required placeholder="رمز موقت دریافتی" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm outline-none focus:bg-white focus:border-amber-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">رمز عبور جدید دلخواه (حداقل ۶ کاراکتر) *</label>
+            <input type="password" id="stuForceNewPw1" required minlength="6" placeholder="حداقل ۶ کاراکتر" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm outline-none focus:bg-white focus:border-leaf-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">تکرار رمز عبور جدید *</label>
+            <input type="password" id="stuForceNewPw2" required minlength="6" placeholder="تکرار رمز جدید" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm outline-none focus:bg-white focus:border-leaf-500" />
+          </div>
+          <button type="submit" class="w-full py-3 rounded-xl bg-leaf-600 hover:bg-leaf-700 text-white text-sm font-extrabold shadow-sm transition">✓ ثبت رمز جدید و ورود به پنل</button>
+        </form>
+      </div>
+
+      <div id="stuDashMainContent" class="space-y-5">
       <!-- باکس تغییر رمز عبور دانش‌آموز (بازشونده) -->
       <div id="stuChangePwBox" class="hidden bg-white rounded-2xl p-5 shadow-sm border-2 border-brand-200 space-y-3">
         <div class="flex items-center justify-between">
           <h3 class="text-sm font-black text-brand-700">🔑 تغییر رمز عبور حساب دانش‌آموزی</h3>
           <button type="button" data-action="toggleStudentPwBox" class="text-xs font-bold text-slate-400 hover:text-slate-600">✕ بستن</button>
         </div>
-        <form data-submit="handleStudentChangePassword" class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+        <p class="text-[11px] font-bold text-slate-500">با تغییر رمز عبور، نشست‌های فعال در سایر دستگاه‌ها بلافاصله بسته می‌شوند.</p>
+        <form data-submit="handleStudentChangePassword" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end">
           <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">رمز عبور جدید (حداقل ۶ کاراکتر)</label>
+            <label class="block text-xs font-bold text-slate-600 mb-1">رمز عبور فعلی *</label>
+            <input type="password" id="stuCurrentPw" required placeholder="رمز فعلی" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm outline-none focus:bg-white focus:border-brand-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">رمز عبور جدید (حداقل ۶ کاراکتر) *</label>
             <input type="password" id="stuNewPw1" required minlength="6" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm outline-none focus:bg-white focus:border-brand-500" />
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">تکرار رمز جدید</label>
+            <label class="block text-xs font-bold text-slate-600 mb-1">تکرار رمز جدید *</label>
             <input type="password" id="stuNewPw2" required minlength="6" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm outline-none focus:bg-white focus:border-brand-500" />
           </div>
           <button type="submit" class="py-2.5 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-extrabold transition">ذخیره رمز جدید</button>
@@ -402,7 +434,7 @@
 
         <form data-submit="handleStudentJoinClass" class="bg-brand-50/70 border border-brand-200/80 rounded-2xl p-3.5 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
           <span class="text-xs font-extrabold text-brand-800 shrink-0">+ عضویت در کلاس جدید:</span>
-          <input type="text" id="stuDashJoinCodeInput" required dir="ltr" maxlength="12" placeholder="کد ۶ حرفی کلاس (مثلاً: k7m2p9)" class="flex-1 text-left rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold uppercase outline-none focus:border-brand-500" />
+          <input type="text" id="stuDashJoinCodeInput" required dir="ltr" maxlength="16" placeholder="کد عضویت کلاس (دریافتی از دبیر)" class="flex-1 text-left rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold uppercase outline-none focus:border-brand-500" />
           <button type="submit" id="stuDashJoinBtn" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-extrabold shrink-0 transition">ارسال درخواست عضویت</button>
         </form>
 
@@ -426,6 +458,7 @@
             <tbody id="stuDashHistoryBody" class="divide-y divide-slate-100"></tbody>
           </table>
         </div>
+      </div>
       </div>
     </main>
   </div>
@@ -1112,14 +1145,19 @@
             </div>
 
             <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100 border-t-4 border-t-leaf-500">
-              <h3 class="text-base font-extrabold text-slate-800 mb-4">تغییر رمز عبور ثابت</h3>
+              <h3 class="text-base font-extrabold text-slate-800 mb-1.5">تغییر رمز عبور ثابت</h3>
+              <p class="text-[11px] font-bold text-slate-400 mb-4">پس از تغییر رمز، تمام نشست‌های فعال شما در سایر دستگاه‌ها به‌طور خودکار بسته می‌شوند.</p>
               <form data-submit="handleChangePassword" class="space-y-3.5">
                 <div>
-                  <label class="block text-xs font-bold text-slate-600 mb-1">رمز عبور جدید (حداقل ۶ کاراکتر)</label>
+                  <label class="block text-xs font-bold text-slate-600 mb-1">رمز عبور فعلی *</label>
+                  <input type="password" id="currentPasswordInput" required placeholder="رمز فعلی خود را وارد کنید" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm outline-none focus:bg-white focus:border-leaf-500" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-600 mb-1">رمز عبور جدید (حداقل ۶ کاراکتر) *</label>
                   <input type="password" id="newPasswordInput" minlength="6" required class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm outline-none focus:bg-white focus:border-leaf-500" />
                 </div>
                 <div>
-                  <label class="block text-xs font-bold text-slate-600 mb-1">تکرار رمز عبور جدید</label>
+                  <label class="block text-xs font-bold text-slate-600 mb-1">تکرار رمز عبور جدید *</label>
                   <input type="password" id="confirmPasswordInput" minlength="6" required class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm outline-none focus:bg-white focus:border-leaf-500" />
                 </div>
                 <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-l from-leaf-500 to-leaf-600 text-white text-sm font-bold shadow-sm hover:opacity-95 transition">بروزرسانی رمز عبور</button>
@@ -1152,6 +1190,10 @@
                 <button type="button" data-action="exportAllSystemStudentsExcel" class="px-3.5 py-2 rounded-xl bg-leaf-600 hover:bg-leaf-700 text-white text-xs font-extrabold shadow-sm transition">📊 خروجی اکسل کل دانش‌آموزان</button>
                 <button type="button" data-action="loadAdminAllStudentsList" class="px-3.5 py-2 rounded-xl bg-leaf-50 hover:bg-leaf-100 text-leaf-700 text-xs font-extrabold transition">🔄 بروزرسانی</button>
               </div>
+            </div>
+            <div id="adminStudentTempPwBanner" class="hidden p-3.5 rounded-xl bg-amber-50 border-2 border-amber-300 flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-amber-900">
+              <span id="adminStudentTempPwText"></span>
+              <button type="button" data-action="copyAdminStudentTempPw" class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-extrabold transition">📋 کپی رمز موقت</button>
             </div>
             <div class="flex flex-wrap items-center gap-2">
               <input type="text" id="adminStudentsSearchInput" data-input="filterAdminStudentsList" placeholder="جستجو بر اساس نام، کد ملی، مدرسه یا شماره تماس..." class="flex-1 min-w-[200px] rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs font-bold outline-none focus:bg-white focus:border-leaf-500" />
@@ -1833,7 +1875,7 @@
         });
 
         if (error) {
-          showAuthAlert('خطا در ارتباط با سرور (' + (error.message || error.code || 'RPC') + '). مطمئن شوید فایل supabase-security.sql در Supabase اجرا شده است.');
+          showAuthAlert('خطا در ارتباط با سرور (' + (error.message || error.code || 'RPC') + '). مطمئن شوید فایل supabase-security-v5.sql در Supabase اجرا شده است.');
           return;
         }
         if (!data?.ok) {
@@ -1879,7 +1921,7 @@
         });
 
         if (error) {
-          showAuthAlert('خطا در ارتباط با سرور (' + (error.message || error.code || 'RPC') + '). مطمئن شوید فایل supabase-security.sql در Supabase اجرا شده است.');
+          showAuthAlert('خطا در ارتباط با سرور (' + (error.message || error.code || 'RPC') + '). مطمئن شوید فایل supabase-security-v5.sql در Supabase اجرا شده است.');
           return;
         }
 
@@ -2531,6 +2573,7 @@
       const ses = { id: generateId('ses'), token, classId, title, date, time, onTimeMinutes, lateMinutes, allowMultiPhone, requireApprovedStudent, records };
       appState.sessions.unshift(ses);
       await saveState();
+      if (!cls.joinCode) await syncMyClassesToCloud();
       await syncSessionToCloud(ses);
 
       document.getElementById('sessionTitleInput').value = '';
@@ -4089,8 +4132,8 @@
                 <button type="submit" id="inlineStuLoginBtn" class="w-full py-3 rounded-xl bg-leaf-600 hover:bg-leaf-700 text-white text-xs font-extrabold transition">ورود و ادامه ثبت حضور</button>
               </form>
               <div class="pt-2 border-t border-leaf-200/70 text-center">
-                <button type="button" data-action="goToStudentRegisterFromSession" data-arg="${safeJoinCode}" data-arg2="${safeTok}" class="text-xs font-extrabold text-brand-600 hover:underline">
-                  هنوز ثبت‌نام نکرده‌اید؟ ثبت‌نام در این کلاس ←
+                <button type="button" data-action="goToStudentRegisterFromSession" data-arg="" data-arg2="${safeTok}" class="text-xs font-extrabold text-brand-600 hover:underline">
+                  هنوز ثبت‌نام نکرده‌اید؟ با کد عضویت دریافتی از دبیر ثبت‌نام کنید ←
                 </button>
               </div>
             </div>
@@ -4107,6 +4150,19 @@
             </div>
           </div>
         `;
+
+        // الف-۱.۵: اگر رمز موقت روی حساب دانش‌آموز قرار دارد، ابتدا باید رمز عبور جدید تعیین کند
+        if (sAuth.mustChangePassword || sAuth.enrollmentStatus === 'must_change_password') {
+          body.innerHTML = headerHtml + stuBarHtml + `
+            <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-5 text-center space-y-3">
+              <p class="text-3xl">🔐</p>
+              <h3 class="text-sm font-black text-amber-900">تغییر اجباری رمز عبور موقت</h3>
+              <p class="text-xs text-amber-800 leading-relaxed">برای حفظ امنیت حساب شما، پیش از ثبت حضور باید رمز موقت را به یک رمز دلخواه جدید تغییر دهید.</p>
+              <button type="button" data-action="openStudentForceChangeFromCheckin" data-arg="${safeTok}" class="px-4 py-2.5 rounded-xl bg-leaf-600 hover:bg-leaf-700 text-white text-xs font-extrabold transition">🔑 تغییر رمز موقت و بازگشت به جلسه</button>
+            </div>
+          `;
+          return;
+        }
 
         // الف-۲: وضعیت عضویت دانش‌آموز در این کلاس (فقط دانش‌آموزان ثبت‌شده و تأییدشده همین کلاس مجازند)
         if (sAuth.enrollmentStatus === 'none' || sAuth.enrollmentStatus === 'not_in_roster') {
@@ -4455,7 +4511,7 @@
               sessionObj.serverLockedName = data.lockedName;
               localStorage.setItem(`mojeze_lock_${sessionObj.token}`, data.lockedName);
               renderStudentPageContent(sessionObj);
-            } else if (['SCHEDULED', 'ENDED', 'STUDENT_AUTH_REQUIRED', 'NOT_APPROVED', 'NOT_ENROLLED', 'NOT_IN_ROSTER', 'ALREADY_CHECKED_IN'].includes(data?.code)) {
+            } else if (['SCHEDULED', 'ENDED', 'STUDENT_AUTH_REQUIRED', 'MUST_CHANGE_PASSWORD', 'NOT_APPROVED', 'NOT_ENROLLED', 'NOT_IN_ROSTER', 'ALREADY_CHECKED_IN'].includes(data?.code)) {
               await showStudentCheckinView(sessionObj.token);
             }
             showToast(data?.error || 'امکان ثبت حضور وجود ندارد.', 'error');
@@ -4717,7 +4773,7 @@
         });
 
         if (error || !data?.ok) {
-          body.innerHTML = `<p class="text-center text-xs text-rose-600 font-bold py-6">خطا در دریافت لیست: ${escapeHtml(error?.message || data?.error || 'مطمئن شوید supabase-security-v2.sql اجرا شده است.')}</p>`;
+          body.innerHTML = `<p class="text-center text-xs text-rose-600 font-bold py-6">خطا در دریافت لیست: ${escapeHtml(error?.message || data?.error || 'مطمئن شوید supabase-security-v5.sql اجرا شده است.')}</p>`;
           return;
         }
 
@@ -4997,7 +5053,7 @@
       if (!activeEnrollClassId || !isCloudEnabled || !db || !currentAuthToken) return;
       openConfirmModal(
         'بازنشانی رمز عبور دانش‌آموز',
-        `آیا می‌خواهید برای «${studentName}» یک رمز موقت ۶ رقمی جدید بسازید؟`,
+        `آیا می‌خواهید برای «${studentName}» یک رمز موقت ۸ رقمی جدید بسازید؟ دانش‌آموز پس از ورود ملزم به تغییر فوری این رمز خواهد بود.`,
         async () => {
           const { data, error } = await db.rpc('rpc_teacher_reset_student_password', {
             p_auth_token: currentAuthToken,
@@ -5010,7 +5066,7 @@
           lastResetTempPw = data.tempPassword;
           const banner = document.getElementById('enrollTempPwBanner');
           const txt = document.getElementById('enrollTempPwText');
-          if (txt) txt.textContent = `🔑 رمز موقت جدید برای «${studentName}» (کد ملی ${toFa(nationalId)}): ${data.tempPassword}`;
+          if (txt) txt.textContent = `🔑 رمز موقت جدید برای «${studentName}» (کد ملی ${toFa(nationalId)}): ${data.tempPassword} — دانش‌آموز در اولین ورود ملزم به تغییر رمز است.`;
           if (banner) banner.classList.remove('hidden');
           showToast('رمز موقت جدید ساخته شد و آماده کپی است.', 'success');
         }
@@ -5041,7 +5097,8 @@
       }
       if (!isCloudEnabled || !db) return;
 
-      const { data, error } = await db.rpc('rpc_get_class_by_join_code', { p_join_code: code });
+      const clientFp = await getDeviceFingerprint();
+      const { data, error } = await db.rpc('rpc_get_class_by_join_code', { p_join_code: code, p_client_fp: clientFp });
       if (error || !data?.ok || !data.classInfo) {
         if (!silent) {
           box.textContent = data?.error || 'کلاسی با این کد عضویت یافت نشد.';
@@ -5087,7 +5144,7 @@
         });
 
         if (error) {
-          showStudentAuthAlert('خطا در ارتباط با سرور (' + (error.message || 'RPC') + '). مطمئن شوید supabase-security-v2.sql اجرا شده است.');
+          showStudentAuthAlert('خطا در ارتباط با سرور (' + (error.message || 'RPC') + '). مطمئن شوید supabase-security-v5.sql اجرا شده است.');
           return;
         }
         if (!data?.ok) {
@@ -5140,8 +5197,14 @@
 
         document.getElementById('stuLoginPassword').value = '';
         saveStudentSession(data.student, data.studentToken);
-        showToast(`خوش آمدید ${data.student.fullName}!`, 'success');
 
+        if (data.mustChangePassword || data.student?.mustChangePassword) {
+          showToast('برای حفظ امنیت حساب، ابتدا رمز موقت خود را تغییر دهید.', 'warning');
+          await enterStudentDashboard();
+          return;
+        }
+
+        showToast(`خوش آمدید ${data.student.fullName}!`, 'success');
         if (pendingCheckinTokenAfterAuth) {
           const tok = pendingCheckinTokenAfterAuth;
           pendingCheckinTokenAfterAuth = null;
@@ -5180,6 +5243,12 @@
           return;
         }
         saveStudentSession(data.student, data.studentToken);
+        if (data.mustChangePassword || data.student?.mustChangePassword) {
+          pendingCheckinTokenAfterAuth = lastStudentCheckinSessionObj?.token || null;
+          showToast('ابتدا باید رمز موقت خود را به یک رمز دلخواه جدید تغییر دهید.', 'warning');
+          await enterStudentDashboard();
+          return;
+        }
         showToast(`خوش آمدید ${data.student.fullName}!`, 'success');
         if (lastStudentCheckinSessionObj?.token) {
           await showStudentCheckinView(lastStudentCheckinSessionObj.token);
@@ -5201,17 +5270,9 @@
       }
     }
 
-    async function requestJoinFromCheckin(joinCode, sessionToken) {
-      if (!currentStudentToken || !joinCode) return;
-      const { data, error } = await db.rpc('rpc_student_join_class', {
-        p_student_token: currentStudentToken,
-        p_join_code: joinCode,
-      });
-      if (error || !data?.ok) {
-        return showToast(data?.error || 'خطا در ارسال درخواست عضویت.', 'error');
-      }
-      showToast(`درخواست عضویت در کلاس «${data.className}» ارسال شد!`, 'success');
-      await showStudentCheckinView(sessionToken);
+    async function openStudentForceChangeFromCheckin(sessionToken) {
+      pendingCheckinTokenAfterAuth = sessionToken || null;
+      await enterStudentDashboard();
     }
 
     async function switchStudentAccountInCheckin(sessionToken) {
@@ -5255,6 +5316,18 @@
         });
 
         if (error || !data?.ok) {
+          if (data?.code === 'MUST_CHANGE_PASSWORD') {
+            if (data.student) {
+              saveStudentSession(data.student, currentStudentToken);
+              document.getElementById('stuDashStudentName').textContent = data.student.fullName;
+              document.getElementById('stuDashNationalId').textContent = `کد ملی: ${toFa(data.student.nationalId)}`;
+            }
+            document.getElementById('stuDashMainContent')?.classList.add('hidden');
+            document.getElementById('stuProfileEditBox')?.classList.add('hidden');
+            document.getElementById('stuChangePwBox')?.classList.add('hidden');
+            document.getElementById('stuForcePwChangeBox')?.classList.remove('hidden');
+            return;
+          }
           if (data?.code === 'UNAUTHORIZED') {
             clearStudentSession();
             showAuthPage('student');
@@ -5264,6 +5337,9 @@
           }
           return;
         }
+
+        document.getElementById('stuForcePwChangeBox')?.classList.add('hidden');
+        document.getElementById('stuDashMainContent')?.classList.remove('hidden');
 
         if (data.student) {
           saveStudentSession(data.student, currentStudentToken);
@@ -5446,18 +5522,55 @@
 
     async function handleStudentChangePassword(e) {
       e.preventDefault();
+      const curPw = document.getElementById('stuCurrentPw').value;
       const p1 = document.getElementById('stuNewPw1').value;
       const p2 = document.getElementById('stuNewPw2').value;
+      if (!curPw) return showToast('لطفاً رمز عبور فعلی خود را وارد کنید.', 'warning');
       if (p1 !== p2) return showToast('رمز عبور جدید و تکرار آن یکسان نیستند.', 'error');
       const { data, error } = await db.rpc('rpc_student_change_password', {
         p_student_token: currentStudentToken,
+        p_current_password: curPw,
         p_new_password: p1,
       });
       if (error || !data?.ok) return showToast(data?.error || 'خطا در تغییر رمز عبور.', 'error');
+      if (data.studentToken && currentStudent) {
+        saveStudentSession({ ...currentStudent, mustChangePassword: false }, data.studentToken);
+      }
+      document.getElementById('stuCurrentPw').value = '';
       document.getElementById('stuNewPw1').value = '';
       document.getElementById('stuNewPw2').value = '';
       toggleStudentPwBox();
-      showToast('رمز عبور حساب دانش‌آموزی با موفقیت تغییر کرد.', 'success');
+      showToast('رمز عبور تغییر کرد و نشست سایر دستگاه‌ها بسته شد.', 'success');
+    }
+
+    async function handleStudentForceChangePassword(e) {
+      e.preventDefault();
+      const curPw = document.getElementById('stuForceCurPw').value;
+      const p1 = document.getElementById('stuForceNewPw1').value;
+      const p2 = document.getElementById('stuForceNewPw2').value;
+      if (!curPw) return showToast('لطفاً رمز موقت فعلی را وارد کنید.', 'warning');
+      if (p1 !== p2) return showToast('رمز عبور جدید و تکرار آن یکسان نیستند.', 'error');
+      const { data, error } = await db.rpc('rpc_student_change_password', {
+        p_student_token: currentStudentToken,
+        p_current_password: curPw,
+        p_new_password: p1,
+      });
+      if (error || !data?.ok) return showToast(data?.error || 'خطا در تغییر رمز عبور.', 'error');
+      if (data.studentToken && currentStudent) {
+        saveStudentSession({ ...currentStudent, mustChangePassword: false }, data.studentToken);
+      }
+      document.getElementById('stuForceCurPw').value = '';
+      document.getElementById('stuForceNewPw1').value = '';
+      document.getElementById('stuForceNewPw2').value = '';
+      showToast('رمز جدید ثبت شد و نشست‌های قبلی بسته شدند.', 'success');
+
+      if (pendingCheckinTokenAfterAuth) {
+        const tok = pendingCheckinTokenAfterAuth;
+        pendingCheckinTokenAfterAuth = null;
+        await showStudentCheckinView(tok);
+      } else {
+        await refreshStudentDashboard();
+      }
     }
 
     function handleStudentLogout() {
@@ -5810,7 +5923,7 @@
       e.preventDefault();
       appState.classes.push({
         id: generateId('cls'),
-        joinCode: generateToken6(),
+        joinCode: '',
         school: document.getElementById('newSchoolName').value.trim(),
         name: document.getElementById('newClassName').value.trim(),
         students: [],
@@ -7164,7 +7277,7 @@
           p_search: '',
         });
         if (error || !data?.ok) {
-          listEl.innerHTML = `<p class="text-xs text-rose-600 font-bold">خطا در دریافت لیست دانش‌آموزان: ${escapeHtml(error?.message || data?.error || 'supabase-security-v4.sql را اجرا کنید.')}</p>`;
+          listEl.innerHTML = `<p class="text-xs text-rose-600 font-bold">خطا در دریافت لیست دانش‌آموزان: ${escapeHtml(error?.message || data?.error || 'supabase-security-v5.sql را اجرا کنید.')}</p>`;
           return;
         }
         adminAllStudentsCache = data.students || [];
@@ -7217,9 +7330,10 @@
               </div>
               <p class="text-[11px] font-bold text-slate-500">${meta.join(' • ')}</p>
             </div>
-            <div class="flex items-center gap-1.5 shrink-0">
+            <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+              <button type="button" data-action="adminResetStudentPassword" data-arg="${nid}" data-arg2="${escapeHtml(s.fullName)}" class="px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 text-xs font-bold transition">🔑 بازنشانی رمز</button>
               ${!s.isVerified
-                ? `<button type="button" data-action="adminToggleVerifyStudent" data-arg="${nid}" data-arg2="true" class="px-3.5 py-1.5 rounded-xl bg-leaf-600 hover:bg-leaf-700 text-white text-xs font-extrabold transition">✓ تأیید سراسری</button>`
+                ? `<button type="button" data-action="adminToggleVerifyStudent" data-arg="${nid}" data-arg2="true" class="px-3 py-1.5 rounded-xl bg-leaf-600 hover:bg-leaf-700 text-white text-xs font-extrabold transition">✓ تأیید هویت</button>`
                 : `<button type="button" data-action="adminToggleVerifyStudent" data-arg="${nid}" data-arg2="false" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-xs font-bold transition">لغو تأیید</button>`}
             </div>
           </div>
@@ -7240,6 +7354,34 @@
       await loadAdminAllStudentsList();
       await refreshTeacherEnrollmentsSummary(false);
       showToast(verify ? 'وضعیت هویت دانش‌آموز در پنل مدیریت کل ثبت شد.' : 'وضعیت تأیید هویت دانش‌آموز لغو شد.', verify ? 'success' : 'info');
+    }
+
+    let lastAdminResetStuPw = '';
+    async function adminResetStudentPassword(nationalId, fullName) {
+      if (!isAdminUser() || !isCloudEnabled || !db || !currentAuthToken) return;
+      openConfirmModal(
+        'بازنشانی رمز عبور دانش‌آموز (مدیر کل)',
+        `آیا می‌خواهید برای «${fullName}» (کد ملی ${toFa(nationalId)}) رمز موقت ۸ رقمی جدید ایجاد کنید؟ دانش‌آموز در اولین ورود ملزم به تغییر رمز خواهد بود.`,
+        async () => {
+          const { data, error } = await db.rpc('rpc_admin_reset_student_password', {
+            p_auth_token: currentAuthToken,
+            p_national_id: nationalId,
+          });
+          if (error || !data?.ok) {
+            return showToast(data?.error || 'خطا در بازنشانی رمز عبور دانش‌آموز.', 'error');
+          }
+          lastAdminResetStuPw = data.tempPassword;
+          const b = document.getElementById('adminStudentTempPwBanner');
+          const t = document.getElementById('adminStudentTempPwText');
+          if (t) t.textContent = `🔑 رمز موقت برای «${fullName}» (کد ملی ${toFa(nationalId)}): ${data.tempPassword} — در اولین ورود باید تغییر کند.`;
+          if (b) b.classList.remove('hidden');
+          showToast('رمز موقت جدید ساخته شد و نشست‌های قبلی دانش‌آموز بسته شد.', 'success');
+        }
+      );
+    }
+
+    function copyAdminStudentTempPw() {
+      if (lastAdminResetStuPw) copyText(lastAdminResetStuPw, 'رمز موقت دانش‌آموز کپی شد!');
     }
 
     async function exportAllSystemStudentsExcel() {
@@ -7298,22 +7440,29 @@
     }
     async function handleChangePassword(e) {
       e.preventDefault();
+      const curPw = document.getElementById('currentPasswordInput').value;
       const p1 = document.getElementById('newPasswordInput').value;
       const p2 = document.getElementById('confirmPasswordInput').value;
+      if (!curPw) return showToast('لطفاً رمز عبور فعلی خود را وارد کنید.', 'warning');
       if (p1 !== p2) return showToast('رمز عبور و تکرار آن یکسان نیستند.', 'error');
       if (!isCloudEnabled || !db || !currentAuthToken) {
         return showToast('اتصال امن به سرور برقرار نیست.', 'error');
       }
       const { data, error } = await db.rpc('rpc_change_password', {
         p_auth_token: currentAuthToken,
+        p_current_password: curPw,
         p_new_password: p1,
       });
       if (error || !data?.ok) {
         return showToast(data?.error || 'خطا در بروزرسانی رمز عبور.', 'error');
       }
+      if (data.authToken && currentUser) {
+        saveAuthSession(currentUser, data.authToken);
+      }
+      document.getElementById('currentPasswordInput').value = '';
       document.getElementById('newPasswordInput').value = '';
       document.getElementById('confirmPasswordInput').value = '';
-      showToast('رمز عبور با موفقیت و به‌صورت امن بروزرسانی شد.', 'success');
+      showToast('رمز عبور تغییر کرد و نشست سایر دستگاه‌ها به‌صورت امن بسته شد.', 'success');
     }
 
     function exportBackupJSON() {
@@ -7351,6 +7500,7 @@
           if (prevApprovalMeta.accessExpiresAt !== undefined) appState.accessExpiresAt = prevApprovalMeta.accessExpiresAt;
         }
         await saveState();
+        await syncMyClassesToCloud();
         applyProfileUI();
         switchView('dashboard');
         showToast('اطلاعات بازیابی شد!', 'success');
@@ -7389,7 +7539,7 @@
         { id: generateId('stu'), name: 'علی حسینی' },
         { id: generateId('stu'), name: 'ماهان جعفری' },
       ];
-      appState.classes.push({ id: c1, joinCode: generateToken6(), school: 'دبیرستان شهید بهشتی', name: 'نهم الف', students });
+      appState.classes.push({ id: c1, joinCode: '', school: 'دبیرستان شهید بهشتی', name: 'نهم الف', students });
 
       const records = {};
       students.forEach(st => records[st.id] = { status: 'absent', time: '', byTeacher: false });
@@ -7497,7 +7647,7 @@
         checkinFromStudentDashboard: (el) => checkinFromStudentDashboard(el.dataset.arg, el.dataset.arg2, el),
         submitVerifiedStudentCheckin: () => submitVerifiedStudentCheckin(),
         goToStudentRegisterFromSession: (el) => goToStudentRegisterFromSession(el.dataset.arg, el.dataset.arg2),
-        requestJoinFromCheckin: (el) => requestJoinFromCheckin(el.dataset.arg, el.dataset.arg2),
+        openStudentForceChangeFromCheckin: (el) => openStudentForceChangeFromCheckin(el.dataset.arg),
         switchStudentAccountInCheckin: (el) => switchStudentAccountInCheckin(el.dataset.arg),
         openStudentDashboardFromCheckin: () => openStudentDashboardFromCheckin(),
         openPendingEnrollmentsFromTopBar: () => openPendingEnrollmentsFromTopBar(),
@@ -7522,6 +7672,8 @@
         loadAdminAllStudentsList: () => loadAdminAllStudentsList(),
         adminToggleVerifyStudent: (el) => adminToggleVerifyStudent(el.dataset.arg, el.dataset.arg2 === 'true'),
         exportAllSystemStudentsExcel: () => exportAllSystemStudentsExcel(),
+        adminResetStudentPassword: (el) => adminResetStudentPassword(el.dataset.arg, el.dataset.arg2),
+        copyAdminStudentTempPw: () => copyAdminStudentTempPw(),
       };
 
       const submitHandlers = {
@@ -7540,6 +7692,7 @@
         handleStudentJoinClass,
         handleStudentChangePassword,
         handleStudentUpdateProfile,
+        handleStudentForceChangePassword,
       };
 
       document.addEventListener('click', (ev) => {
