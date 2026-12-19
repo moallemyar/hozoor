@@ -820,9 +820,12 @@
                   <input type="text" id="settingTeacherName" required class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm outline-none focus:bg-white focus:border-brand-500" />
                 </div>
                 <div>
-                  <label class="block text-xs font-bold text-slate-600 mb-1">شماره موبایل / نام کاربری</label>
+                  <div class="flex items-center justify-between gap-2 mb-1">
+                    <label class="block text-xs font-bold text-slate-600">شماره موبایل / نام کاربری</label>
+                    <span id="settingPhoneLockBadge" class="hidden px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-extrabold">🔒 غیرقابل ویرایش</span>
+                  </div>
                   <input type="tel" id="settingPhone" dir="ltr" inputmode="numeric" maxlength="11" pattern="091[0-9]{0,8}" title="شماره موبایل باید با 091 شروع شود و حداکثر ۱۱ رقم باشد" oninput="sanitizePhoneInput(this)" oninvalid="this.setCustomValidity('شماره موبایل باید با 091 شروع شود و حداکثر ۱۱ رقم باشد')" placeholder="09123456789" class="w-full text-right rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm outline-none focus:bg-white focus:border-brand-500" />
-                  <p class="text-[11px] text-slate-400 mt-1">با 091 شروع شود و حداکثر ۱۱ رقم داشته باشد.</p>
+                  <p id="settingPhoneHelp" class="text-[11px] text-slate-400 mt-1">با 091 شروع شود و حداکثر ۱۱ رقم داشته باشد.</p>
                 </div>
                 <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-l from-brand-500 to-brand-600 text-white text-sm font-bold shadow-sm hover:opacity-95 transition">ذخیره مشخصات</button>
               </form>
@@ -1110,6 +1113,16 @@
       return normalizePhone(user?.phone) === ADMIN_PHONE;
     }
 
+    function isCurrentUserPhoneLocked() {
+      return Boolean(
+        isAdminUser() ||
+        appState?.isApprovedByAdmin === true ||
+        appState?.phoneLocked === true ||
+        appState?.everApproved === true ||
+        currentUser?.isApproved === true
+      );
+    }
+
     async function ensureAdminAccountInCloud() {
       if (!isCloudEnabled || !db) return;
       try {
@@ -1287,18 +1300,51 @@
       btn.textContent = 'در حال ثبت‌نام...';
 
       try {
-        const { data: existing, error: checkErr } = await db
+        const phoneVariants = [...new Set([phone, toFa(phone)])];
+
+        const { data: existingUsers, error: checkErr } = await db
           .from('mojeze_users')
-          .select('phone')
-          .eq('phone', phone)
-          .maybeSingle();
+          .select('phone, is_approved')
+          .in('phone', phoneVariants)
+          .limit(1);
 
         if (checkErr) {
           showAuthAlert('خطا در ارتباط با دیتابیس (' + (checkErr.message || checkErr.code || '401') + '). کد SQL و کلید API در Supabase را بررسی کنید.');
           return;
         }
-        if (existing) {
-          showAuthAlert('این شماره موبایل قبلاً ثبت‌نام کرده است. از تب «ورود به سامانه» وارد شوید.');
+
+        const { data: existingStates, error: stateCheckErr } = await db
+          .from('mojeze_state')
+          .select('id, payload')
+          .in('id', phoneVariants)
+          .limit(1);
+
+        if (stateCheckErr) {
+          showAuthAlert('خطا در بررسی وضعیت شماره موبایل (' + (stateCheckErr.message || stateCheckErr.code || '401') + ').');
+          return;
+        }
+
+        const existingUser = (existingUsers && existingUsers[0]) || null;
+        const existingStateRow = (existingStates && existingStates[0]) || null;
+        let existingStateParsed = null;
+        if (existingStateRow?.payload) {
+          try { existingStateParsed = JSON.parse(existingStateRow.payload); } catch (e) {}
+        }
+
+        const wasApproved = Boolean(
+          existingUser?.is_approved === true ||
+          existingStateParsed?.isApprovedByAdmin === true ||
+          existingStateParsed?.everApproved === true ||
+          existingStateParsed?.phoneLocked === true
+        );
+
+        if (wasApproved) {
+          showAuthAlert('این شماره موبایل قبلاً توسط مدیر تأیید شده است و دیگر امکان ثبت‌نام با این شماره وجود ندارد. از تب «ورود به سامانه» وارد شوید.');
+          return;
+        }
+
+        if (existingUser || existingStateRow) {
+          showAuthAlert('این شماره موبایل قبلاً در سامانه ثبت شده است و امکان ثبت‌نام مجدد با آن وجود ندارد. از تب «ورود به سامانه» وارد شوید.');
           return;
         }
 
@@ -1325,7 +1371,12 @@
         }
 
         if (insertErr) {
-          showAuthAlert('خطا در ثبت‌نام: ' + insertErr.message);
+          const errMsg = String(insertErr.message || '').toLowerCase();
+          if (insertErr.code === '23505' || errMsg.includes('duplicate') || errMsg.includes('unique')) {
+            showAuthAlert('این شماره موبایل قبلاً در سامانه ثبت شده است و امکان ثبت‌نام مجدد با آن وجود ندارد.');
+          } else {
+            showAuthAlert('خطا در ثبت‌نام: ' + insertErr.message);
+          }
           return;
         }
 
@@ -1435,7 +1486,12 @@
           }
         }
 
-        currentUser = { phone: user.phone, fullName: user.full_name, schoolName: user.school_name || '' };
+        currentUser = {
+          phone: normalizePhone(user.phone),
+          fullName: user.full_name,
+          schoolName: user.school_name || '',
+          isApproved: true,
+        };
         localStorage.setItem(AUTH_KEY, JSON.stringify(currentUser));
         await enterTeacherApp();
         showToast(`خوش آمدید ${currentUser.fullName}!`, 'success');
@@ -1497,6 +1553,32 @@
           // اولین ورود این کاربر: ذخیره وضعیت اولیه در سرور
           await saveState();
         }
+
+        // بررسی وضعیت تایید مدیر و قفل‌شدن شماره موبایل کاربر
+        const canonicalPhone = normalizePhone(currentUser.phone);
+        try {
+          const { data: userRow } = await db
+            .from('mojeze_users')
+            .select('is_approved')
+            .eq('phone', canonicalPhone)
+            .maybeSingle();
+
+          if (
+            isAdminUser() ||
+            userRow?.is_approved === true ||
+            appState.isApprovedByAdmin === true ||
+            appState.everApproved === true ||
+            appState.phoneLocked === true
+          ) {
+            appState.isApprovedByAdmin = true;
+            appState.everApproved = true;
+            appState.phoneLocked = true;
+            appState.settings.phone = canonicalPhone;
+            currentUser.isApproved = true;
+            localStorage.setItem(AUTH_KEY, JSON.stringify(currentUser));
+            localStorage.setItem(getStorageKey(), JSON.stringify(appState));
+          }
+        } catch (e) {}
 
         // ۲. دریافت آخرین رکوردهای حضورغیاب برای جلسات این دبیر
         const tokens = appState.sessions.map(s => s.token).filter(Boolean);
@@ -4772,9 +4854,42 @@
       renderAdminFeedbacksInbox();
     }
 
+    function applyPhoneLockUI() {
+      const phoneInput = document.getElementById('settingPhone');
+      const phoneHelp = document.getElementById('settingPhoneHelp');
+      const lockBadge = document.getElementById('settingPhoneLockBadge');
+      if (!phoneInput) return;
+
+      const locked = isCurrentUserPhoneLocked();
+      if (locked) {
+        const fixedPhone = normalizePhone(currentUser?.phone || appState.settings.phone || '');
+        appState.settings.phone = fixedPhone;
+        phoneInput.value = fixedPhone;
+        phoneInput.readOnly = true;
+        phoneInput.disabled = true;
+        phoneInput.className = 'w-full text-right rounded-xl border border-slate-200 bg-slate-100 text-slate-500 px-3.5 py-2.5 text-sm outline-none cursor-not-allowed select-none';
+        if (lockBadge) lockBadge.classList.remove('hidden');
+        if (phoneHelp) {
+          phoneHelp.textContent = '🔒 شماره موبایل پس از تأیید مدیر قفل شده و دیگر قابل ویرایش نیست.';
+          phoneHelp.className = 'text-[11px] text-amber-700 font-bold mt-1';
+        }
+      } else {
+        phoneInput.value = appState.settings.phone || '';
+        phoneInput.readOnly = false;
+        phoneInput.disabled = false;
+        phoneInput.className = 'w-full text-right rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm outline-none focus:bg-white focus:border-brand-500';
+        if (lockBadge) lockBadge.classList.add('hidden');
+        if (phoneHelp) {
+          phoneHelp.textContent = 'با 091 شروع شود و حداکثر ۱۱ رقم داشته باشد.';
+          phoneHelp.className = 'text-[11px] text-slate-400 mt-1';
+        }
+      }
+    }
+
     function applyProfileUI() {
       document.getElementById('sidebarTeacherName').textContent = appState.settings.teacherName || currentUser?.fullName || 'دبیر گرامی';
-      document.getElementById('sidebarSchoolName').textContent = appState.settings.phone || currentUser?.phone || 'ویرایش مشخصات کاربری';
+      document.getElementById('sidebarSchoolName').textContent = (isCurrentUserPhoneLocked() ? normalizePhone(currentUser?.phone || appState.settings.phone) : (appState.settings.phone || currentUser?.phone)) || 'ویرایش مشخصات کاربری';
+      applyPhoneLockUI();
     }
     function getPlanDurationConfig(planCode) {
       const map = {
@@ -4911,7 +5026,13 @@
         stObj.accessPlanLabel = approve ? planCfg.label : '';
         stObj.accessExpiresAt = expiresAt;
         if (approve) {
+          stObj.everApproved = true;
+          stObj.phoneLocked = true;
+          stObj.settings = stObj.settings || {};
+          stObj.settings.phone = cleanPhone;
           stObj.subscription = { type: planCode, label: `اشتراک ${planCfg.label}` };
+        } else if (stObj.everApproved) {
+          stObj.phoneLocked = true;
         }
 
         await db.from('mojeze_state').upsert({
@@ -4936,17 +5057,27 @@
 
     function renderSettings() {
       document.getElementById('settingTeacherName').value = appState.settings.teacherName;
-      document.getElementById('settingPhone').value = appState.settings.phone;
+      applyPhoneLockUI();
       loadAdminUsersList();
     }
     async function handleSaveProfile(e) {
       e.preventDefault();
       appState.settings.teacherName = document.getElementById('settingTeacherName').value.trim();
-      const cleanSettingPhone = normalizePhone(document.getElementById('settingPhone').value);
-      if (cleanSettingPhone && !isValidMobilePhone(cleanSettingPhone)) {
-        return showToast('شماره موبایل باید با 091 شروع شود و حداکثر ۱۱ رقم داشته باشد.', 'error');
+      if (isCurrentUserPhoneLocked()) {
+        const fixedPhone = normalizePhone(currentUser?.phone || appState.settings.phone || '');
+        const submittedPhone = normalizePhone(document.getElementById('settingPhone').value);
+        appState.settings.phone = fixedPhone;
+        applyPhoneLockUI();
+        if (submittedPhone && submittedPhone !== fixedPhone) {
+          return showToast('شماره موبایل پس از تأیید مدیر غیرقابل ویرایش است.', 'error');
+        }
+      } else {
+        const cleanSettingPhone = normalizePhone(document.getElementById('settingPhone').value);
+        if (cleanSettingPhone && !isValidMobilePhone(cleanSettingPhone)) {
+          return showToast('شماره موبایل باید با 091 شروع شود و حداکثر ۱۱ رقم داشته باشد.', 'error');
+        }
+        appState.settings.phone = cleanSettingPhone;
       }
-      appState.settings.phone = cleanSettingPhone;
       if (currentUser) {
         currentUser.fullName = appState.settings.teacherName;
         localStorage.setItem(AUTH_KEY, JSON.stringify(currentUser));
@@ -4987,7 +5118,27 @@
       try {
         const data = JSON.parse(await file.text());
         if (!data.classes || !data.sessions) throw new Error();
-        appState = data;
+        const prevLocked = isCurrentUserPhoneLocked();
+        const prevFixedPhone = normalizePhone(currentUser?.phone || appState.settings.phone || '');
+        const prevApprovalMeta = {
+          isApprovedByAdmin: appState.isApprovedByAdmin,
+          everApproved: appState.everApproved,
+          phoneLocked: appState.phoneLocked,
+          accessPlanCode: appState.accessPlanCode,
+          accessPlanLabel: appState.accessPlanLabel,
+          accessExpiresAt: appState.accessExpiresAt,
+        };
+        appState = { ...createEmptyState(currentUser), ...data };
+        appState.settings = { ...createEmptyState(currentUser).settings, ...(data.settings || {}) };
+        if (prevLocked) {
+          appState.settings.phone = prevFixedPhone;
+          appState.isApprovedByAdmin = prevApprovalMeta.isApprovedByAdmin ?? true;
+          appState.everApproved = prevApprovalMeta.everApproved ?? true;
+          appState.phoneLocked = true;
+          if (prevApprovalMeta.accessPlanCode !== undefined) appState.accessPlanCode = prevApprovalMeta.accessPlanCode;
+          if (prevApprovalMeta.accessPlanLabel !== undefined) appState.accessPlanLabel = prevApprovalMeta.accessPlanLabel;
+          if (prevApprovalMeta.accessExpiresAt !== undefined) appState.accessExpiresAt = prevApprovalMeta.accessExpiresAt;
+        }
         await saveState();
         applyProfileUI();
         switchView('dashboard');
