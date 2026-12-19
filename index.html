@@ -1179,28 +1179,57 @@
             </div>
           </div>
 
-          <!-- پنل مدیریت و تأیید سراسری دانش‌آموزان کل سامانه (فقط برای مدیر کل) -->
+          <!-- پنل جستجو و خروجی اکسل دانش‌آموزان به تفکیک دبیر و کلاس (اختصاصی مدیر کل — بدون نمایش لیست پیش‌فرض اسامی) -->
           <div id="adminAllStudentsPanel" class="hidden bg-white rounded-2xl p-6 shadow-sm border-2 border-leaf-300 space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-3 pb-2 border-b border-slate-100">
               <div>
-                <h3 class="text-base font-black text-leaf-800">🎓 مشاهده و خروجی اکسل کل دانش‌آموزان سامانه (اختصاصی مدیر کل)</h3>
-                <p class="text-xs text-slate-500 mt-0.5">فقط مدیر کل به این فهرست دسترسی دارد؛ هر دبیر صرفاً دانش‌آموزان ثبت‌شده و تأییدشده کلاس‌های خودش را می‌بیند.</p>
+                <h3 class="text-base font-black text-leaf-800">🎓 جستجو و خروجی اکسل دانش‌آموزان سامانه (اختصاصی مدیر کل)</h3>
+                <p class="text-xs text-slate-500 mt-0.5">برای حفظ حریم خصوصی، اسامی دانش‌آموزان نمایش داده نمی‌شود؛ می‌توانید بر اساس دبیر یا کلاس خروجی اکسل بگیرید و یا دانش‌آموز مورد نظر را جستجو کنید.</p>
               </div>
               <div class="flex flex-wrap items-center gap-2">
-                <button type="button" data-action="exportAllSystemStudentsExcel" class="px-3.5 py-2 rounded-xl bg-leaf-600 hover:bg-leaf-700 text-white text-xs font-extrabold shadow-sm transition">📊 خروجی اکسل کل دانش‌آموزان</button>
+                <span id="adminStudentsSummaryBadge" class="px-3 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-extrabold">...</span>
                 <button type="button" data-action="loadAdminAllStudentsList" class="px-3.5 py-2 rounded-xl bg-leaf-50 hover:bg-leaf-100 text-leaf-700 text-xs font-extrabold transition">🔄 بروزرسانی</button>
               </div>
             </div>
+
             <div id="adminStudentTempPwBanner" class="hidden p-3.5 rounded-xl bg-amber-50 border-2 border-amber-300 flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-amber-900">
               <span id="adminStudentTempPwText"></span>
               <button type="button" data-action="copyAdminStudentTempPw" class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-extrabold transition">📋 کپی رمز موقت</button>
             </div>
-            <div class="flex flex-wrap items-center gap-2">
-              <input type="text" id="adminStudentsSearchInput" data-input="filterAdminStudentsList" placeholder="جستجو بر اساس نام، کد ملی، مدرسه یا شماره تماس..." class="flex-1 min-w-[200px] rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs font-bold outline-none focus:bg-white focus:border-leaf-500" />
-              <span id="adminStudentsSummaryBadge" class="px-3 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-extrabold">...</span>
+
+            <!-- بخش ۱: خروجی اکسل به تفکیک دبیر و کلاس -->
+            <div class="bg-leaf-50/60 border border-leaf-200 rounded-2xl p-4 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h4 class="text-xs sm:text-sm font-black text-leaf-900">📊 خروجی اکسل به تفکیک دبیر و کلاس</h4>
+                <span id="adminExportSelectionInfo" class="text-[11px] font-extrabold text-leaf-700 bg-white px-2.5 py-1 rounded-lg border border-leaf-200">در حال بارگذاری آمار...</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_auto] gap-2.5 items-end">
+                <div>
+                  <label for="adminExportTeacherSelect" class="block text-[11px] font-bold text-slate-600 mb-1">انتخاب دبیر:</label>
+                  <select id="adminExportTeacherSelect" data-change="onAdminExportTeacherChange" class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs font-bold text-slate-800 outline-none focus:border-leaf-500">
+                    <option value="">همه دبیران (کل سامانه)</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="adminExportClassSelect" class="block text-[11px] font-bold text-slate-600 mb-1">انتخاب کلاس:</label>
+                  <select id="adminExportClassSelect" data-change="onAdminExportClassChange" class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs font-bold text-slate-800 outline-none focus:border-leaf-500">
+                    <option value="">همه کلاس‌ها</option>
+                  </select>
+                </div>
+                <button type="button" id="adminExportFilteredBtn" data-action="exportAdminSelectedStudentsExcel" class="px-4 py-2.5 rounded-xl bg-leaf-600 hover:bg-leaf-700 text-white text-xs font-extrabold shadow-sm whitespace-nowrap transition">📊 خروجی اکسل کل سامانه</button>
+              </div>
             </div>
-            <div id="adminAllStudentsListContainer" class="space-y-2.5 max-h-96 overflow-y-auto pr-1">
-              <p class="text-center text-xs text-slate-400 py-4">در حال بارگذاری لیست دانش‌آموزان...</p>
+
+            <!-- بخش ۲: جستجوی موردی دانش‌آموز (جهت بازنشانی رمز یا بررسی وضعیت) -->
+            <div class="space-y-2.5">
+              <div class="flex flex-wrap items-center gap-2">
+                <input type="text" id="adminStudentsSearchInput" data-input="onAdminStudentSearchInput" placeholder="جستجوی موردی دانش‌آموز بر اساس نام، کد ملی، مدرسه یا شماره تماس (حداقل ۲ کاراکتر)..." class="flex-1 min-w-[200px] rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs font-bold outline-none focus:bg-white focus:border-leaf-500" />
+                <button type="button" data-action="runAdminStudentSearchNow" class="px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-extrabold transition">🔍 جستجو</button>
+                <button type="button" id="adminStudentsSearchClearBtn" data-action="clearAdminStudentSearch" class="hidden px-3 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold transition">✕ پاک کردن</button>
+              </div>
+              <div id="adminAllStudentsListContainer" class="space-y-2.5 max-h-96 overflow-y-auto pr-1">
+                <p class="text-center text-xs text-slate-400 py-3 bg-slate-50 rounded-xl border border-dashed border-slate-200">🔒 برای حفظ حریم خصوصی، لیست اسامی نمایش داده نمی‌شود. برای یافتن یک دانش‌آموز مشخص از کادر جستجوی بالا استفاده کنید.</p>
+              </div>
             </div>
           </div>
 
@@ -1875,7 +1904,7 @@
         });
 
         if (error) {
-          showAuthAlert('خطا در ارتباط با سرور (' + (error.message || error.code || 'RPC') + '). مطمئن شوید فایل supabase-security-v5.sql در Supabase اجرا شده است.');
+          showAuthAlert('خطا در ارتباط با سرور (' + (error.message || error.code || 'RPC') + '). مطمئن شوید فایل supabase-security-v6.sql در Supabase اجرا شده است.');
           return;
         }
         if (!data?.ok) {
@@ -1921,7 +1950,7 @@
         });
 
         if (error) {
-          showAuthAlert('خطا در ارتباط با سرور (' + (error.message || error.code || 'RPC') + '). مطمئن شوید فایل supabase-security-v5.sql در Supabase اجرا شده است.');
+          showAuthAlert('خطا در ارتباط با سرور (' + (error.message || error.code || 'RPC') + '). مطمئن شوید فایل supabase-security-v6.sql در Supabase اجرا شده است.');
           return;
         }
 
@@ -4773,7 +4802,7 @@
         });
 
         if (error || !data?.ok) {
-          body.innerHTML = `<p class="text-center text-xs text-rose-600 font-bold py-6">خطا در دریافت لیست: ${escapeHtml(error?.message || data?.error || 'مطمئن شوید supabase-security-v5.sql اجرا شده است.')}</p>`;
+          body.innerHTML = `<p class="text-center text-xs text-rose-600 font-bold py-6">خطا در دریافت لیست: ${escapeHtml(error?.message || data?.error || 'مطمئن شوید supabase-security-v6.sql اجرا شده است.')}</p>`;
           return;
         }
 
@@ -5144,7 +5173,7 @@
         });
 
         if (error) {
-          showStudentAuthAlert('خطا در ارتباط با سرور (' + (error.message || 'RPC') + '). مطمئن شوید supabase-security-v5.sql اجرا شده است.');
+          showStudentAuthAlert('خطا در ارتباط با سرور (' + (error.message || 'RPC') + '). مطمئن شوید supabase-security-v6.sql اجرا شده است.');
           return;
         }
         if (!data?.ok) {
@@ -5586,7 +5615,7 @@
     }
 
     // ==================== خروجی اکسل مشخصات دانش‌آموزان تأییدشده هر دبیر (ExcelJS با فونت وزیرمتن) ====================
-    async function exportStudentSpecsToExcel({ rows, unregisteredRows = [], title, subtitle, fileName }) {
+    async function exportStudentSpecsToExcel({ rows, unregisteredRows = [], title, subtitle, fileName, includeTeacherCol = false }) {
       const todayStr = getTodayJalali();
 
       if ((!rows || rows.length === 0) && (!unregisteredRows || unregisteredRows.length === 0)) {
@@ -5632,27 +5661,48 @@
             pageSetup: { paperSize: 9, orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0 },
           });
 
-          ws1.columns = [
-            { width: 8 },  // ردیف
-            { width: 25 }, // نام در لیست کلاس (سیدا)
-            { width: 24 }, // نام و نام خانوادگی ثبت‌نامی
-            { width: 15 }, // کد ملی
-            { width: 16 }, // نام پدر
-            { width: 16 }, // شماره تماس / ولی
-            { width: 20 }, // مدرسه
-            { width: 16 }, // کلاس
-            { width: 15 }, // وضعیت
-            { width: 14 }, // تاریخ ثبت‌نام
-          ];
+          const colCount1 = includeTeacherCol ? 11 : 10;
+          ws1.columns = includeTeacherCol
+            ? [
+                { width: 8 },  // ردیف
+                { width: 22 }, // نام دبیر
+                { width: 20 }, // مدرسه
+                { width: 16 }, // کلاس
+                { width: 25 }, // نام در لیست کلاس (سیدا)
+                { width: 24 }, // نام و نام خانوادگی ثبت‌نامی
+                { width: 15 }, // کد ملی
+                { width: 16 }, // نام پدر
+                { width: 16 }, // شماره تماس / ولی
+                { width: 14 }, // وضعیت
+                { width: 14 }, // تاریخ ثبت‌نام
+              ]
+            : [
+                { width: 8 },  // ردیف
+                { width: 25 }, // نام در لیست کلاس (سیدا)
+                { width: 24 }, // نام و نام خانوادگی ثبت‌نامی
+                { width: 15 }, // کد ملی
+                { width: 16 }, // نام پدر
+                { width: 16 }, // شماره تماس / ولی
+                { width: 20 }, // مدرسه
+                { width: 16 }, // کلاس
+                { width: 15 }, // وضعیت
+                { width: 14 }, // تاریخ ثبت‌نام
+              ];
 
-          styleBanner(ws1, 1, 10, title, 'FFEA580C', 'FFFFFFFF', 13, 32);
-          styleBanner(ws1, 2, 10, `${subtitle}  |  تاریخ خروجی: ${todayStr}  |  تعداد تأییدشده: ${rows.length} نفر`, 'FFFFF7ED', 'FF1E293B', 10, 24);
+          styleBanner(ws1, 1, colCount1, title, 'FFEA580C', 'FFFFFFFF', 13, 32);
+          styleBanner(ws1, 2, colCount1, `${subtitle}  |  تاریخ خروجی: ${todayStr}  |  تعداد تأییدشده: ${rows.length} نفر`, 'FFFFF7ED', 'FF1E293B', 10, 24);
 
-          const headers1 = [
-            'ردیف', 'نام در لیست کلاس', 'نام ثبت‌نامی دانش‌آموز', 'کد ملی',
-            'نام پدر', 'شماره تماس / ولی', 'مدرسه', 'کلاس',
-            'وضعیت', 'تاریخ ثبت‌نام'
-          ];
+          const headers1 = includeTeacherCol
+            ? [
+                'ردیف', 'نام دبیر', 'مدرسه', 'کلاس',
+                'نام در لیست کلاس', 'نام ثبت‌نامی دانش‌آموز', 'کد ملی',
+                'نام پدر', 'شماره تماس / ولی', 'وضعیت', 'تاریخ ثبت‌نام'
+              ]
+            : [
+                'ردیف', 'نام در لیست کلاس', 'نام ثبت‌نامی دانش‌آموز', 'کد ملی',
+                'نام پدر', 'شماره تماس / ولی', 'مدرسه', 'کلاس',
+                'وضعیت', 'تاریخ ثبت‌نام'
+              ];
           const hRow = ws1.getRow(3);
           hRow.height = 28;
           headers1.forEach((h, i) => {
@@ -5666,55 +5716,72 @@
 
           rows.forEach((item, idx) => {
             const regDate = item.createdAt ? toEn(formatJalaliFromTimestamp(item.createdAt)) : '-';
-            const row = ws1.addRow([
-              idx + 1,
-              cleanExcelText(item.linkedStudentName || item.studentName || item.fullName || '-'),
-              cleanExcelText(item.studentName || item.fullName || '-'),
-              cleanExcelText(item.nationalId || '-'),
-              cleanExcelText(item.fatherName || '-'),
-              cleanExcelText(item.phone || '-'),
-              cleanExcelText(item.schoolName || item.studentSchool || '-'),
-              cleanExcelText(item.className || (item.classesCount !== undefined ? `${item.classesCount} کلاس` : '-')),
-              'تأییدشده',
-              regDate,
-            ]);
+            const rowVals = includeTeacherCol
+              ? [
+                  idx + 1,
+                  cleanExcelText(item.teacherName || '-'),
+                  cleanExcelText(item.schoolName || item.studentSchool || '-'),
+                  cleanExcelText(item.className || '-'),
+                  cleanExcelText(item.linkedStudentName || item.studentName || item.fullName || '-'),
+                  cleanExcelText(item.studentName || item.fullName || '-'),
+                  cleanExcelText(item.nationalId || '-'),
+                  cleanExcelText(item.fatherName || '-'),
+                  cleanExcelText(item.phone || '-'),
+                  'تأییدشده',
+                  regDate,
+                ]
+              : [
+                  idx + 1,
+                  cleanExcelText(item.linkedStudentName || item.studentName || item.fullName || '-'),
+                  cleanExcelText(item.studentName || item.fullName || '-'),
+                  cleanExcelText(item.nationalId || '-'),
+                  cleanExcelText(item.fatherName || '-'),
+                  cleanExcelText(item.phone || '-'),
+                  cleanExcelText(item.schoolName || item.studentSchool || '-'),
+                  cleanExcelText(item.className || (item.classesCount !== undefined ? `${item.classesCount} کلاس` : '-')),
+                  'تأییدشده',
+                  regDate,
+                ];
+            const row = ws1.addRow(rowVals);
             row.height = 22;
             const bgArgb = idx % 2 === 0 ? 'FFFFFFFF' : 'FFF8FAFC';
-            for (let c = 1; c <= 10; c++) {
+            const rightCols = includeTeacherCol ? [2, 3, 5, 6] : [2, 3, 7];
+            const boldCols = includeTeacherCol ? [1, 5] : [1, 2];
+            for (let c = 1; c <= colCount1; c++) {
               const cell = row.getCell(c);
-              cell.font = { name: 'Vazirmatn', size: 10, bold: c === 1 || c === 2, color: { argb: 'FF1E293B' } };
+              cell.font = { name: 'Vazirmatn', size: 10, bold: boldCols.includes(c), color: { argb: 'FF1E293B' } };
               cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: bgArgb } };
               cell.border = thinBorder;
               cell.alignment = {
-                horizontal: (c === 2 || c === 3 || c === 7) ? 'right' : 'center',
+                horizontal: rightCols.includes(c) ? 'right' : 'center',
                 vertical: 'middle',
                 wrapText: true,
                 readingOrder: 'rtl',
               };
             }
-            const stCell = row.getCell(9);
+            const stCell = row.getCell(includeTeacherCol ? 10 : 9);
             stCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFDCFCE7' } };
             stCell.font = { name: 'Vazirmatn', size: 10, bold: true, color: { argb: 'FF166534' } };
           });
-          ws1.autoFilter = 'A3:J3';
+          ws1.autoFilter = includeTeacherCol ? 'A3:K3' : 'A3:J3';
 
           // شیت ۲: لیست دانش‌آموزان لیست کلاس که هنوز عضو نشده‌اند (در صورت وجود)
           if (unregisteredRows.length > 0) {
             const ws2 = wb.addWorksheet('عضو نشده‌ها', {
               views: [{ rightToLeft: true, state: 'frozen', ySplit: 3, showGridLines: true }],
             });
-            ws2.columns = [
-              { width: 8 },
-              { width: 24 },
-              { width: 18 },
-              { width: 30 },
-              { width: 22 },
-            ];
-            styleBanner(ws2, 1, 5, 'دانش‌آموزان لیست کلاس شما که هنوز ثبت‌نام و تأیید نشده‌اند', 'FFE11D48', 'FFFFFFFF', 12, 30);
-            styleBanner(ws2, 2, 5, `تعداد کل عضو نشده‌ها: ${unregisteredRows.length} نفر  |  تاریخ خروجی: ${todayStr}`, 'FFFFF1F2', 'FF881337', 10, 22);
+            const colCount2 = includeTeacherCol ? 6 : 5;
+            ws2.columns = includeTeacherCol
+              ? [{ width: 8 }, { width: 22 }, { width: 22 }, { width: 18 }, { width: 28 }, { width: 20 }]
+              : [{ width: 8 }, { width: 24 }, { width: 18 }, { width: 30 }, { width: 22 }];
+            styleBanner(ws2, 1, colCount2, 'دانش‌آموزان لیست کلاس که هنوز ثبت‌نام و تأیید نشده‌اند', 'FFE11D48', 'FFFFFFFF', 12, 30);
+            styleBanner(ws2, 2, colCount2, `تعداد کل عضو نشده‌ها: ${unregisteredRows.length} نفر  |  تاریخ خروجی: ${todayStr}`, 'FFFFF1F2', 'FF881337', 10, 22);
             const hRow2 = ws2.getRow(3);
             hRow2.height = 26;
-            ['ردیف', 'مدرسه', 'کلاس', 'نام دانش‌آموز (در لیست کلاس)', 'وضعیت'].forEach((h, i) => {
+            const headers2 = includeTeacherCol
+              ? ['ردیف', 'نام دبیر', 'مدرسه', 'کلاس', 'نام دانش‌آموز (در لیست کلاس)', 'وضعیت']
+              : ['ردیف', 'مدرسه', 'کلاس', 'نام دانش‌آموز (در لیست کلاس)', 'وضعیت'];
+            headers2.forEach((h, i) => {
               const cell = hRow2.getCell(i + 1);
               cell.value = h;
               cell.font = { name: 'Vazirmatn', size: 10, bold: true, color: { argb: 'FFFFFFFF' } };
@@ -5723,14 +5790,20 @@
               cell.border = headerBorder;
             });
             unregisteredRows.forEach((u, idx) => {
-              const r = ws2.addRow([idx + 1, cleanExcelText(u.schoolName), cleanExcelText(u.className), cleanExcelText(u.name), 'هنوز عضو نشده']);
+              const rVals = includeTeacherCol
+                ? [idx + 1, cleanExcelText(u.teacherName || '-'), cleanExcelText(u.schoolName), cleanExcelText(u.className), cleanExcelText(u.name), 'هنوز عضو نشده']
+                : [idx + 1, cleanExcelText(u.schoolName), cleanExcelText(u.className), cleanExcelText(u.name), 'هنوز عضو نشده'];
+              const r = ws2.addRow(rVals);
               r.height = 22;
-              for (let c = 1; c <= 5; c++) {
+              const nameCol = includeTeacherCol ? 5 : 4;
+              const stCol = includeTeacherCol ? 6 : 5;
+              const rightCols2 = includeTeacherCol ? [2, 3, 5] : [2, 4];
+              for (let c = 1; c <= colCount2; c++) {
                 const cell = r.getCell(c);
-                cell.font = { name: 'Vazirmatn', size: 10, bold: c === 4, color: { argb: c === 5 ? 'FF9F1239' : 'FF1E293B' } };
+                cell.font = { name: 'Vazirmatn', size: 10, bold: c === nameCol, color: { argb: c === stCol ? 'FF9F1239' : 'FF1E293B' } };
                 cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: idx % 2 === 0 ? 'FFFFFFFF' : 'FFFFF1F2' } };
                 cell.border = thinBorder;
-                cell.alignment = { horizontal: (c === 2 || c === 4) ? 'right' : 'center', vertical: 'middle', readingOrder: 'rtl' };
+                cell.alignment = { horizontal: rightCols2.includes(c) ? 'right' : 'center', vertical: 'middle', readingOrder: 'rtl' };
               }
             });
           }
@@ -7256,10 +7329,14 @@
       }
     }
 
+    let adminStudentsOverview = { summary: null, teachers: [], classes: [] };
+    let adminStudentSearchTimer = null;
+
     async function loadAdminAllStudentsList() {
       const panel = document.getElementById('adminAllStudentsPanel');
-      const listEl = document.getElementById('adminAllStudentsListContainer');
-      if (!panel || !listEl) return;
+      const badgeEl = document.getElementById('adminStudentsSummaryBadge');
+      const infoEl = document.getElementById('adminExportSelectionInfo');
+      if (!panel) return;
       if (!isAdminUser()) {
         panel.classList.add('hidden');
         return;
@@ -7267,68 +7344,246 @@
       panel.classList.remove('hidden');
 
       if (!isCloudEnabled || !db || !currentAuthToken) {
-        listEl.innerHTML = `<p class="text-xs text-rose-600 font-bold">اتصال به دیتابیس برقرار نیست.</p>`;
+        if (infoEl) infoEl.textContent = 'اتصال به دیتابیس برقرار نیست.';
         return;
       }
 
       try {
-        const { data, error } = await db.rpc('rpc_get_verified_students_directory', {
+        const { data, error } = await db.rpc('rpc_admin_get_students_overview', {
           p_auth_token: currentAuthToken,
-          p_search: '',
         });
         if (error || !data?.ok) {
-          listEl.innerHTML = `<p class="text-xs text-rose-600 font-bold">خطا در دریافت لیست دانش‌آموزان: ${escapeHtml(error?.message || data?.error || 'supabase-security-v5.sql را اجرا کنید.')}</p>`;
+          if (infoEl) infoEl.textContent = `خطا در دریافت آمار: ${error?.message || data?.error || 'supabase-security-v6.sql را اجرا کنید.'}`;
           return;
         }
-        adminAllStudentsCache = data.students || [];
-        renderAdminAllStudentsList();
+
+        adminStudentsOverview = {
+          summary: data.summary || { totalStudents: 0, verifiedStudents: 0, pendingStudents: 0, teachersCount: 0, classesCount: 0 },
+          teachers: data.teachers || [],
+          classes: data.classes || [],
+        };
+
+        const sm = adminStudentsOverview.summary;
+        if (badgeEl) {
+          badgeEl.textContent = `دبیران: ${toFa(sm.teachersCount || 0)} | کلاس‌ها: ${toFa(sm.classesCount || 0)} | دانش‌آموزان: ${toFa(sm.totalStudents || 0)}`;
+        }
+
+        populateAdminExportDropdowns();
+
+        const q = (document.getElementById('adminStudentsSearchInput')?.value || '').trim();
+        if (q.length >= 2) {
+          await runAdminStudentSearchNow();
+        } else {
+          renderAdminSearchIdleState();
+        }
       } catch (e) {
-        listEl.innerHTML = `<p class="text-xs text-rose-600 font-bold">خطا در بارگذاری لیست دانش‌آموزان.</p>`;
+        if (infoEl) infoEl.textContent = 'خطا در بارگذاری آمار دانش‌آموزان.';
       }
     }
 
-    function renderAdminAllStudentsList() {
-      const listEl = document.getElementById('adminAllStudentsListContainer');
-      const badgeEl = document.getElementById('adminStudentsSummaryBadge');
-      if (!listEl) return;
+    function populateAdminExportDropdowns() {
+      const tSel = document.getElementById('adminExportTeacherSelect');
+      const cSel = document.getElementById('adminExportClassSelect');
+      if (!tSel || !cSel) return;
 
-      const q = normalizePersianText(document.getElementById('adminStudentsSearchInput')?.value || '').toLowerCase();
-      const all = adminAllStudentsCache || [];
-      const verCount = all.filter(s => s.isVerified).length;
-      const pendCount = all.length - verCount;
-      if (badgeEl) {
-        badgeEl.textContent = `کل: ${toFa(all.length)} | تأییدشده: ${toFa(verCount)} | منتظر: ${toFa(pendCount)}`;
+      const prevTeacher = tSel.value || '';
+      const prevClass = cSel.value || '';
+
+      const teachers = adminStudentsOverview.teachers || [];
+      tSel.innerHTML = `<option value="">همه دبیران (کل سامانه — ${toFa(teachers.length)} دبیر)</option>` +
+        teachers.map(t => {
+          const ph = escapeHtml(t.phone);
+          const lbl = `${t.full_name || t.phone} (${toFa(t.classes_count || 0)} کلاس • ${toFa(t.approved_count || 0)} تأییدشده)`;
+          return `<option value="${ph}">${escapeHtml(lbl)}</option>`;
+        }).join('');
+
+      if (prevTeacher && teachers.some(t => t.phone === prevTeacher)) {
+        tSel.value = prevTeacher;
+      } else {
+        tSel.value = '';
       }
 
-      const filtered = q
-        ? all.filter(s => {
-            const hay = normalizePersianText(`${s.fullName} ${s.nationalId} ${s.fatherName} ${s.phone} ${s.schoolName}`).toLowerCase();
-            return hay.includes(q);
-          })
-        : all;
+      refreshAdminExportClassDropdown(prevClass);
+    }
 
-      if (filtered.length === 0) {
-        listEl.innerHTML = `<p class="text-center text-xs text-slate-400 py-4">دانش‌آموزی یافت نشد.</p>`;
+    function refreshAdminExportClassDropdown(preserveClassId = '') {
+      const tSel = document.getElementById('adminExportTeacherSelect');
+      const cSel = document.getElementById('adminExportClassSelect');
+      if (!tSel || !cSel) return;
+
+      const selectedTeacher = tSel.value || '';
+      const allClasses = adminStudentsOverview.classes || [];
+      const filteredClasses = selectedTeacher
+        ? allClasses.filter(c => c.ownerPhone === selectedTeacher)
+        : allClasses;
+
+      const allLabel = selectedTeacher
+        ? `همه کلاس‌های این دبیر (${toFa(filteredClasses.length)} کلاس)`
+        : `همه کلاس‌های سامانه (${toFa(filteredClasses.length)} کلاس)`;
+
+      cSel.innerHTML = `<option value="">${escapeHtml(allLabel)}</option>` +
+        filteredClasses.map(c => {
+          const cid = escapeHtml(c.classId);
+          const teacherPart = selectedTeacher ? '' : ` • دبیر: ${c.teacherName}`;
+          const lbl = `${c.schoolName} — ${c.className}${teacherPart} (${toFa(c.approvedCount || 0)} تأییدشده / ${toFa(c.unregisteredCount || 0)} عضو نشده)`;
+          return `<option value="${cid}">${escapeHtml(lbl)}</option>`;
+        }).join('');
+
+      if (preserveClassId && filteredClasses.some(c => c.classId === preserveClassId)) {
+        cSel.value = preserveClassId;
+      } else {
+        cSel.value = '';
+      }
+
+      updateAdminExportSelectionSummary();
+    }
+
+    function updateAdminExportSelectionSummary() {
+      const tSel = document.getElementById('adminExportTeacherSelect');
+      const cSel = document.getElementById('adminExportClassSelect');
+      const infoEl = document.getElementById('adminExportSelectionInfo');
+      const btnEl = document.getElementById('adminExportFilteredBtn');
+      if (!tSel || !cSel) return;
+
+      const tPhone = tSel.value || '';
+      const cid = cSel.value || '';
+      const allClasses = adminStudentsOverview.classes || [];
+
+      const scopedClasses = allClasses.filter(c =>
+        (!tPhone || c.ownerPhone === tPhone) &&
+        (!cid || c.classId === cid)
+      );
+
+      const totApproved = scopedClasses.reduce((s, c) => s + Number(c.approvedCount || 0), 0);
+      const totUnreg = scopedClasses.reduce((s, c) => s + Number(c.unregisteredCount || 0), 0);
+      const totPending = scopedClasses.reduce((s, c) => s + Number(c.pendingCount || 0), 0);
+
+      if (infoEl) {
+        infoEl.textContent = `${toFa(scopedClasses.length)} کلاس • ${toFa(totApproved)} تأییدشده • ${toFa(totUnreg)} عضو نشده${totPending > 0 ? ` • ${toFa(totPending)} منتظر` : ''}`;
+      }
+
+      if (btnEl) {
+        if (cid) {
+          btnEl.textContent = '📊 خروجی اکسل این کلاس';
+        } else if (tPhone) {
+          btnEl.textContent = '📊 خروجی اکسل این دبیر';
+        } else {
+          btnEl.textContent = '📊 خروجی اکسل کل سامانه';
+        }
+      }
+    }
+
+    async function onAdminExportTeacherChange() {
+      refreshAdminExportClassDropdown('');
+      const q = (document.getElementById('adminStudentsSearchInput')?.value || '').trim();
+      if (q.length >= 2) await runAdminStudentSearchNow();
+    }
+
+    async function onAdminExportClassChange() {
+      updateAdminExportSelectionSummary();
+      const q = (document.getElementById('adminStudentsSearchInput')?.value || '').trim();
+      if (q.length >= 2) await runAdminStudentSearchNow();
+    }
+
+    function renderAdminSearchIdleState() {
+      const listEl = document.getElementById('adminAllStudentsListContainer');
+      if (!listEl) return;
+      listEl.innerHTML = `<p class="text-center text-xs text-slate-400 py-3 bg-slate-50 rounded-xl border border-dashed border-slate-200">🔒 برای حفظ حریم خصوصی، لیست اسامی نمایش داده نمی‌شود. برای یافتن یک دانش‌آموز مشخص (نام، کد ملی، مدرسه یا شماره تماس) حداقل ۲ کاراکتر جستجو کنید.</p>`;
+    }
+
+    function onAdminStudentSearchInput() {
+      const inp = document.getElementById('adminStudentsSearchInput');
+      const clr = document.getElementById('adminStudentsSearchClearBtn');
+      const q = (inp?.value || '').trim();
+      if (clr) clr.classList.toggle('hidden', q.length === 0);
+
+      if (adminStudentSearchTimer) clearTimeout(adminStudentSearchTimer);
+      if (q.length < 2) {
+        adminAllStudentsCache = [];
+        renderAdminSearchIdleState();
+        return;
+      }
+      adminStudentSearchTimer = setTimeout(() => {
+        runAdminStudentSearchNow();
+      }, 350);
+    }
+
+    function clearAdminStudentSearch() {
+      const inp = document.getElementById('adminStudentsSearchInput');
+      const clr = document.getElementById('adminStudentsSearchClearBtn');
+      if (inp) inp.value = '';
+      if (clr) clr.classList.add('hidden');
+      adminAllStudentsCache = [];
+      renderAdminSearchIdleState();
+    }
+
+    async function runAdminStudentSearchNow() {
+      if (!isAdminUser() || !isCloudEnabled || !db || !currentAuthToken) return;
+      const listEl = document.getElementById('adminAllStudentsListContainer');
+      const q = (document.getElementById('adminStudentsSearchInput')?.value || '').trim();
+      if (!listEl) return;
+
+      if (q.length < 2) {
+        renderAdminSearchIdleState();
+        return showToast('برای جستجو حداقل ۲ کاراکتر وارد کنید.', 'info');
+      }
+
+      const tPhone = document.getElementById('adminExportTeacherSelect')?.value || '';
+      const cid = document.getElementById('adminExportClassSelect')?.value || '';
+
+      listEl.innerHTML = `<p class="text-center text-xs text-slate-400 py-4">در حال جستجو...</p>`;
+      try {
+        const { data, error } = await db.rpc('rpc_admin_search_students', {
+          p_auth_token: currentAuthToken,
+          p_search: q,
+          p_teacher_phone: tPhone,
+          p_class_id: cid,
+        });
+        if (error || !data?.ok) {
+          listEl.innerHTML = `<p class="text-center text-xs text-rose-600 font-bold py-4">خطا در جستجو: ${escapeHtml(error?.message || data?.error || 'supabase-security-v6.sql را اجرا کنید.')}</p>`;
+          return;
+        }
+        adminAllStudentsCache = data.students || [];
+        renderAdminSearchResultsList();
+      } catch (e) {
+        listEl.innerHTML = `<p class="text-center text-xs text-rose-600 font-bold py-4">خطا در ارتباط با سرور.</p>`;
+      }
+    }
+
+    function renderAdminSearchResultsList() {
+      const listEl = document.getElementById('adminAllStudentsListContainer');
+      if (!listEl) return;
+
+      const results = adminAllStudentsCache || [];
+      if (results.length === 0) {
+        listEl.innerHTML = `<p class="text-center text-xs text-slate-400 py-4 bg-slate-50 rounded-xl border border-slate-200">دانش‌آموزی با این مشخصات در محدوده انتخابی یافت نشد.</p>`;
         return;
       }
 
-      listEl.innerHTML = filtered.map(s => {
+      listEl.innerHTML = results.map(s => {
         const nid = escapeHtml(s.nationalId);
         const meta = [`کد ملی: ${escapeHtml(toFa(s.nationalId))}`];
         if (s.fatherName) meta.push(`پدر: ${escapeHtml(s.fatherName)}`);
         if (s.phone) meta.push(`تماس: ${escapeHtml(toFa(s.phone))}`);
         if (s.schoolName) meta.push(`مدرسه: ${escapeHtml(s.schoolName)}`);
         meta.push(`تعداد کلاس: ${toFa(s.classesCount || 0)}`);
+
+        const enrTags = (s.enrollmentsSummary || []).map(e => {
+          const stCls = e.status === 'approved' ? 'bg-leaf-100 text-leaf-800' : 'bg-amber-100 text-amber-800';
+          return `<span class="px-2 py-0.5 rounded-md ${stCls} text-[10px] font-bold">${escapeHtml(e.className)} (${escapeHtml(e.teacherName)})</span>`;
+        }).join('');
+
         return `
           <div class="p-3.5 rounded-xl border ${s.isVerified ? 'bg-leaf-50/40 border-leaf-200' : 'bg-amber-50/50 border-amber-200'} flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-            <div class="space-y-0.5">
+            <div class="space-y-1">
               <div class="flex flex-wrap items-center gap-1.5">
                 <span class="text-sm font-extrabold text-slate-800">${escapeHtml(s.fullName)}</span>
                 ${s.isVerified
-                  ? `<span class="px-2 py-0.5 rounded-full bg-leaf-600 text-white text-[10px] font-extrabold">🛡️ تأییدشده سراسری</span>`
+                  ? `<span class="px-2 py-0.5 rounded-full bg-leaf-600 text-white text-[10px] font-extrabold">🛡️ تأیید هویت شده</span>`
                   : `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-extrabold">⏳ در انتظار تأیید</span>`}
               </div>
               <p class="text-[11px] font-bold text-slate-500">${meta.join(' • ')}</p>
+              ${enrTags ? `<div class="flex flex-wrap gap-1 pt-0.5">${enrTags}</div>` : ''}
             </div>
             <div class="flex flex-wrap items-center gap-1.5 shrink-0">
               <button type="button" data-action="adminResetStudentPassword" data-arg="${nid}" data-arg2="${escapeHtml(s.fullName)}" class="px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 text-xs font-bold transition">🔑 بازنشانی رمز</button>
@@ -7384,17 +7639,66 @@
       if (lastAdminResetStuPw) copyText(lastAdminResetStuPw, 'رمز موقت دانش‌آموز کپی شد!');
     }
 
-    async function exportAllSystemStudentsExcel() {
-      if (!isAdminUser()) return;
-      if (!adminAllStudentsCache.length) await loadAdminAllStudentsList();
-      const todayStr = getTodayJalali().replace(/\//g, '-');
-      await exportStudentSpecsToExcel({
-        rows: adminAllStudentsCache || [],
-        unregisteredRows: [],
-        title: 'فهرست کامل مشخصات دانش‌آموزان کل سامانه معلم یار',
-        subtitle: 'خروجی مدیریت کل سامانه',
-        fileName: `کل-دانش-آموزان-سامانه-معلم-یار-${todayStr}.xlsx`,
-      });
+    async function exportAdminSelectedStudentsExcel() {
+      if (!isAdminUser() || !isCloudEnabled || !db || !currentAuthToken) return;
+      const tPhone = document.getElementById('adminExportTeacherSelect')?.value || '';
+      const cid = document.getElementById('adminExportClassSelect')?.value || '';
+      const btn = document.getElementById('adminExportFilteredBtn');
+      const prevTxt = btn ? btn.textContent : '';
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = 'در حال آماده‌سازی اکسل...';
+      }
+
+      try {
+        const { data, error } = await db.rpc('rpc_admin_export_students', {
+          p_auth_token: currentAuthToken,
+          p_teacher_phone: tPhone,
+          p_class_id: cid,
+        });
+        if (error || !data?.ok) {
+          return showToast(data?.error || 'خطا در دریافت اطلاعات خروجی اکسل.', 'error');
+        }
+
+        const rows = data.rows || [];
+        const unreg = data.unregisteredRows || [];
+        if (rows.length === 0 && unreg.length === 0) {
+          return showToast('هیچ دانش‌آموزی در محدوده انتخاب‌شده یافت نشد.', 'warning');
+        }
+
+        const todayStr = getTodayJalali().replace(/\//g, '-');
+        const clsObj = cid ? (adminStudentsOverview.classes || []).find(c => c.classId === cid) : null;
+        const teacherObj = tPhone ? (adminStudentsOverview.teachers || []).find(t => t.phone === tPhone) : null;
+
+        let title = 'فهرست دانش‌آموزان کل سامانه معلم یار (به تفکیک دبیر و کلاس)';
+        let subtitle = 'خروجی مدیریت کل سامانه';
+        let fileName = `کل-دانش-آموزان-سامانه-معلم-یار-${todayStr}.xlsx`;
+
+        if (clsObj) {
+          title = `مشخصات دانش‌آموزان کلاس ${clsObj.className} — ${clsObj.schoolName}`;
+          subtitle = `دبیر: ${clsObj.teacherName} | خروجی مدیریت کل`;
+          fileName = `دانش-آموزان-${clsObj.className}-${clsObj.teacherName}-${todayStr}.xlsx`.replace(/\s+/g, '-');
+        } else if (teacherObj) {
+          const tName = teacherObj.full_name || teacherObj.phone;
+          title = `مشخصات دانش‌آموزان تمام کلاس‌های دبیر: ${tName}`;
+          subtitle = `مدرسه: ${teacherObj.school_name || '-'} | خروجی مدیریت کل`;
+          fileName = `دانش-آموزان-دبیر-${tName}-${todayStr}.xlsx`.replace(/\s+/g, '-');
+        }
+
+        await exportStudentSpecsToExcel({
+          rows,
+          unregisteredRows: unreg,
+          title,
+          subtitle,
+          fileName,
+          includeTeacherCol: true,
+        });
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = prevTxt || '📊 خروجی اکسل';
+        }
+      }
     }
 
     function renderSettings() {
@@ -7671,7 +7975,9 @@
         exportAllTeacherStudentsExcel: () => exportAllTeacherStudentsExcel(),
         loadAdminAllStudentsList: () => loadAdminAllStudentsList(),
         adminToggleVerifyStudent: (el) => adminToggleVerifyStudent(el.dataset.arg, el.dataset.arg2 === 'true'),
-        exportAllSystemStudentsExcel: () => exportAllSystemStudentsExcel(),
+        exportAdminSelectedStudentsExcel: () => exportAdminSelectedStudentsExcel(),
+        runAdminStudentSearchNow: () => runAdminStudentSearchNow(),
+        clearAdminStudentSearch: () => clearAdminStudentSearch(),
         adminResetStudentPassword: (el) => adminResetStudentPassword(el.dataset.arg, el.dataset.arg2),
         copyAdminStudentTempPw: () => copyAdminStudentTempPw(),
       };
@@ -7716,7 +8022,7 @@
         if (el.matches('[data-national-id]')) sanitizeNationalIdInput(el);
         if (el.dataset?.input === 'updateSessionTimePreview') updateSessionTimePreview();
         if (el.dataset?.input === 'lookupJoinCodePreview') lookupJoinCodePreview();
-        if (el.dataset?.input === 'filterAdminStudentsList') renderAdminAllStudentsList();
+        if (el.dataset?.input === 'onAdminStudentSearchInput') onAdminStudentSearchInput();
       });
 
       document.addEventListener('change', (ev) => {
@@ -7729,6 +8035,8 @@
         else if (act === 'onJalaliPickerHeaderChange') onJalaliPickerHeaderChange();
         else if (act === 'onTimeExactMinuteChange') onTimeExactMinuteChange();
         else if (act === 'onDurationSelectChange') onDurationSelectChange();
+        else if (act === 'onAdminExportTeacherChange') onAdminExportTeacherChange();
+        else if (act === 'onAdminExportClassChange') onAdminExportClassChange();
         else if (act === 'updateDraftName') {
           const i = Number(el.dataset.arg);
           if (draftStudents[i]) draftStudents[i].name = el.value.trim();
@@ -7736,6 +8044,11 @@
       });
 
       document.addEventListener('keydown', (ev) => {
+        if (ev.target?.id === 'adminStudentsSearchInput' && ev.key === 'Enter') {
+          ev.preventDefault();
+          runAdminStudentSearchNow();
+          return;
+        }
         const targetId = ev.target?.dataset?.keydownDate;
         if (targetId) handleReadonlyDateKeydown(ev, targetId);
         const pickerKind = ev.target?.dataset?.keydownPicker;
