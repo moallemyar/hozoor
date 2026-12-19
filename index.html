@@ -813,7 +813,7 @@
         <section id="view-settings" class="hidden space-y-6 animate-fade">
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100 border-t-4 border-t-brand-500">
-              <h3 class="text-base font-extrabold text-slate-800 mb-4">مشخصات کاربری و دامنه لینک</h3>
+              <h3 class="text-base font-extrabold text-slate-800 mb-4">مشخصات کاربری</h3>
               <form onsubmit="handleSaveProfile(event)" class="space-y-3.5">
                 <div>
                   <label class="block text-xs font-bold text-slate-600 mb-1">نام و نام خانوادگی</label>
@@ -823,11 +823,6 @@
                   <label class="block text-xs font-bold text-slate-600 mb-1">شماره موبایل / نام کاربری</label>
                   <input type="tel" id="settingPhone" dir="ltr" inputmode="numeric" maxlength="11" pattern="091[0-9]{0,8}" title="شماره موبایل باید با 091 شروع شود و حداکثر ۱۱ رقم باشد" oninput="sanitizePhoneInput(this)" oninvalid="this.setCustomValidity('شماره موبایل باید با 091 شروع شود و حداکثر ۱۱ رقم باشد')" placeholder="09123456789" class="w-full text-right rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm outline-none focus:bg-white focus:border-brand-500" />
                   <p class="text-[11px] text-slate-400 mt-1">با 091 شروع شود و حداکثر ۱۱ رقم داشته باشد.</p>
-                </div>
-                <div>
-                  <label class="block text-xs font-bold text-slate-600 mb-1">آدرس دامنه اختصاصی برای لینک جلسات (اختیاری)</label>
-                  <input type="url" id="settingBaseUrl" dir="ltr" placeholder="مثلاً: https://moalemyar.ir/hozoor" class="w-full text-left rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs outline-none focus:bg-white focus:border-brand-500" />
-                  <p class="text-[11px] text-slate-400 mt-1">اگر خالی باشد، آدرس فعلی صفحه به صورت خودکار برای ساخت لینک ?t=TOKEN استفاده می‌شود.</p>
                 </div>
                 <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-l from-brand-500 to-brand-600 text-white text-sm font-bold shadow-sm hover:opacity-95 transition">ذخیره مشخصات</button>
               </form>
@@ -1141,7 +1136,6 @@
         settings: {
           teacherName: user?.fullName || 'دبیر گرامی',
           phone: user?.phone || '',
-          baseUrl: '',
           passwordHash: '',
         },
         subscription: {
@@ -1694,8 +1688,6 @@
     }
 
     function getSessionUrl(token) {
-      const custom = (appState.settings.baseUrl || '').trim().replace(/\/+$/, '');
-      if (custom) return `${custom}?t=${token}`;
       const base = `${window.location.origin}${window.location.pathname}`;
       return `${base}?t=${token}`;
     }
@@ -4945,7 +4937,6 @@
     function renderSettings() {
       document.getElementById('settingTeacherName').value = appState.settings.teacherName;
       document.getElementById('settingPhone').value = appState.settings.phone;
-      document.getElementById('settingBaseUrl').value = appState.settings.baseUrl || '';
       loadAdminUsersList();
     }
     async function handleSaveProfile(e) {
@@ -4956,7 +4947,6 @@
         return showToast('شماره موبایل باید با 091 شروع شود و حداکثر ۱۱ رقم داشته باشد.', 'error');
       }
       appState.settings.phone = cleanSettingPhone;
-      appState.settings.baseUrl = document.getElementById('settingBaseUrl').value.trim();
       if (currentUser) {
         currentUser.fullName = appState.settings.teacherName;
         localStorage.setItem(AUTH_KEY, JSON.stringify(currentUser));
