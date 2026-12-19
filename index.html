@@ -494,15 +494,50 @@
                 </div>
                 <div>
                   <label class="block text-xs font-bold text-slate-600 mb-1.5">ساعت شروع *</label>
-                  <input type="time" id="sessionTimeInput" required data-input="updateSessionTimePreview" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm focus:bg-white focus:border-brand-500 outline-none" />
+                  <div class="relative">
+                    <input type="text" id="sessionTimeInput" required readonly inputmode="none" autocomplete="off"
+                      data-action="openTimePicker"
+                      data-keydown-picker="time"
+                      data-nopaste="1"
+                      placeholder="انتخاب ساعت..." dir="ltr"
+                      class="w-full cursor-pointer select-none text-right rounded-xl border border-slate-200 bg-slate-50 hover:bg-white hover:border-brand-300 pr-9 pl-3.5 py-2.5 text-sm font-bold tabular-nums outline-none focus:bg-white focus:border-brand-500 transition" />
+                    <button type="button" data-action="openTimePicker" title="انتخاب ساعت شروع" aria-label="انتخاب ساعت شروع"
+                      class="absolute right-3 top-1/2 -translate-y-1/2 text-brand-600 hover:text-brand-700 transition">
+                      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    </button>
+                  </div>
                 </div>
                 <div>
                   <label class="block text-xs font-bold text-slate-600 mb-1.5">مدت حضور به‌موقع (دقیقه)</label>
-                  <input type="number" id="sessionOnTimeInput" min="1" max="180" value="10" required data-input="updateSessionTimePreview" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm focus:bg-white focus:border-brand-500 outline-none" />
+                  <div class="relative">
+                    <input type="text" id="sessionOnTimeInput" value="10" required readonly inputmode="none" autocomplete="off"
+                      data-action="openDurationPicker" data-arg="sessionOnTimeInput"
+                      data-keydown-picker="sessionOnTimeInput"
+                      data-nopaste="1"
+                      dir="ltr"
+                      class="w-full cursor-pointer select-none text-right rounded-xl border border-slate-200 bg-slate-50 hover:bg-white hover:border-brand-300 pr-9 pl-14 py-2.5 text-sm font-bold tabular-nums outline-none focus:bg-white focus:border-brand-500 transition" />
+                    <button type="button" data-action="openDurationPicker" data-arg="sessionOnTimeInput" title="انتخاب مدت حضور به‌موقع" aria-label="انتخاب مدت حضور به‌موقع"
+                      class="absolute right-3 top-1/2 -translate-y-1/2 text-brand-600 hover:text-brand-700 transition">
+                      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                    </button>
+                    <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[11px] font-extrabold text-slate-400">دقیقه</span>
+                  </div>
                 </div>
                 <div>
                   <label class="block text-xs font-bold text-slate-600 mb-1.5">مهلت با تأخیر (دقیقه پس از آن)</label>
-                  <input type="number" id="sessionLateInput" min="0" max="180" value="10" required data-input="updateSessionTimePreview" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm focus:bg-white focus:border-brand-500 outline-none" />
+                  <div class="relative">
+                    <input type="text" id="sessionLateInput" value="10" required readonly inputmode="none" autocomplete="off"
+                      data-action="openDurationPicker" data-arg="sessionLateInput"
+                      data-keydown-picker="sessionLateInput"
+                      data-nopaste="1"
+                      dir="ltr"
+                      class="w-full cursor-pointer select-none text-right rounded-xl border border-slate-200 bg-slate-50 hover:bg-white hover:border-brand-300 pr-9 pl-14 py-2.5 text-sm font-bold tabular-nums outline-none focus:bg-white focus:border-brand-500 transition" />
+                    <button type="button" data-action="openDurationPicker" data-arg="sessionLateInput" title="انتخاب مهلت با تأخیر" aria-label="انتخاب مهلت با تأخیر"
+                      class="absolute right-3 top-1/2 -translate-y-1/2 text-brand-600 hover:text-brand-700 transition">
+                      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                    </button>
+                    <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[11px] font-extrabold text-slate-400">دقیقه</span>
+                  </div>
                 </div>
               </div>
 
@@ -1083,6 +1118,97 @@
         <button type="button" data-action="pickJalaliToday" class="px-2.5 py-1.5 rounded-lg bg-leaf-50 hover:bg-leaf-100 text-leaf-700 text-[11px] font-extrabold transition">امروز</button>
         <button type="button" id="jalaliPickerClearBtn" data-action="clearActiveJalaliPicker" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-[11px] font-extrabold transition">پاک کردن</button>
       </div>
+    </div>
+  </div>
+
+  <!-- ==================== انتخاب‌گر ساعت ۲۴ ساعته (بدون نیاز به تایپ دستی) ==================== -->
+  <div id="timePickerBackdrop" data-action="closeTimePicker" class="fixed inset-0 z-[65] bg-slate-900/25 sm:bg-transparent hidden"></div>
+  <div id="timePickerPopover" role="dialog" aria-label="انتخاب ساعت شروع"
+    class="fixed z-[66] hidden w-[min(94vw,330px)] bg-white rounded-2xl shadow-2xl border border-slate-200/90 p-3.5 space-y-3 animate-fade">
+    <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-100">
+      <span class="text-xs font-black text-brand-600">🕒 انتخاب ساعت شروع (۲۴ ساعته)</span>
+      <button type="button" data-action="closeTimePicker" title="بستن انتخاب‌گر ساعت" aria-label="بستن انتخاب‌گر ساعت"
+        class="w-6 h-6 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-500 text-xs font-bold flex items-center justify-center transition">✕</button>
+    </div>
+
+    <div class="flex items-center justify-between gap-2 bg-brand-50/70 border border-brand-200/70 rounded-xl px-3 py-2">
+      <span class="text-[11px] font-bold text-slate-600">ساعت انتخاب‌شده:</span>
+      <span id="timePickerDisplay" class="text-base font-black text-brand-700 tabular-nums" dir="ltr">08:00</span>
+    </div>
+
+    <div class="space-y-1.5">
+      <p class="text-[11px] font-extrabold text-slate-500">ساعات پرکاربرد کلاس‌ها:</p>
+      <div class="grid grid-cols-4 gap-1">
+        <button type="button" data-action="pickTimePreset" data-arg="07:30" class="py-1.5 rounded-lg bg-slate-50 hover:bg-brand-50 border border-slate-200 text-[11px] font-extrabold text-slate-700 hover:text-brand-700 tabular-nums transition">۰۷:۳۰</button>
+        <button type="button" data-action="pickTimePreset" data-arg="08:00" class="py-1.5 rounded-lg bg-slate-50 hover:bg-brand-50 border border-slate-200 text-[11px] font-extrabold text-slate-700 hover:text-brand-700 tabular-nums transition">۰۸:۰۰</button>
+        <button type="button" data-action="pickTimePreset" data-arg="09:00" class="py-1.5 rounded-lg bg-slate-50 hover:bg-brand-50 border border-slate-200 text-[11px] font-extrabold text-slate-700 hover:text-brand-700 tabular-nums transition">۰۹:۰۰</button>
+        <button type="button" data-action="pickTimePreset" data-arg="10:00" class="py-1.5 rounded-lg bg-slate-50 hover:bg-brand-50 border border-slate-200 text-[11px] font-extrabold text-slate-700 hover:text-brand-700 tabular-nums transition">۱۰:۰۰</button>
+        <button type="button" data-action="pickTimePreset" data-arg="11:00" class="py-1.5 rounded-lg bg-slate-50 hover:bg-brand-50 border border-slate-200 text-[11px] font-extrabold text-slate-700 hover:text-brand-700 tabular-nums transition">۱۱:۰۰</button>
+        <button type="button" data-action="pickTimePreset" data-arg="13:30" class="py-1.5 rounded-lg bg-slate-50 hover:bg-brand-50 border border-slate-200 text-[11px] font-extrabold text-slate-700 hover:text-brand-700 tabular-nums transition">۱۳:۳۰</button>
+        <button type="button" data-action="pickTimePreset" data-arg="14:00" class="py-1.5 rounded-lg bg-slate-50 hover:bg-brand-50 border border-slate-200 text-[11px] font-extrabold text-slate-700 hover:text-brand-700 tabular-nums transition">۱۴:۰۰</button>
+        <button type="button" data-action="pickTimePreset" data-arg="15:00" class="py-1.5 rounded-lg bg-slate-50 hover:bg-brand-50 border border-slate-200 text-[11px] font-extrabold text-slate-700 hover:text-brand-700 tabular-nums transition">۱۵:۰۰</button>
+      </div>
+    </div>
+
+    <div class="space-y-1.5">
+      <p class="text-[11px] font-extrabold text-slate-500">انتخاب ساعت (۰۰ تا ۲۳):</p>
+      <div id="timePickerHoursGrid" class="grid grid-cols-6 gap-1 text-center"></div>
+    </div>
+
+    <div class="space-y-1.5">
+      <div class="flex items-center justify-between gap-2">
+        <p class="text-[11px] font-extrabold text-slate-500">انتخاب دقیقه (۰۰ تا ۵۹):</p>
+        <div class="flex items-center gap-1">
+          <button type="button" data-action="stepTimeMinute" data-arg="-1" class="w-6 h-6 rounded-lg bg-slate-100 hover:bg-brand-50 text-slate-700 hover:text-brand-700 text-xs font-black flex items-center justify-center transition">−</button>
+          <select id="timePickerExactMinute" data-change="onTimeExactMinuteChange" aria-label="انتخاب دقیق دقیقه"
+            class="rounded-lg border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-xs font-extrabold text-slate-800 tabular-nums outline-none focus:border-brand-500"></select>
+          <button type="button" data-action="stepTimeMinute" data-arg="1" class="w-6 h-6 rounded-lg bg-slate-100 hover:bg-brand-50 text-slate-700 hover:text-brand-700 text-xs font-black flex items-center justify-center transition">+</button>
+        </div>
+      </div>
+      <div id="timePickerMinutesGrid" class="grid grid-cols-6 gap-1 text-center"></div>
+    </div>
+
+    <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
+      <button type="button" data-action="pickCurrentTime" class="px-3 py-1.5 rounded-lg bg-leaf-50 hover:bg-leaf-100 text-leaf-700 text-[11px] font-extrabold transition">⏱️ ساعت اکنون</button>
+      <button type="button" data-action="closeTimePicker" class="px-4 py-1.5 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-[11px] font-extrabold transition">✓ تأیید</button>
+    </div>
+  </div>
+
+  <!-- ==================== انتخاب‌گر عددی مدت زمان (بدون نیاز به تایپ دستی) ==================== -->
+  <div id="durationPickerBackdrop" data-action="closeDurationPicker" class="fixed inset-0 z-[65] bg-slate-900/25 sm:bg-transparent hidden"></div>
+  <div id="durationPickerPopover" role="dialog" aria-label="انتخاب مدت زمان"
+    class="fixed z-[66] hidden w-[min(92vw,310px)] bg-white rounded-2xl shadow-2xl border border-slate-200/90 p-3.5 space-y-3 animate-fade">
+    <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-100">
+      <span id="durationPickerTitle" class="text-xs font-black text-brand-600">انتخاب مدت زمان</span>
+      <button type="button" data-action="closeDurationPicker" title="بستن انتخاب‌گر عدد" aria-label="بستن انتخاب‌گر عدد"
+        class="w-6 h-6 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-500 text-xs font-bold flex items-center justify-center transition">✕</button>
+    </div>
+
+    <div class="flex items-center justify-between gap-1.5 bg-brand-50/70 border border-brand-200/70 rounded-xl p-2">
+      <div class="flex items-center gap-1">
+        <button type="button" data-action="stepDurationValue" data-arg="-5" class="px-2 py-1.5 rounded-lg bg-white hover:bg-brand-100 border border-brand-200 text-brand-700 text-[11px] font-black transition">−۵</button>
+        <button type="button" data-action="stepDurationValue" data-arg="-1" class="px-2 py-1.5 rounded-lg bg-white hover:bg-brand-100 border border-brand-200 text-brand-700 text-[11px] font-black transition">−۱</button>
+      </div>
+      <span id="durationPickerDisplay" class="text-sm font-black text-slate-800 tabular-nums">۱۰ دقیقه</span>
+      <div class="flex items-center gap-1">
+        <button type="button" data-action="stepDurationValue" data-arg="1" class="px-2 py-1.5 rounded-lg bg-white hover:bg-brand-100 border border-brand-200 text-brand-700 text-[11px] font-black transition">+۱</button>
+        <button type="button" data-action="stepDurationValue" data-arg="5" class="px-2 py-1.5 rounded-lg bg-white hover:bg-brand-100 border border-brand-200 text-brand-700 text-[11px] font-black transition">+۵</button>
+      </div>
+    </div>
+
+    <div class="space-y-1.5">
+      <p class="text-[11px] font-extrabold text-slate-500">مقادیر پیشنهادی:</p>
+      <div id="durationPickerPresets" class="grid grid-cols-5 gap-1.5 text-center"></div>
+    </div>
+
+    <div class="space-y-1.5">
+      <label for="durationPickerSelect" class="block text-[11px] font-extrabold text-slate-500">انتخاب دقیق از لیست (تا ۱۸۰ دقیقه):</label>
+      <select id="durationPickerSelect" data-change="onDurationSelectChange"
+        class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-extrabold text-slate-800 outline-none focus:bg-white focus:border-brand-500"></select>
+    </div>
+
+    <div class="flex items-center justify-end pt-2 border-t border-slate-100">
+      <button type="button" data-action="closeDurationPicker" class="px-4 py-1.5 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-[11px] font-extrabold transition">✓ تأیید</button>
     </div>
   </div>
 
@@ -1983,6 +2109,11 @@
         return;
       }
       const time = normalizeTimeHHMM(document.getElementById('sessionTimeInput').value);
+      if (!/^\d{2}:\d{2}$/.test(time)) {
+        showToast('لطفاً ساعت شروع جلسه را از انتخاب‌گر ساعت انتخاب کنید.', 'warning');
+        openTimePicker();
+        return;
+      }
       const onRaw = parseInt(document.getElementById('sessionOnTimeInput').value, 10);
       const lateRaw = parseInt(document.getElementById('sessionLateInput').value, 10);
       const onTimeMinutes = Number.isFinite(onRaw) ? Math.max(1, onRaw) : 10;
@@ -2282,6 +2413,8 @@
     }
 
     function openJalaliPicker(targetId) {
+      closeTimePicker();
+      closeDurationPicker();
       const inp = document.getElementById(targetId);
       const pop = document.getElementById('jalaliDatePickerPopover');
       const bd = document.getElementById('jalaliPickerBackdrop');
@@ -2388,6 +2521,280 @@
       if (inp) inp.value = '';
       syncFilterDateClearButtons();
       renderSessionsList();
+    }
+
+    // ==================== انتخاب‌گر ساعت ۲۴ ساعته و انتخاب‌گر عددی (بدون تایپ دستی) ====================
+    let isTimePickerOpen = false;
+    let timePickerHour = 8;
+    let timePickerMinute = 0;
+
+    let activeDurationPickerTarget = null;
+    const DURATION_CONFIG = Object.freeze({
+      sessionOnTimeInput: {
+        title: '⏱️ انتخاب مدت حضور به‌موقع (دقیقه)',
+        min: 1,
+        max: 180,
+        presets: [5, 10, 15, 20, 25, 30, 45, 60, 90, 120],
+      },
+      sessionLateInput: {
+        title: '⏳ انتخاب مهلت با تأخیر (دقیقه)',
+        min: 0,
+        max: 180,
+        presets: [0, 5, 10, 15, 20, 25, 30, 45, 60, 90],
+      },
+    });
+
+    function positionFloatingPopover(pop, anchorEl, defaultW = 310, defaultH = 340) {
+      if (!pop || !anchorEl) return;
+      if (window.innerWidth < 640) {
+        pop.style.left = '50%';
+        pop.style.top = '50%';
+        pop.style.right = 'auto';
+        pop.style.transform = 'translate(-50%, -50%)';
+        return;
+      }
+      pop.style.transform = 'none';
+      const rect = anchorEl.getBoundingClientRect();
+      const popW = pop.offsetWidth || defaultW;
+      const popH = pop.offsetHeight || defaultH;
+      const margin = 10;
+
+      let left = rect.right - popW;
+      if (left < margin) left = margin;
+      if (left + popW > window.innerWidth - margin) {
+        left = window.innerWidth - popW - margin;
+      }
+
+      let top = rect.bottom + 6;
+      if (top + popH > window.innerHeight - margin) {
+        const above = rect.top - popH - 6;
+        top = above >= margin ? above : Math.max(margin, window.innerHeight - popH - margin);
+      }
+
+      pop.style.right = 'auto';
+      pop.style.left = `${Math.round(left)}px`;
+      pop.style.top = `${Math.round(top)}px`;
+    }
+
+    function applyTimePickerToInput() {
+      const hh = String(timePickerHour).padStart(2, '0');
+      const mm = String(timePickerMinute).padStart(2, '0');
+      const formatted = `${hh}:${mm}`;
+      const inp = document.getElementById('sessionTimeInput');
+      if (inp) inp.value = formatted;
+      const disp = document.getElementById('timePickerDisplay');
+      if (disp) disp.textContent = toFa(formatted);
+      updateSessionTimePreview();
+    }
+
+    function renderTimePicker() {
+      const hGrid = document.getElementById('timePickerHoursGrid');
+      const mGrid = document.getElementById('timePickerMinutesGrid');
+      const mSel = document.getElementById('timePickerExactMinute');
+      if (!hGrid || !mGrid || !mSel) return;
+
+      let hHtml = '';
+      for (let h = 0; h < 24; h++) {
+        const active = h === timePickerHour;
+        hHtml += `<button type="button" data-action="selectTimeHour" data-arg="${h}" class="py-1.5 rounded-lg text-xs font-extrabold tabular-nums transition ${active ? 'bg-brand-600 text-white shadow-xs' : 'bg-slate-50 hover:bg-brand-50 text-slate-700 hover:text-brand-700'}">${toFa(String(h).padStart(2, '0'))}</button>`;
+      }
+      hGrid.innerHTML = hHtml;
+
+      let mHtml = '';
+      for (let m = 0; m < 60; m += 5) {
+        const active = m === timePickerMinute;
+        mHtml += `<button type="button" data-action="selectTimeMinute" data-arg="${m}" class="py-1.5 rounded-lg text-xs font-extrabold tabular-nums transition ${active ? 'bg-leaf-600 text-white shadow-xs' : 'bg-slate-50 hover:bg-leaf-50 text-slate-700 hover:text-leaf-700'}">${toFa(String(m).padStart(2, '0'))}</button>`;
+      }
+      mGrid.innerHTML = mHtml;
+
+      if (mSel.options.length !== 60) {
+        let opts = '';
+        for (let m = 0; m < 60; m++) {
+          opts += `<option value="${m}">${toFa(String(m).padStart(2, '0'))}</option>`;
+        }
+        mSel.innerHTML = opts;
+      }
+      mSel.value = String(timePickerMinute);
+      applyTimePickerToInput();
+    }
+
+    function openTimePicker() {
+      closeJalaliPicker();
+      closeDurationPicker();
+      const inp = document.getElementById('sessionTimeInput');
+      const pop = document.getElementById('timePickerPopover');
+      const bd = document.getElementById('timePickerBackdrop');
+      if (!inp || !pop || !bd) return;
+
+      const cur = normalizeTimeHHMM(inp.value || getCurrentTimeHHMM());
+      const parts = cur.split(':').map(Number);
+      timePickerHour = Number.isFinite(parts[0]) ? Math.min(23, Math.max(0, parts[0])) : 8;
+      timePickerMinute = Number.isFinite(parts[1]) ? Math.min(59, Math.max(0, parts[1])) : 0;
+
+      isTimePickerOpen = true;
+      renderTimePicker();
+      bd.classList.remove('hidden');
+      pop.classList.remove('hidden');
+      positionFloatingPopover(pop, inp, 330, 420);
+    }
+
+    function closeTimePicker() {
+      isTimePickerOpen = false;
+      document.getElementById('timePickerPopover')?.classList.add('hidden');
+      document.getElementById('timePickerBackdrop')?.classList.add('hidden');
+    }
+
+    function selectTimeHour(h) {
+      timePickerHour = Math.min(23, Math.max(0, Number(h) || 0));
+      renderTimePicker();
+    }
+
+    function selectTimeMinute(m) {
+      timePickerMinute = Math.min(59, Math.max(0, Number(m) || 0));
+      renderTimePicker();
+    }
+
+    function stepTimeMinute(delta) {
+      const total = (timePickerHour * 60 + timePickerMinute + Number(delta || 0) + 1440) % 1440;
+      timePickerHour = Math.floor(total / 60);
+      timePickerMinute = total % 60;
+      renderTimePicker();
+    }
+
+    function pickTimePreset(hhmm) {
+      const norm = normalizeTimeHHMM(hhmm);
+      const [h, m] = norm.split(':').map(Number);
+      if (Number.isFinite(h) && Number.isFinite(m)) {
+        timePickerHour = h;
+        timePickerMinute = m;
+        renderTimePicker();
+        closeTimePicker();
+      }
+    }
+
+    function pickCurrentTime() {
+      const [h, m] = getCurrentTimeHHMM().split(':').map(Number);
+      timePickerHour = h;
+      timePickerMinute = m;
+      renderTimePicker();
+      closeTimePicker();
+    }
+
+    function onTimeExactMinuteChange() {
+      const mSel = document.getElementById('timePickerExactMinute');
+      if (mSel) {
+        timePickerMinute = Math.min(59, Math.max(0, Number(mSel.value) || 0));
+        renderTimePicker();
+      }
+    }
+
+    // ---- انتخاب‌گر عددی مدت زمان (مدت حضور به‌موقع / مهلت با تأخیر) ----
+    function getDurationCurrentVal(targetId) {
+      const cfg = DURATION_CONFIG[targetId];
+      const inp = document.getElementById(targetId);
+      if (!cfg || !inp) return 10;
+      const n = parseInt(toEn(inp.value), 10);
+      if (!Number.isFinite(n)) return cfg.min === 0 ? 0 : 10;
+      return Math.min(cfg.max, Math.max(cfg.min, n));
+    }
+
+    function setDurationValue(targetId, val, shouldClose = false) {
+      const cfg = DURATION_CONFIG[targetId];
+      const inp = document.getElementById(targetId);
+      if (!cfg || !inp) return;
+      const clamped = Math.min(cfg.max, Math.max(cfg.min, Number(val) || 0));
+      inp.value = String(clamped);
+      updateSessionTimePreview();
+      if (activeDurationPickerTarget === targetId) {
+        renderDurationPicker();
+      }
+      if (shouldClose) closeDurationPicker();
+    }
+
+    function renderDurationPicker() {
+      if (!activeDurationPickerTarget) return;
+      const cfg = DURATION_CONFIG[activeDurationPickerTarget];
+      if (!cfg) return;
+      const cur = getDurationCurrentVal(activeDurationPickerTarget);
+
+      const titleEl = document.getElementById('durationPickerTitle');
+      if (titleEl) titleEl.textContent = cfg.title;
+
+      const disp = document.getElementById('durationPickerDisplay');
+      if (disp) {
+        disp.textContent = cur === 0 ? '۰ دقیقه (بدون تأخیر)' : `${toFa(cur)} دقیقه`;
+      }
+
+      const presetsEl = document.getElementById('durationPickerPresets');
+      if (presetsEl) {
+        presetsEl.innerHTML = cfg.presets.map(v => {
+          const active = v === cur;
+          return `<button type="button" data-action="selectDurationPreset" data-arg="${v}" class="py-1.5 rounded-lg text-xs font-extrabold tabular-nums transition ${active ? 'bg-brand-600 text-white shadow-xs' : 'bg-slate-50 hover:bg-brand-50 border border-slate-200 text-slate-700 hover:text-brand-700'}">${toFa(v)}</button>`;
+        }).join('');
+      }
+
+      const sel = document.getElementById('durationPickerSelect');
+      if (sel) {
+        let opts = '';
+        for (let v = cfg.min; v <= cfg.max; v++) {
+          const lbl = v === 0 ? '۰ دقیقه (بدون مهلت تأخیر)' : `${toFa(v)} دقیقه`;
+          opts += `<option value="${v}">${lbl}</option>`;
+        }
+        sel.innerHTML = opts;
+        sel.value = String(cur);
+      }
+    }
+
+    function openDurationPicker(targetId) {
+      if (!DURATION_CONFIG[targetId]) return;
+      closeJalaliPicker();
+      closeTimePicker();
+      const inp = document.getElementById(targetId);
+      const pop = document.getElementById('durationPickerPopover');
+      const bd = document.getElementById('durationPickerBackdrop');
+      if (!inp || !pop || !bd) return;
+
+      activeDurationPickerTarget = targetId;
+      renderDurationPicker();
+      bd.classList.remove('hidden');
+      pop.classList.remove('hidden');
+      positionFloatingPopover(pop, inp, 310, 320);
+    }
+
+    function closeDurationPicker() {
+      activeDurationPickerTarget = null;
+      document.getElementById('durationPickerPopover')?.classList.add('hidden');
+      document.getElementById('durationPickerBackdrop')?.classList.add('hidden');
+    }
+
+    function stepDurationValue(delta) {
+      if (!activeDurationPickerTarget) return;
+      const cur = getDurationCurrentVal(activeDurationPickerTarget);
+      setDurationValue(activeDurationPickerTarget, cur + Number(delta || 0), false);
+    }
+
+    function selectDurationPreset(val) {
+      if (!activeDurationPickerTarget) return;
+      setDurationValue(activeDurationPickerTarget, Number(val), true);
+    }
+
+    function onDurationSelectChange() {
+      if (!activeDurationPickerTarget) return;
+      const sel = document.getElementById('durationPickerSelect');
+      if (sel) setDurationValue(activeDurationPickerTarget, Number(sel.value), true);
+    }
+
+    function handleReadonlyPickerKeydown(e, pickerKind) {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        if (pickerKind === 'time') openTimePicker();
+        else openDurationPicker(pickerKind);
+      } else if (e.key === 'Escape') {
+        closeTimePicker();
+        closeDurationPicker();
+      } else if (e.key !== 'Tab') {
+        e.preventDefault();
+      }
     }
 
     function resetSessionFilters() {
@@ -5037,6 +5444,17 @@
         closeJalaliPicker: () => closeJalaliPicker(),
         pickJalaliToday: () => pickJalaliToday(),
         clearActiveJalaliPicker: () => clearActiveJalaliPicker(),
+        openTimePicker: () => openTimePicker(),
+        closeTimePicker: () => closeTimePicker(),
+        pickCurrentTime: () => pickCurrentTime(),
+        selectTimeHour: (el) => selectTimeHour(Number(el.dataset.arg)),
+        selectTimeMinute: (el) => selectTimeMinute(Number(el.dataset.arg)),
+        stepTimeMinute: (el) => stepTimeMinute(Number(el.dataset.arg)),
+        pickTimePreset: (el) => pickTimePreset(el.dataset.arg),
+        openDurationPicker: (el) => openDurationPicker(el.dataset.arg),
+        closeDurationPicker: () => closeDurationPicker(),
+        stepDurationValue: (el) => stepDurationValue(Number(el.dataset.arg)),
+        selectDurationPreset: (el) => selectDurationPreset(Number(el.dataset.arg)),
         copyStudentGuideText: () => copyStudentGuideText(),
         hideEl: (el) => document.getElementById(el.dataset.arg)?.classList.add('hidden'),
         switchAuthTab: (el) => switchAuthTab(el.dataset.arg),
@@ -5115,6 +5533,8 @@
         else if (act === 'importBackupJSON') importBackupJSON(ev);
         else if (act === 'handleStudentFileUpload') handleStudentFileUpload(ev);
         else if (act === 'onJalaliPickerHeaderChange') onJalaliPickerHeaderChange();
+        else if (act === 'onTimeExactMinuteChange') onTimeExactMinuteChange();
+        else if (act === 'onDurationSelectChange') onDurationSelectChange();
         else if (act === 'updateDraftName') {
           const i = Number(el.dataset.arg);
           if (draftStudents[i]) draftStudents[i].name = el.value.trim();
@@ -5124,6 +5544,8 @@
       document.addEventListener('keydown', (ev) => {
         const targetId = ev.target?.dataset?.keydownDate;
         if (targetId) handleReadonlyDateKeydown(ev, targetId);
+        const pickerKind = ev.target?.dataset?.keydownPicker;
+        if (pickerKind) handleReadonlyPickerKeydown(ev, pickerKind);
       });
 
       document.addEventListener('invalid', (ev) => {
@@ -5180,11 +5602,21 @@
 
       syncFilterDateClearButtons();
       document.addEventListener('keydown', (ev) => {
-        if (ev.key === 'Escape' && activeJalaliPickerTarget) closeJalaliPicker();
+        if (ev.key === 'Escape') {
+          if (activeJalaliPickerTarget) closeJalaliPicker();
+          if (isTimePickerOpen) closeTimePicker();
+          if (activeDurationPickerTarget) closeDurationPicker();
+        }
       });
       window.addEventListener('resize', () => {
         if (activeJalaliPickerTarget) {
           positionJalaliPicker(document.getElementById(activeJalaliPickerTarget));
+        }
+        if (isTimePickerOpen) {
+          positionFloatingPopover(document.getElementById('timePickerPopover'), document.getElementById('sessionTimeInput'), 330, 420);
+        }
+        if (activeDurationPickerTarget) {
+          positionFloatingPopover(document.getElementById('durationPickerPopover'), document.getElementById(activeDurationPickerTarget), 310, 320);
         }
       });
       initSupabaseClient();
